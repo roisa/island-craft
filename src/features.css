@@ -389,6 +389,7 @@ body.coach-on #bBoat, body.coach-on #bFishHelp { display: none !important; }
 .unlockCard .ulWhy { font-weight: 700; }
 .unlockCard .ulList { list-style: none; margin: 4px 0; padding: 12px 14px; text-align: left; background: rgba(255,255,255,.55); border-radius: 16px; display: flex; flex-direction: column; gap: 8px; font-weight: 700; }
 .unlockCard .ulNote { font-size: 13.5px; opacity: .8; }
+.unlockCard .ulNote a { color: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 .unlockCard .ulMsg { font-size: 13.5px; min-height: 1.2em; font-weight: 700; }
 .unlockCard .row { justify-content: center; }
 .chipOk { display: inline-block; padding: 6px 12px; border-radius: 999px; background: #d8f5e4; color: #146b3f; font-weight: 800; }

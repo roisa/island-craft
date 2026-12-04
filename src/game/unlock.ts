@@ -8,6 +8,8 @@
 /** the App Store product (a non-consumable in-app purchase) */
 export const FULL_ID = 'com.babymo.islandcraft.full';
 /** how many letters can be found without Full BabyMo Craft */
+/** BabyMo Craft on the App Store (linked from the website only: the app itself has no links out, as the Kids Category asks) */
+export const APP_STORE_URL = 'https://apps.apple.com/app/babymo-craft/id6833815711';
 export const FREE_LETTERS = 7;
 /** the places and games that need Full BabyMo Craft (activity ids and landmark ids) */
 export const LOCKED = new Set(['tennis', 'archery', 'basketball', 'soccer', 'horses', 'skating', 'sports', 'horse_farm', 'ice_rink', 'snow_track', 'desert_track', 'stadium', 'sky_city']);

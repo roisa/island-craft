@@ -10,6 +10,7 @@
 <meta property="og:description" content="A cozy island adventure with Baby Mo: hijaiyah letters, Iqro up to short surahs, wudu and prayer, English words and maths while playing.">
 <meta property="og:image" content="img/hero.webp">
 <meta name="theme-color" content="#8fd3ec">
+<meta name="apple-itunes-app" content="app-id=6833815711">
 <link rel="icon" href="img/icon.png">
 <link rel="apple-touch-icon" href="img/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -72,6 +73,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .btn.primary{background:linear-gradient(180deg,#2fc78a,var(--leaf));color:#fff;box-shadow:0 10px 24px -10px rgba(31,169,114,.8),inset 0 1px 0 rgba(255,255,255,.35)}
 .btn.ghost{background:var(--glass-strong);color:var(--ink);border:1px solid var(--glass-edge);cursor:default}
 .btn.ghost:hover{transform:none}
+.btn.store{background:#000;color:#fff;padding:9px 20px 9px 16px;gap:10px;border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}
+.btn.store .apl{width:20px;height:24px;flex:none}
+.btn.store .st{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;text-align:left}
+.btn.store small{font:600 .7rem var(--text);opacity:.9}
+.btn.store b{font:700 1.15rem var(--text);letter-spacing:-.01em}
 .btn.small{padding:8px 16px;font-size:.92rem}
 .btn:focus-visible,.seg button:focus-visible,summary:focus-visible,.railNav button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media (max-width:560px){.nav .play{display:none}}
@@ -211,7 +217,7 @@ footer a:hover{text-decoration:underline}
       <p class="lead" lang="id">Petualangan seru di pulau bersama Baby Mo. Anak menemukan huruf hijaiyah, belajar membaca sampai surat pendek, sholat berjamaah bersama warga desa, sekaligus belajar bahasa Inggris dan berhitung.</p>
       <div class="ctas">
         <a class="btn primary" href="../"><span lang="en">▶ Try it free in your browser</span><span lang="id">▶ Coba gratis di browser</span></a>
-        <span class="btn ghost" aria-disabled="true"><span lang="en">Coming soon on the App Store</span><span lang="id">Segera hadir di App Store</span></span>
+        <a class="btn store" href="https://apps.apple.com/app/babymo-craft/id6833815711" target="_blank" rel="noopener"><svg class="apl" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.2 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.7 4.8 2 5.8 1.1 7.4c-1.9 3.3-.5 8.1 1.3 10.8.9 1.3 2 2.7 3.4 2.7 1.4-.1 1.9-.9 3.5-.9s2.1.9 3.5.9c1.5 0 2.4-1.3 3.3-2.6 1-1.5 1.5-3 1.5-3-.1 0-2.8-1.1-2.9-4.2ZM11.7 3c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.2 1.1.1 2.3-.6 3-1.5Z"/></svg><span class="st"><small lang="en">Download on the</small><small lang="id">Unduh di</small><b>App Store</b></span></a>
       </div>
       <div class="chips">
         <span class="chip">🚫 <span lang="en">No ads</span><span lang="id">Tanpa iklan</span></span>
@@ -358,6 +364,7 @@ footer a:hover{text-decoration:underline}
         <li lang="en">🕌 Wudu and prayer guides, praying at the masjid</li><li lang="id">🕌 Panduan wudhu dan sholat, sholat di masjid</li>
         <li lang="en">🏁 Kart races, 🎣 fishing, 🍎 the fruit orchard, ⛺ the camp</li><li lang="id">🏁 Balap gokart, 🎣 memancing, 🍎 kebun buah, ⛺ perkemahan</li>
         <li lang="en">🧱 Building, cooking, pets and animals</li><li lang="id">🧱 Membangun, memasak, hewan peliharaan</li>
+        <li lang="en">🕷️ The Spider Warrior suit: climb walls, swing on a web</li><li lang="id">🕷️ Kostum Pendekar Laba-laba: memanjat dinding, berayun dengan jaring</li>
       </ul>
     </div>
     <div class="plan glass best">
@@ -372,6 +379,7 @@ footer a:hover{text-decoration:underline}
         <li lang="en">⚽ The Mini Stadium: penalties, goalkeeping, skills</li><li lang="id">⚽ Stadion Mini: penalti, jadi kiper, skill</li>
         <li lang="en">🎾 🏹 🏀 Tennis, archery, basketball</li><li lang="id">🎾 🏹 🏀 Tenis, memanah, basket</li>
         <li lang="en">🐴 ⛸️ Horse riding and ice skating</li><li lang="id">🐴 ⛸️ Berkuda dan seluncur es</li>
+        <li lang="en">🏙️ Sky City: swing from tower to tower and fly through golden rings</li><li lang="id">🏙️ Kota Langit: berayun dari gedung ke gedung dan terbang melewati cincin emas</li>
         <li lang="en">🦸 10 hero suits for finding all 28 letters</li><li lang="id">🦸 10 kostum pahlawan setelah menemukan 28 huruf</li>
       </ul>
       <p class="pp" lang="en">One payment in the iPhone & iPad app, made by a grown-up. No subscription.</p><p class="pp" lang="id">Sekali bayar di aplikasi iPhone & iPad, oleh orang tua. Tanpa langganan.</p>
@@ -391,7 +399,7 @@ footer a:hover{text-decoration:underline}
     <details class="glass"><summary><span lang="en">Which languages?</span><span lang="id">Bahasa apa saja?</span></summary>
       <p lang="en">Indonesian and English, switchable at any time. Arabic letters, ayat and du’a are shown in Arabic with transliteration and meaning.</p><p lang="id">Bahasa Indonesia dan Inggris, bisa diganti kapan saja. Huruf Arab, ayat, dan doa ditampilkan dalam bahasa Arab dengan transliterasi dan arti.</p></details>
     <details class="glass"><summary><span lang="en">What devices does it run on?</span><span lang="id">Bisa dimainkan di perangkat apa?</span></summary>
-      <p lang="en">iPhone and iPad (coming to the App Store), and any modern browser on a phone, tablet or computer.</p><p lang="id">iPhone dan iPad (segera di App Store), serta browser modern di ponsel, tablet, atau komputer.</p></details>
+      <p lang="en">iPhone and iPad (<a href="https://apps.apple.com/app/babymo-craft/id6833815711" target="_blank" rel="noopener">BabyMo Craft on the App Store</a>), and any modern browser on a phone, tablet or computer.</p><p lang="id">iPhone dan iPad (<a href="https://apps.apple.com/app/babymo-craft/id6833815711" target="_blank" rel="noopener">BabyMo Craft di App Store</a>), serta browser modern di ponsel, tablet, atau komputer.</p></details>
   </div>
 </section>
 
@@ -402,7 +410,7 @@ footer a:hover{text-decoration:underline}
     <p class="lead" lang="en">Assalamu’alaikum! Baby Mo is waiting.</p><p class="lead" lang="id">Assalamu’alaikum! Baby Mo sudah menunggu.</p>
     <div class="ctas" style="justify-content:center">
       <a class="btn primary" href="../"><span lang="en">▶ Try it free now</span><span lang="id">▶ Coba gratis sekarang</span></a>
-      <span class="btn ghost" aria-disabled="true"><span lang="en">Coming soon on the App Store</span><span lang="id">Segera hadir di App Store</span></span>
+      <a class="btn store" href="https://apps.apple.com/app/babymo-craft/id6833815711" target="_blank" rel="noopener"><svg class="apl" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.2 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.7 4.8 2 5.8 1.1 7.4c-1.9 3.3-.5 8.1 1.3 10.8.9 1.3 2 2.7 3.4 2.7 1.4-.1 1.9-.9 3.5-.9s2.1.9 3.5.9c1.5 0 2.4-1.3 3.3-2.6 1-1.5 1.5-3 1.5-3-.1 0-2.8-1.1-2.9-4.2ZM11.7 3c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.2 1.1.1 2.3-.6 3-1.5Z"/></svg><span class="st"><small lang="en">Download on the</small><small lang="id">Unduh di</small><b>App Store</b></span></a>
     </div>
   </div>
 </section>

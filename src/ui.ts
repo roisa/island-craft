@@ -30,7 +30,7 @@ import { BLUEPRINTS, blueprintCost, OUTFITS, PERK_HATS, type Blueprint } from '.
 import { guessLook, toCss, type Look } from './game/photo';
 import { shareFile } from './native';
 import { store } from './store';
-import { LOCKED } from './game/unlock';
+import { LOCKED, APP_STORE_URL } from './game/unlock';
 import { isNativeApp, isInstalled, isIOS, canPrompt, promptInstall, canFullscreen, toggleFullscreen, hintDismissed, dismissHint, onInstallChange } from './install';
 import type { T2 } from './i18n';
 import { ic, tile, COLORS as C } from './icons';
@@ -1641,7 +1641,7 @@ export class UI {
       <p class="ulNote">${tr('Sekali bayar · tanpa iklan · tanpa langganan', 'One payment · no ads · no subscription')}</p>
       ${app ? `<div class="row"><button class="btn gold" id="ulBuy">🔓 ${tr('Untuk orang tua: buka', 'Grown-ups: unlock')}${price}</button></div>
         <div class="row"><button class="btn ghost small" id="ulRestore">${tr('Pulihkan pembelian', 'Restore purchase')}</button><button class="btn ghost small" id="ulX">${tr('Nanti saja', 'Not now')}</button></div>`
-      : `<p class="ulNote">${tr('BabyMo Craft Lengkap ada di aplikasi iPhone & iPad (segera di App Store).', 'Full BabyMo Craft is in the iPhone & iPad app (coming soon on the App Store).')}</p>
+      : `<p class="ulNote">${tr('BabyMo Craft Lengkap ada di aplikasi iPhone & iPad.', 'Full BabyMo Craft is in the iPhone & iPad app.')} <a href="${APP_STORE_URL}" target="_blank" rel="noopener">${tr('Untuk orang tua: lihat di App Store', 'Grown-ups: see it on the App Store')}</a></p>
         <div class="row"><button class="btn gold" id="ulX">${tr('Oke', 'OK')}</button></div>`}
       <p class="ulMsg" id="ulMsg"></p></div>`, () => { const k = store.listeners.indexOf(late); if (k >= 0) store.listeners.splice(k, 1); });
     const msg = el.querySelector<HTMLElement>('#ulMsg')!;

@@ -5,6 +5,20 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### BabyMo Craft is on the App Store
+
+- The marketing page (babymo.id/island-craft/mocraft/) has real "Download on the
+  App Store" buttons (top and bottom) and a Safari Smart App Banner, the FAQ
+  links to the app, and the plans list the Spider Warrior suit (free) and Sky
+  City (Full). The page uses the new Mo-only app icon.
+- The support page links to the app and lists the Spider Warrior suit and Sky
+  City; the App Store kit shows the live link.
+- On the website, the unlock card says Full BabyMo Craft is in the iPhone & iPad
+  app with a "Grown-ups: see it on the App Store" link. The app itself still has
+  no links out (Kids Category).
+- Tested: screenshots of the page on a phone and a computer (no sideways
+  scrolling), the link in the web unlock card, unit and smoke tests.
+
 ### A full bag keeps the fruit on the tree
 
 - With a full 🎒 bag, the web now leaves a fruit or mushroom where it is (it
