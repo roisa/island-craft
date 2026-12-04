@@ -396,14 +396,33 @@ export const Speech = {
     if (url) { this.stop(); this.mark(prio, text); (window as unknown as { __clip?: string }).__clip = url; playClip(url, () => this.talkTts(text, lang, force, prio)); return; }
     // recorded sentence by sentence (the recording page's "Mo's guidance"): played one after another, when every
     // sentence has its recording; otherwise the device reads the line as before
+    // a sentence without a clip (one with a name or a number that changes) is read by the device in its place, so the
+    // rest is still Baby Mo's voice
     const parts = sentences(text, lang), urls = parts.map(x => clipFor(x, lang));
-    if (parts.length > 1 && urls.every(Boolean)) {
+    if (parts.length > 1 && urls.some(Boolean)) {
       this.stop(); this.mark(prio, text);
       const seq = this.seq;
-      const next = (k: number) => { if (k >= urls.length || seq !== this.seq) return; (window as unknown as { __clip?: string }).__clip = urls[k]!; playClip(urls[k]!, () => this.talkTts(parts.slice(k).join(' '), lang, force, prio), () => next(k + 1)); };
+      const next = (k: number) => {
+        if (k >= urls.length || seq !== this.seq) return;
+        const u = urls[k];
+        if (u) { (window as unknown as { __clip?: string }).__clip = u; playClip(u, () => this.talkTts(parts.slice(k).join(' '), lang, force, prio), () => next(k + 1)); }
+        else this.ttsPart(parts[k]!, lang, force, () => { if (seq === this.seq) next(k + 1); });
+      };
       next(0); return;
     }
     this.talkTts(text, lang, force, prio);
+  },
+  /** one sentence in the device's voice, then `done` (also when there's no voice for it, or it fails) */
+  ttsPart(text: string, lang: 'id' | 'en', force: boolean, done: () => void) {
+    const v = 'speechSynthesis' in window ? (lang === 'id' ? this.id : this.voices.find(x => /^en/i.test(x.lang)) || null) : null;
+    const clean = text.replace(/<[^>]+>/g, ' ').replace(/[^\p{L}\p{N}\s,.!?'’-]/gu, '').replace(/\s+/g, ' ').trim();
+    if ((!v && !force) || !clean || !('speechSynthesis' in window)) { done(); return; }
+    let over = false; const end = () => { if (!over) { over = true; done(); } };
+    const u = new SpeechSynthesisUtterance(clean);
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = lang === 'id' ? 'id-ID' : 'en-US';
+    u.rate = 0.95; u.pitch = 1.25; u.onend = end; u.onerror = end;
+    setTimeout(end, 1500 + clean.length * 120); // (some browsers never say it's over)
+    try { speechSynthesis.speak(u); } catch { end(); }
   },
   talkTts(text: string, lang: 'id' | 'en', force = false, prio = 0) {
     if (!('speechSynthesis' in window)) return;

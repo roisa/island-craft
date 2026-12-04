@@ -5,6 +5,25 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### More of Baby Mo's lines in his own voice
+
+- Some lines were still read by the device's voice, like "Assalamu'alaikum,
+  welcome back!": it comes with the play time ("Today we can play for 60
+  minutes…"), and the minutes change, so that part never had a clip, and a line
+  played from clips only when every sentence had one.
+- Now a line plays Baby Mo's clips for the sentences that have one, and the
+  device reads only the others (a pet's name, a number of coins…).
+- The play time is said in steps (every minute up to 10, then every 5), so each
+  play-time line can have its own clip.
+- The list of lines to make (tools/voice/molines.mjs) now also finds lines
+  spread over several code lines, the lists they come from (prayer times, new
+  places, tips, stadium facts, fishing tips, weather), the lines a method builds,
+  the fixed sentences of lines with a name or number, and every play-time line:
+  954 lines instead of 287. 682 of them have no clip yet; the Cloud Shell
+  script makes them.
+- Tested: a unit test that every play-time line is in the list; unit and smoke
+  tests.
+
 ### BabyMo Craft is on the App Store
 
 - The marketing page (babymo.id/island-craft/mocraft/) has real "Download on the

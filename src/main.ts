@@ -13,6 +13,7 @@ import './kids.css';
 import './install';
 import * as THREE from 'three';
 import { tr, t2, getLang, setLang } from './i18n';
+import { playLine } from './game/playtime';
 import { showFatal } from './fatal';
 import { buildTextureArray } from './world/atlas';
 import { initMesherTables, WorldUniforms } from './world/mesher';
@@ -1211,10 +1212,8 @@ export class Game {
   /** what Baby Mo says about today's play time (at the start, and when the sun by the clock is tapped) */
   playLeftLine(start = false): string | null {
     const rem = this.playLeft(); if (rem === null) return null;
-    const m = Math.max(1, Math.ceil(rem / 60));
-    if (rem <= 60) return tr('Sebentar lagi waktunya tidur 🌙 Yuk bersiap!', 'It’s nearly bedtime 🌙 Let’s get ready!');
-    if (start) return tr(`Hari ini kita bisa main <b>${m} menit</b> ☀️ Lihat matahari di dekat jam: kalau sudah berubah jadi bulan 🌙, waktunya kita istirahat.`, `Today we can play for <b>${m} minutes</b> ☀️ Watch the sun by the clock: when it turns into a moon 🌙, it’s time for us to rest.`);
-    return tr(`Kita masih bisa main <b>${m} menit</b> lagi hari ini ${rem <= 600 ? '🌙' : '☀️'} Kalau mataharinya sudah jadi bulan, waktunya tidur.`, `We can still play for <b>${m} more minutes</b> today ${rem <= 600 ? '🌙' : '☀️'} When the sun turns into the moon, it’s bedtime.`);
+    const [id, en] = playLine(rem, start); // (the minutes in steps, so Baby Mo's voice has a clip for each)
+    return tr(id, en);
   }
   sayPlayLeft() { const l = this.playLeftLine(); if (l) { SFX.click(); this.ui.say(l, 'idea', 6000); } }
 
