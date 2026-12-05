@@ -16,6 +16,10 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 - Tested: a new unit test with a pretend plugin that, like Capacitor's, has a
   `then` that never answers: it hangs with the old code and passes now; 310 unit
   tests pass.
+- Then build 13 said '"StoreKit" plugin is not implemented on ios': the app
+  started with Capacitor's plain web view (`SceneDelegate.swift`), so our
+  `MainViewController`, which registers the StoreKit plugin, never ran. It starts
+  with `MainViewController` now (build 14). A unit test checks the Swift files.
 
 ### Everything Baby Mo reads aloud, in his own voice
 
