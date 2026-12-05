@@ -11,7 +11,10 @@
 //    is set in the same file, and its ['…', '…'] pairs are taken (two steps deep);
 //  - a method it calls (`this.moLine()`, `g.playLeftLine(true)`) is followed into its body, in any file;
 //  - the weather's `say: […]` lines, and every play-time line (playLines in src/game/playtime.ts: one per minute
-//    count the game can say).
+//    count the game can say);
+//  - everything else read aloud: the conversations (ui.dialog: its text, not its buttons), cards and call-outs
+//    (Speech.talk, ui.speak), the lost animals' lines, the wudu/sholat picture guides, landmark and star facts,
+//    the deed hadiths, the bedtime stories, the tennis score calls and the keepy-uppy count (1-20).
 import fs from 'fs';
 import { voiceKey, sentences } from '../../src/game/voicekey';
 import { playLines } from '../../src/game/playtime';
@@ -63,13 +66,18 @@ export function moLines(skip = () => false) {
   files.sort((a, b) => (b.endsWith('game/kid.ts') ? 1 : 0) - (a.endsWith('game/kid.ts') ? 1 : 0) || a.localeCompare(b));
   const SRC = new Map(files.map(f => [f, fs.readFileSync(f, 'utf8')]));
   const seen = new Set(), out = [];
-  const add = (idT, enT, g) => {
-    for (const [lang, txt] of [['id', idT], ['en', enT]]) for (const t of sentences(unesc(txt), lang)) {
+  const add = (idT, enT, g, word = false) => {
+    for (const [lang, txt] of [['id', idT], ['en', enT]]) {
+      if (txt == null) continue;
+      // a ${…} right before a line break ends a sentence when the game fills it in ("Meow… I'm lost. <br>Will you help me?")
+      const t0 = unesc(txt).replace(/\$\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}(?=\s*<br>)/g, '$$. ');
+      for (const t of sentences(t0, lang)) {
       if (/[{}`$]/.test(t)) continue; // (a sentence with a name or a number in it: the device reads it)
-      if (!/\s/.test(t.trim()) && !/[!?…]$/.test(t.trim())) continue; // (a lone word: a piece of a line, not a line)
+      if (!word && !/\s/.test(t.trim()) && !/[!?…]$/.test(t.trim())) continue; // (a lone word: a piece of a line, not a line)
       const k = voiceKey(t, lang);
       if (k.startsWith('ar|') || seen.has(k) || skip(k)) continue;
       seen.add(k); out.push({ lang, t, k, g });
+      }
     }
   };
   // a method's body, by name, in any file (`  name(…) {`)
@@ -99,6 +107,36 @@ export function moLines(skip = () => false) {
     const re = f.endsWith('/ui.ts') ? /\b(?:ui|this)\.say\(/g : /\bui\.say\(/g;
     for (const m of src.matchAll(re)) take(src, spanFrom(src, m.index + m[0].length), m.index, 2, new Set());
     if (f.endsWith('game/weather.ts')) for (const m of src.matchAll(SAYF)) add(m[1], m[2], G);
+    // everything else the game reads aloud in Baby Mo's voice: conversations (ui.dialog), cards and call-outs
+    // (Speech.talk, ui.speak) — the text only, not the buttons
+    for (const m of src.matchAll(/\b(?:ui|this|Speech)\.(?:dialog|talk|speak)\(/g)) {
+      if (f.endsWith('game/audio.ts')) break;
+      let code = spanFrom(src, m.index + m[0].length);
+      if (m[0].includes('dialog')) code = code.replace(/\bbuttons\s*:\s*\[[\s\S]*$/, '').replace(/\bwho\s*:[^,]*,/, '');
+      take(src, code, m.index, 2, new Set());
+      // English call-outs written as they are ('In!', 'Goal!')
+      if (/^\s*'/.test(code) || /\?\s*'/.test(code)) for (const q of code.matchAll(new RegExp(STR, 'g'))) if (/[!?.…]$/.test(q[1]) && !/^(id|en)$/.test(q[1])) add(null, q[1], G, true);
+    }
+    // the lost animals' lines, the picture guides, landmark and star facts, the deed hadiths
+    if (/game\/(sanctuary|tutorials|moon|amal)\.ts$|world\/landmarks\.ts$/.test(f))
+      for (const m of src.matchAll(new RegExp('\\b(say|fact|hadith|name)\\s*:\\s*\\[\\s*' + STR + '\\s*,\\s*' + STR + '\\s*\\]', 'g'))) {
+        if (m[1] === 'name') { if (!/(tutorials|moon)\.ts$|landmarks\.ts$/.test(f)) continue; add(m[2].replace(/[.!?…]*$/, '.'), m[3].replace(/[.!?…]*$/, '.'), G, true); }
+        else add(m[2], m[3], G);
+      }
+    // the bedtime stories: every page and its lesson
+    if (f.endsWith('src/content.ts')) { const a = src.indexOf('export const STORIES'); for (const m of src.slice(a).matchAll(ARR)) add(m[1], m[2], 'Cerita · Stories'); }
+    // tennis score calls ('Fifteen, love!', 'Deuce!')
+    if (f.endsWith('game/tennis.ts')) {
+      for (const m of src.matchAll(new RegExp('\\bcall:\\s*' + STR, 'g'))) add(null, m[1], G, true);
+      const C = ['love', 'fifteen', 'thirty', 'forty'], up = x => x[0].toUpperCase() + x.slice(1);
+      for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) add(null, up(a === b ? (a ? `${C[a]} all!` : 'love all!') : `${C[a]}, ${C[b]}!`), G, true);
+    }
+    // keepy-uppy counting, 1 to 20
+    if (f.endsWith('game/stadium.ts')) {
+      const words = n => [...(src.match(new RegExp('const ' + n + '\\s*=\\s*\\[([^\\]]*)\\]')) || ['', ''])[1].matchAll(/'([^']*)'/g)].map(x => x[1]);
+      const ID = words('NUM_ID'), EN = words('NUM_EN');
+      for (let n = 1; n < Math.min(ID.length, EN.length); n++) add(ID[n], EN[n], G, true);
+    }
   }
   // the play time, for every minute count the game says
   for (const [idT, enT] of playLines()) add(idT, enT, G);

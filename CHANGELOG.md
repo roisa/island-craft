@@ -5,6 +5,20 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Everything Baby Mo reads aloud, in his own voice
+
+- The list of lines to make in Baby Mo's voice only had his speech bubbles, so
+  conversations (the lost cat's "Meow… I'm looking for a home"), cards (level
+  up, treasure, water break, bedtime), the wudu and sholat picture guides,
+  landmark and star facts, the bedtime stories, and game call-outs ("Goal!",
+  "What a save!", "In!", tennis scores, keepy-uppy counting) were read by the
+  device.
+- `tools/voice/molines.mjs` now also takes every `ui.dialog`, `Speech.talk` and
+  `ui.speak` line (dialog text only, not its buttons) and that spoken data:
+  1,683 more lines in `missing.tsv` for the Cloud Shell generator and on the
+  recording page. Lines with a name or a number that changes stay with the device.
+- Tested: unit tests (309); `missing.tsv` checked for the lines above.
+
 ### More of Baby Mo's lines in his own voice
 
 - Some lines were still read by the device's voice, like "Assalamu'alaikum,
