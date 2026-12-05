@@ -13,10 +13,18 @@ const fake = {
   restore: () => new Promise<{ owned: boolean }>(() => {}), // never answers
   owned: async () => ({ owned: false }),
   addListener: async () => ({}),
+  // like Capacitor's plugin object, which answers every property: `then` too, and it never calls back
+  then: () => {},
 };
 vi.mock('@capacitor/core', () => ({ registerPlugin: () => fake }));
 
 describe('store in the app', () => {
+  it('reaches the App Store at start-up: the price comes and the purchase is checked', async () => {
+    const { store } = await import('../../src/store');
+    const r = await Promise.race([store.init().then(() => 'ready'), new Promise(res => setTimeout(() => res('stuck'), 1000))]);
+    expect(r).toBe('ready');
+    expect(store.price).toBe('Rp 49.000');
+  });
   it('a slow purchase (after the 45 s wait) still unlocks, and tells the card', async () => {
     const { store } = await import('../../src/store');
     await store.init(); // (the app connects to the App Store at start-up, before any purchase)

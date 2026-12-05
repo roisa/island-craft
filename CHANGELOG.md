@@ -5,6 +5,18 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Fix: buying Full BabyMo Craft in the app
+
+- In the iPhone/iPad app the unlock card showed no price, said "Talking to the
+  App Store…" and gave up after 45 s: the game never reached the StoreKit plugin.
+  Capacitor's plugin object answers every property, `then` too, so the promise
+  that handed it over took it for a promise, called `StoreKit.then()` (which
+  doesn't exist) and waited for ever. The plugin is now handed over wrapped in
+  an object (`src/store.ts`).
+- Tested: a new unit test with a pretend plugin that, like Capacitor's, has a
+  `then` that never answers: it hangs with the old code and passes now; 310 unit
+  tests pass.
+
 ### Everything Baby Mo reads aloud, in his own voice
 
 - The list of lines to make in Baby Mo's voice only had his speech bubbles, so

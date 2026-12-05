@@ -15,13 +15,16 @@ interface StoreKitPlugin {
   owned(o: { id: string }): Promise<{ owned: boolean }>;
   addListener(ev: 'owned', fn: (d: { id: string; owned: boolean }) => void): Promise<unknown>;
 }
-let plugin: Promise<StoreKitPlugin> | null = null;
+let plugin: Promise<{ sk: StoreKitPlugin }> | null = null;
 const TIMEOUT = Symbol('timeout');
 /** the answer, or TIMEOUT if it doesn't come in time */
 export function withTimeout<T>(p: Promise<T>, ms: number): Promise<T | typeof TIMEOUT> {
   return Promise.race([p, new Promise<typeof TIMEOUT>(res => setTimeout(() => res(TIMEOUT), ms))]);
 }
-const kit = () => (plugin ??= import('@capacitor/core').then(({ registerPlugin }) => registerPlugin<StoreKitPlugin>('StoreKit')));
+// The plugin comes wrapped in an object, never as a promise's value: Capacitor's plugin object answers every
+// property, `then` too, so a promise (or `await`) that gets it takes it for a promise, calls StoreKit.then(),
+// which doesn't exist, and waits for ever. (That was why the card said "Talking to the App Store…" and gave up.)
+const kit = () => (plugin ??= import('@capacitor/core').then(({ registerPlugin }) => ({ sk: registerPlugin<StoreKitPlugin>('StoreKit') })));
 
 export const store = {
   /** in the app: true once bought (remembered for offline starts); on the website: always false */
@@ -42,13 +45,13 @@ export const store = {
   /** back in the app (e.g. a parent approved Ask to Buy meanwhile): ask the App Store again */
   async recheck() {
     if (!native()) return;
-    try { this.set((await (await kit()).owned({ id: FULL_ID })).owned); } catch { /* offline: keep it */ }
+    try { this.set((await (await kit()).sk.owned({ id: FULL_ID })).owned); } catch { /* offline: keep it */ }
   },
   async load() {
     if (!native()) { try { this.full = localStorage.getItem(FAMILY) === '1'; } catch { /* private mode */ } return; }
     try { this.full = localStorage.getItem(KEY) === '1'; } catch { /* private mode */ }
     try {
-      const k = await kit();
+      const k = (await kit()).sk;
       k.addListener('owned', d => { if (d.id === FULL_ID) this.set(d.owned); });
       this.set((await k.owned({ id: FULL_ID })).owned);
       this.price = (await k.product({ id: FULL_ID })).price || '';
@@ -63,7 +66,7 @@ export const store = {
     try {
       // the App Store sometimes never answers (no internet, or the purchase isn't ready in App Store Connect yet):
       // don't leave the card saying "Talking to the App Store…" for ever
-      const pay = (async () => (await kit()).buy({ id: FULL_ID }))();
+      const pay = (async () => (await kit()).sk.buy({ id: FULL_ID }))();
       const r = await withTimeout(pay, 45000);
       if (r === TIMEOUT) {
         // still waiting (a slow sign-in, adding a card, Face ID…): if it goes through later, it still opens
@@ -84,7 +87,7 @@ export const store = {
   async restore(): Promise<boolean> {
     if (!native()) return false;
     try {
-      const r = await withTimeout((async () => (await kit()).restore({ id: FULL_ID }))(), 30000);
+      const r = await withTimeout((async () => (await kit()).sk.restore({ id: FULL_ID }))(), 30000);
       if (r === TIMEOUT) { this.lastError = 'timeout'; return false; }
       this.set(r.owned); return r.owned;
     } catch (e) { this.lastError = (e as Error)?.message || String(e); return false; }
