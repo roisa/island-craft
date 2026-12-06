@@ -7,6 +7,7 @@ import type { Game } from '../main';
 import { tr } from '../i18n';
 import type { Landmark } from '../world/landmarks';
 import { SFX } from './audio';
+import { SkyFolk } from './skyfolk';
 
 /** how close (blocks, from the middle of your body to the ring's middle) counts as flying through */
 export const RING_HIT = 2.1;
@@ -22,7 +23,10 @@ export class SkyRings {
   private centre: THREE.Vector3;
   private resetT = 0;
   private lockedT = 0;
+  /** the people of the city */
+  readonly folk: SkyFolk;
   constructor(private g: Game, l: Landmark) {
+    this.folk = new SkyFolk(g, l);
     this.centre = new THREE.Vector3(l.x, l.y, l.z);
     const geo = new THREE.TorusGeometry(1.6, 0.16, 8, 28);
     const pts = Object.keys(l.at ?? {}).filter(k => /^ring\d+$/.test(k)).sort((a, b) => +a.slice(4) - +b.slice(4)).map(k => l.at![k]);
@@ -40,6 +44,7 @@ export class SkyRings {
   }
   get got() { return this.rings.filter(r => r.got).length; }
   update(dt: number, t: number) {
+    this.folk.update(dt, t);
     const p = this.g.player.pos, near = Math.hypot(p.x - this.centre.x, p.z - this.centre.z) < 90;
     this.group.visible = near;
     if (!near) return;
@@ -52,6 +57,7 @@ export class SkyRings {
       // Full BabyMo Craft (the family code opens it on the website)
       if (!this.g.full) { if (this.lockedT <= 0) { this.lockedT = 8; this.g.can('sky_city'); } return; }
       r.got = true; r.mesh.material = this.green; r.mesh.scale.setScalar(1.15);
+      this.folk.cheer();
       SFX.chime(); this.g.fx.sparkle(r.at.x, r.at.y, r.at.z, 22, 0xffd874, 2.4);
       this.g.kid.reward('pet');
       this.g.stats.skyRings = (this.g.stats.skyRings || 0) + 1;

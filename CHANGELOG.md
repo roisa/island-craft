@@ -5,6 +5,17 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### People in Sky City
+
+- Ibra found Sky City empty. Now people walk round its streets (they stop, turn and
+  wave when you come close), friends chat in the square and by the masjid door, and
+  people stand on the rooftops looking out — they turn to watch and wave when you
+  swing past, and everyone jumps and cheers when you fly through a golden ring.
+  20 people (half on low graphics), only while you're near the city.
+- Tested: unit tests for the street loops (they go round and miss every tower);
+  the smoke test checks the people are there; looked at in screenshots on the
+  street, the square and from above.
+
 ### More good words for the moment
 
 - Baby Mo says (and the pill shows, with its meaning) the right word in more situations:

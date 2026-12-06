@@ -1276,6 +1276,8 @@ const SPECS = (): Spec[] => specs ??= [
       // both can reach with the web (most of the lower tower), in order round the loop
       const loop = [[-21, -21], [-7, -21], [7, -21], [21, -21], [21, -7], [21, 7], [21, 21], [7, 21], [-7, 21], [-21, 21], [-21, 7], [-21, -7]];
       const at: Record<string, [number, number, number]> = { centre: [x + 0.5, y + 1, z + 0.5], entry: [x + 0.5, y + 1, z + R - 1.5], square: [x + 0.5, y + 1, z + 3.5] };
+      // a spot on every roof (by the corner, clear of its garden or water tower) where someone stands and waves
+      towers.forEach((t, k) => { at['roof' + k] = [t.cx + 2.5, y + t.h + 2, t.cz + 2.5]; });
       const hOf = (ox: number, oz: number) => towers.find(t => t.cx === x + ox && t.cz === z + oz)?.h ?? 20;
       loop.forEach(([ax, az], k) => {
         const [bx, bz] = loop[(k + 1) % loop.length];

@@ -1288,6 +1288,7 @@ async function run(name) {
         out.lockedGot = G.skyRings.got;
         G.ui.closeAllModals(); G.setFull(true);
         P.pos.set(l.x + 0.5, l.y + 60, l.z + 0.5); await sleep(200);
+        out.folk = G.skyRings.folk.count; // (people in the city: walkers, the square, the rooftops)
         const s0 = G.stats.stars;
         for (let i = 0; i < 10 && !G.skyRings.rings[0].got; i++) { G.ui.closeAllModals(); P.pos.set(r0[0], r0[1] - 1, r0[2]); P.vel.set(0, 0, 0); await sleep(100); }
         out.got = G.skyRings.got; out.star = G.stats.stars > s0;
@@ -1297,7 +1298,7 @@ async function run(name) {
         for (let i = 0; i < 100 && [-16, 0, 16].some(dx => [-16, 0, 16].some(dz => !G.world.chunkAt(keepPos.x + dx, keepPos.z + dz))); i++) { G.world.update(keepPos.x, keepPos.z, 40); await sleep(50); }
         return out;
       });
-      if (!r.city || !r.onMap || !r.lockedCard || r.lockedGot !== 0 || r.got !== 1 || !r.star) throw new Error(JSON.stringify(r));
+      if (!r.city || !r.onMap || !(r.folk >= 8) || !r.lockedCard || r.lockedGot !== 0 || r.got !== 1 || !r.star) throw new Error(JSON.stringify(r));
       return r;
     });
     await step('a cape lets you fly: tap jump twice and you lift off; take it off and you land', async () => {
