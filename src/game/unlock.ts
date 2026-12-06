@@ -12,7 +12,7 @@ export const FULL_ID = 'com.babymo.islandcraft.full';
 export const APP_STORE_URL = 'https://apps.apple.com/app/babymo-craft/id6833815711';
 export const FREE_LETTERS = 7;
 /** the places and games that need Full BabyMo Craft (activity ids and landmark ids) */
-export const LOCKED = new Set(['tennis', 'archery', 'basketball', 'soccer', 'horses', 'skating', 'sports', 'horse_farm', 'ice_rink', 'snow_track', 'desert_track', 'stadium', 'sky_city']);
+export const LOCKED = new Set(['tennis', 'archery', 'basketball', 'soccer', 'horses', 'skating', 'sports', 'horse_farm', 'ice_rink', 'snow_track', 'desert_track', 'stadium', 'sky_city', 'dive_site', 'air_tank']);
 
 export type Feature = 'letter' | 'iqro' | 'exam' | string;
 

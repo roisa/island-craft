@@ -76,6 +76,8 @@ export interface Stats {
   projects?: string[]; projectsPlaced?: string[]; projectBase?: Record<string, number>;
   /** coins given to the charity box; the days of a smile to Baby Mo, of the Friday talk, and wudu */
   given?: number; smileDay?: number; jumuahDay?: string; wudu?: number;
+  /** dive gear bought at the Dive Shop, and the sea creatures met (ids from game/sealife.ts) */
+  gear?: { snorkel?: boolean; flippers?: boolean; tank?: boolean }; sea?: string[];
   /** the fishing guide has been shown */
   fishGuide?: boolean;
   /** caught the first fish in practice with Baby Mo */

@@ -198,14 +198,25 @@ out vec2 vUv;
 flat out float vLayer;
 out vec3 vLight;
 out float vDist;
+out vec3 vWorld;
 uniform float uTime;
 uniform float uWater;
+uniform float uCross;
 void main(){
   vUv = uv;
   if (uWater > 0.5) vUv += vec2(uTime * 0.03, uTime * 0.017);
   vLayer = layer;
   vLight = light;
-  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  vec3 p = position;
+  vec4 w = modelMatrix * vec4(p, 1.0);
+  // seagrass and coral fans (plants under the sea) sway with the water: only their tops move
+  if (uCross > 0.5 && uv.y > 0.5 && w.y < 41.5) {
+    float s = sin(uTime * 1.6 + w.x * 0.7 + w.z * 0.45);
+    p.x += s * 0.13; p.z += cos(uTime * 1.3 + w.z * 0.6) * 0.09;
+    w = modelMatrix * vec4(p, 1.0);
+  }
+  vWorld = w.xyz;
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
   vDist = length(mv.xyz);
   gl_Position = projectionMatrix * mv;
 }`;
@@ -221,7 +232,9 @@ uniform float uFogFar;
 uniform float uWater;
 uniform float uUnderwater;
 uniform float uLamp;
+uniform float uTime;
 in vec2 vUv;
+in vec3 vWorld;
 flat in float vLayer;
 in vec3 vLight;
 in float vDist;
@@ -236,6 +249,13 @@ void main(){
   blk = max(blk, vec3(1.0, 0.86, 0.62) * uLamp * 1.1 * (1.0 - smoothstep(2.0, 13.0, vDist)));
   vec3 lit = max(skyC, blk) + vec3(0.06, 0.065, 0.085);
   vec3 col = t.rgb * lit * vLight.x;
+  // sunlight dancing on the sea floor (caustics): only under the sea's surface, and only where the sky reaches
+  if (uWater < 0.5 && vWorld.y < 40.95 && sky > 0.05) {
+    vec2 q = vWorld.xz * 0.55;
+    float c = sin(q.x * 2.1 + uTime * 1.2 + sin(q.y * 1.3 + uTime * 0.7)) * sin(q.y * 1.9 - uTime * 1.0 + sin(q.x * 1.1 - uTime * 0.6));
+    c = pow(max(0.0, c), 4.0) * (uUnderwater > 0.5 ? 0.55 : 0.3) * (1.0 - smoothstep(8.0, 30.0, 41.0 - vWorld.y));
+    col += vec3(0.55, 0.85, 0.95) * c * sky * t.rgb;
+  }
   float a = uWater > 0.5 ? 0.7 : 1.0; // (clear enough to see the fish)
   float fog = smoothstep(uFogNear, uFogFar, vDist);
   if (uUnderwater > 0.5) fog = smoothstep(2.0, uUnderwater > 1.5 ? 44.0 : 22.0, vDist); // 2 = wearing the diving mask
@@ -244,11 +264,11 @@ void main(){
 }`;
 
 export function makeMaterials(u: WorldUniforms) {
-  const mk = (water: boolean, side: THREE.Side) => new THREE.ShaderMaterial({
+  const mk = (water: boolean, side: THREE.Side, cross = false) => new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
-    uniforms: { ...u, uWater: { value: water ? 1 : 0 } },
+    uniforms: { ...u, uWater: { value: water ? 1 : 0 }, uCross: { value: cross ? 1 : 0 } },
     vertexShader: VERT, fragmentShader: FRAG,
     side, transparent: water, depthWrite: !water,
   });
-  return { solid: mk(false, THREE.FrontSide), cross: mk(false, THREE.DoubleSide), water: mk(true, THREE.DoubleSide) };
+  return { solid: mk(false, THREE.FrontSide), cross: mk(false, THREE.DoubleSide, true), water: mk(true, THREE.DoubleSide) };
 }

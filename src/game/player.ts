@@ -21,6 +21,14 @@ export class Player {
   onGround = false; inWater = false; headInWater = false;
   /** wearing the diving mask: swim faster */
   diver = false;
+  /** flippers from the Dive Shop: faster in the water */
+  flippers = false;
+  /** out of breath: floating gently up to the surface (no pressing needed) */
+  surfacing = false;
+  /** how deep you float at the surface (feet below it); with the snorkel, looking down, your face goes under */
+  floatAt = 1.15;
+  /** no deeper than this (y), or null (the Deep Dive Site before Full BabyMo Craft) */
+  floor: number | null = null;
   /** how fast the chosen stroke is (freestyle is quickest) */
   strokeSpeed = 1;
   /** a little slower when thirsty (see game/thirst.ts) */
@@ -85,7 +93,7 @@ export class Player {
     return false;
   }
   /** the top of the water above the feet, or null */
-  private surfaceAt(x: number, y: number, z: number): number | null {
+  surfaceAt(x: number, y: number, z: number): number | null {
     const fx = Math.floor(x), fz = Math.floor(z);
     for (let yy = Math.floor(y); yy < Math.floor(y) + 8; yy++) if (!wet(this.world.get(fx, yy, fz))) return yy;
     return null;
@@ -98,7 +106,7 @@ export class Player {
     if (this.inWater && !wasInWater && v.y < -4) this.onSplash?.();
 
     let sp = this.flying ? (inp.sprint ? 11 : 7) : inp.sprint ? 6.2 : 4.4;
-    if (this.inWater && !this.flying) sp *= (this.diver ? 1.05 : 0.6) * this.strokeSpeed;
+    if (this.inWater && !this.flying) sp *= (this.diver ? 1.05 : 0.6) * (this.flippers ? 1.35 : 1) * this.strokeSpeed;
     sp *= this.thirstMul;
     let fx = inp.fx, fz = inp.fz;
     const len = Math.hypot(fx, fz); if (len > 1) { fx /= len; fz /= len; }
@@ -130,9 +138,11 @@ export class Player {
       // you float: up to the surface with your head just above the water; ⬇️ dives, jump climbs out
       const surf = this.surfaceAt(p.x, p.y, p.z);
       let want = 0;
-      if (inp.down) want = -2.6;
+      if (this.surfacing) want = 3.4;
+      else if (inp.down && !(this.floor !== null && p.y < this.floor)) want = this.flippers ? -3.4 : -2.6;
       else if (inp.jump) want = 3.2;
-      else if (surf !== null) { const eyeOut = p.y + 1.15 - surf; want = Math.max(-1.5, Math.min(2.2, -eyeOut * 3)); }
+      else if (surf !== null) { const eyeOut = p.y + this.floatAt - surf; want = Math.max(-1.5, Math.min(2.2, -eyeOut * 3)); }
+      if (this.floor !== null && p.y < this.floor - 0.5) want = Math.max(want, 1.6);
       v.y += (want - v.y) * Math.min(1, dt * (inp.jump ? 6 : 3));
       v.x *= 1 - Math.min(1, dt * 2); v.z *= 1 - Math.min(1, dt * 2);
     } else if ((this.climbing = this.canClimb(wx, wz, len)) || (this.wasClimbing && len > 0.3 && !inp.down && this.ledgeAhead(wx, wz))) {

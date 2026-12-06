@@ -162,6 +162,29 @@ export const SFX = {
   jump() { if (on()) tone(420, 0.1, 'triangle', 0.06); },
   step() { if (on()) noise(0.04, 0.035, 500); },
   splash() { if (on()) noise(0.25, 0.12, 1800); },
+  /** a little bubble going up (blub) */
+  bubble() {
+    if (!on() || !throttle('bubble', 90)) return;
+    const c = actx(); if (!c) return;
+    const t0 = c.currentTime, o = c.createOscillator(), g = c.createGain(), f0 = vary(420, 0.2);
+    o.type = 'sine'; o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(f0 * 2.6, t0 + 0.07);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.05, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.09);
+    o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + 0.12);
+  },
+  /** a big breath when your head comes out of the water ("haah!") */
+  breath() { if (on() && throttle('breath', 600)) { noise(0.12, 0.09, 1400, 0, 'bandpass', 0.9); noise(0.42, 0.11, 900, 0.1, 'bandpass', 0.8); } },
+  /** a dolphin's clicks and a happy whistle */
+  dolphin() {
+    if (!on() || !throttle('dolphin', 1500)) return;
+    for (let i = 0; i < 5; i++) tone(vary(2600, 0.1), 0.025, 'square', 0.018, i * 0.05);
+    const c = actx(); if (!c) return;
+    const t0 = c.currentTime + 0.3, o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(1700, t0); o.frequency.exponentialRampToValueAtTime(3200, t0 + 0.18); o.frequency.exponentialRampToValueAtTime(2100, t0 + 0.36);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.035, t0 + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.4);
+    o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + 0.45);
+  },
+  /** the octopus squirts its ink (pfft) */
+  ink() { if (on()) noise(0.3, 0.1, 500, 0, 'lowpass', 1.2); },
   /** the soft rush of a waterfall (v = how close, 0..1) */
   rush(v: number) { if (on() && v > 0.05) noise(1.6, 0.035 * v, 1300, 0, 'bandpass', 0.6); },
   /** night sounds: a cricket's chirp, an owl's hoo-hoo */

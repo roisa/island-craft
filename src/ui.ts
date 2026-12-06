@@ -1,3 +1,4 @@
+import { SEA_LIFE, SEA_VERSE } from './game/sealife';
 import * as THREE from 'three';
 // All DOM UI: HUD, the tabbed book (bag & crafting, letters, quests, Ramadhan,
 // prayer times, settings), dialogs, du'a and letter cards, start & loading screens.
@@ -1432,6 +1433,10 @@ export class UI {
       <p style="margin-top:6px;font-size:12.5px">${tr('▲ = kamu · 🕌 = desa · ✨ = huruf belum ditemukan · ✓ = sudah ditemukan', '▲ = you · 🕌 = village · ✨ = letter not found yet · ✓ = found')}</p>
       <h3>🧭 ${tr('Jurnal Penjelajah', 'Explorer’s Journal')} <small>(${(g.stats.discovered || []).length}/${g.gen.landmarks.length})</small></h3>
       <div class="journal">${g.gen.landmarks.map(l => { const f = (g.stats.discovered || []).includes(l.id); return `<div class="jr ${f ? 'found' : ''}"><span class="ji">${f ? l.icon : '❔'}</span><div><b>${f ? esc(t2(l.name)) : tr('Belum ditemukan', 'Not found yet')}</b><small>${esc(t2(f ? l.fact : l.hint))}</small></div>${f ? '<span class="jok">✓</span>' : `<button class="btn small ${g.exploreTarget === l.id ? 'gold' : 'ghost'}" data-follow="${l.id}">🧭 ${g.exploreTarget === l.id ? tr('Diikuti', 'Following') : tr('Tunjukkan arah', 'Show the way')}</button>`}</div>`; }).join('')}</div>`;
+    // the Sea Creatures page: every creature met, with what's special about it
+    const seen = g.stats.sea || [];
+    body.insertAdjacentHTML('beforeend', `<h3>🐬 ${tr('Makhluk Laut', 'Sea Creatures')} <small>(${seen.length}/${SEA_LIFE.length})</small></h3><p class="seaVerse">${esc(t2(SEA_VERSE))}</p>
+      <div class="seaBook">${SEA_LIFE.map(k => { const f = seen.includes(k.id); return `<div class="sc ${f ? '' : 'no'}"><span class="si">${f ? k.pic ?? k.icon : '❔'}</span><div><b>${f ? esc(t2(k.name)) : tr('Belum bertemu', 'Not met yet')}</b><small>${f ? esc(t2(k.fact)) : k.deep ? tr('Di Tempat Menyelam, jauh di laut 🐙', 'At the Deep Dive Site, far out at sea 🐙') : tr('Di Laguna Snorkel 🤿', 'At the Snorkel Lagoon 🤿')}</small></div></div>`; }).join('')}</div>`);
     body.querySelectorAll<HTMLElement>('[data-go]').forEach(b => (b.onclick = () => { SFX.click(); this.closeBook(); setTimeout(() => g.goPlace(b.dataset.go!), 80); }));
     body.querySelectorAll<HTMLElement>('[data-follow]').forEach(b => (b.onclick = () => { const id = b.dataset.follow!; g.exploreTarget = g.exploreTarget === id ? null : id; SFX.click(); this.renderBook(); }));
     // the treasure map: one quarter for each piece found
@@ -1650,6 +1655,8 @@ export class UI {
       letter: ['Huruf ke-8 sampai ke-28 ada di BabyMo Craft Lengkap.', 'Letters 8 to 28 are in Full BabyMo Craft.'],
       iqro: ['Perjalanan Iqro ada di BabyMo Craft Lengkap.', 'The Iqro journey is in Full BabyMo Craft.'],
       exam: ['Ujian Iqro dari Ayah ada di BabyMo Craft Lengkap.', 'Dad’s Iqro exams are in Full BabyMo Craft.'],
+      dive_site: ['Menyelam dalam di Tempat Menyelam (pari manta, gurita, kapal karam) ada di BabyMo Craft Lengkap. Laguna Snorkel tetap gratis!', 'Deep diving at the Dive Site (manta rays, the octopus, the shipwreck) is in Full BabyMo Craft. The Snorkel Lagoon is free!'],
+      air_tank: ['Tabung udara untuk menyelam lama ada di BabyMo Craft Lengkap.', 'The air tank for long dives is in Full BabyMo Craft.'],
     };
     const [wid, wen] = why[what] ?? ['Tempat ini ada di BabyMo Craft Lengkap.', 'This place is in Full BabyMo Craft.'];
     const price = store.price ? ` · ${esc(store.price)}` : '';
@@ -1663,6 +1670,7 @@ export class UI {
         <li>📖 ${tr('Perjalanan Iqro sampai surat pendek, ujian dan sertifikat', 'The Iqro journey up to short surahs, exams and certificates')}</li>
         <li>⚽ 🏎️ ${tr('Stadion Mini, dan balapan di Sirkuit Salju & Gurun', 'The Mini Stadium, and racing on the Snow & Desert tracks')}</li>
         <li>🏙️ ${tr('Kota Langit: berayun dengan jaring dari gedung ke gedung, dan cincin emas', 'Sky City: swing with the web from tower to tower, and the golden rings')}</li>
+        <li>🐋 ${tr('Tempat Menyelam: lubang biru, kapal karam, pari manta, gurita, hiu paus, dan tabung udara', 'The Dive Site: the blue hole, a shipwreck, manta rays, an octopus, a whale shark, and the air tank')}</li>
         <li>🎾 🏹 🏀 🐴 ⛸️ ${tr('Tenis, memanah, basket, berkuda, seluncur es', 'Tennis, archery, basketball, horse riding, ice skating')}</li>
         <li>🦸 ${tr('10 kostum pahlawan setelah menemukan 28 huruf', '10 hero suits when all 28 letters are found')}</li>
       </ul>

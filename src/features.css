@@ -517,3 +517,34 @@ body.acting #dzikir { top: auto; bottom: calc(22px + var(--safe-b)); }
 #bPlay .mi, #bRaceSoon .mi { font-size: 20px; }
 /* the activity bars sit in #hud (pointer-events: none): their Exit buttons must take taps */
 #raceHud, #actHud, #tennisHud { pointer-events: auto; }
+
+/* ---- under the sea: the breath bubbles, a new sea creature, the Dive Shop ---- */
+#air { position: fixed; left: 50%; top: calc(112px + var(--safe-t)); transform: translateX(-50%); z-index: 6; pointer-events: none;
+  display: flex; gap: 5px; padding: 5px 9px; border-radius: 20px; background: rgba(10, 50, 80, 0.28); }
+#air.hidden { display: none; }
+#air i { width: 18px; height: 18px; border-radius: 50%; display: block;
+  background: radial-gradient(circle at 34% 30%, #fff 0 18%, rgba(200, 240, 255, 0.85) 30%, rgba(90, 180, 230, 0.55) 70%, rgba(255, 255, 255, 0.9) 100%);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85) inset, 0 1px 3px rgba(0, 40, 80, 0.35); transition: transform 0.18s, opacity 0.18s; }
+#air i.gone { transform: scale(1.5); opacity: 0; }
+#air.low i:not(.gone) { animation: airLow 0.7s ease-in-out infinite alternate; }
+@keyframes airLow { to { transform: scale(0.82); } }
+#seaPop { position: fixed; left: 50%; top: calc(150px + var(--safe-t)); transform: translateX(-50%); z-index: 30; pointer-events: none;
+  display: flex; gap: 10px; align-items: center; width: min(92vw, 440px); padding: 10px 14px; border-radius: 18px;
+  background: linear-gradient(135deg, rgba(20, 110, 160, 0.94), rgba(20, 70, 130, 0.94)); color: #fff; box-shadow: 0 8px 24px rgba(0, 30, 60, 0.35);
+  animation: seaPopIn 0.35s ease-out; }
+#seaPop.hidden { display: none; }
+#seaPop b { display: block; font-size: 16px; }
+#seaPop small { display: block; font-size: 13px; line-height: 1.3; opacity: 0.95; margin-top: 2px; }
+#seaPop .spPic { flex: 0 0 52px; height: 52px; display: grid; place-items: center; font-size: 40px; }
+@keyframes seaPopIn { from { opacity: 0; transform: translateX(-50%) translateY(-12px) scale(0.95); } }
+.seaSvg { width: 100%; height: 100%; display: block; }
+.diveShop .dsI { font-size: 34px; width: 44px; text-align: center; }
+.diveShop .shopRow small + small { font-weight: 800; }
+.diveShop .dsTip { font-size: 13px; margin: 8px 0; }
+.seaBook { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.seaBook .sc { display: flex; gap: 8px; align-items: flex-start; padding: 8px; border-radius: 14px; background: rgba(40, 140, 200, 0.12); }
+.seaBook .sc.no { opacity: 0.55; }
+.seaBook .sc .si { flex: 0 0 38px; height: 38px; font-size: 30px; display: grid; place-items: center; }
+.seaBook .sc b { display: block; font-size: 14px; }
+.seaBook .sc small { display: block; font-size: 12px; line-height: 1.25; }
+.seaVerse { font-size: 13px; font-style: italic; margin: 4px 0 8px; }

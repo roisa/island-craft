@@ -34,6 +34,7 @@ import { Ambient } from './game/ambient';
 import { Decor, cleanDeco, faceToward } from './game/deco';
 import { BugSwarm, type Bug } from './game/bugs';
 import { SkyRings } from './game/skyrings';
+import { SeaLife, DiveShop } from './game/sealife';
 import { Fishing } from './game/fishing';
 import { skillLevel, hitPower, catchFor, type Skill } from './game/skills';
 import { heldModel } from './game/held';
@@ -514,6 +515,9 @@ export class Game {
     if (sd?.at?.goal) this.activities.push(new Stadium(this, sd));
     const sc = this.gen.landmarks.find(l => l.id === 'sky_city');
     this.skyRings = sc?.at?.ring0 ? new SkyRings(this, sc) : null;
+    this.sea = new SeaLife(this);
+    const lg = this.gen.landmarks.find(l => l.id === 'lagoon');
+    if (lg?.at?.shop) this.activities.push(new DiveShop(this.sea, lg));
     this.eid = new Eid(this);
     this.eid.refresh();
     this.sky.setMoonPhase(moonPhase(new Date()));
@@ -829,7 +833,7 @@ export class Game {
     if (Math.random() < 0.15) this.fx.sparkle(f.x, f.y + 1.2, f.z, 1, 0x9a9a9a, 0.5);
   }
   /** the fun places you can go to straight away from the map (the ones that exist in this world) */
-  funPlaces() { return ['fish_pond', 'race_track', 'snow_track', 'desert_track', 'camp', 'tennis', 'orchard', 'archery', 'sports', 'horse_farm', 'ice_rink', 'stadium', 'sky_city'].map(id => this.gen.landmarks.find(l => l.id === id)).filter((l): l is NonNullable<typeof l> => !!l); }
+  funPlaces() { return ['fish_pond', 'race_track', 'snow_track', 'desert_track', 'camp', 'tennis', 'orchard', 'archery', 'sports', 'horse_farm', 'ice_rink', 'stadium', 'sky_city', 'lagoon', 'dive_site'].map(id => this.gen.landmarks.find(l => l.id === id)).filter((l): l is NonNullable<typeof l> => !!l); }
   /** quick travel to a place's entry point, with Baby Mo */
   goPlace(id: string) {
     if (id === 'fish_pond') return this.goToPond();
@@ -1265,6 +1269,8 @@ export class Game {
   /** the Spider Warrior's powers (not while riding, racing or in a game) */
   /** Sky City's golden rings (null in a world without the city) */
   skyRings: SkyRings | null = null;
+  /** breath, bubbles, dive gear and the sea creatures (game/sealife.ts) */
+  sea: SeaLife | null = null;
   canWeb() { return wearsSpider(this.settings.outfit) && !this.fun?.riding && !this.race?.active && !this.tennis?.active && !this.playing; }
   /** the web strand from your hand to where it stuck (or to a beetle, for a moment): a thin white bar, so it shows */
   private webLine: THREE.Mesh | null = null;
@@ -1521,6 +1527,7 @@ export class Game {
     }
     this.webLineTick(dt);
     this.skyRings?.update(dt, performance.now() / 1000);
+    this.sea?.update(dt, performance.now() / 1000, { pitch: p.pitch, down: inp.down() });
     this.mudTrap(dt);
     this.ui.setFlying(p.flying || (p.inWater && !p.onGround && !this.fun.riding)); // ⬇️ also dives while swimming
     if (inp.jump() && p.onGround && !p.flying && p.vel.y === 0) { /* handled in physics */ }

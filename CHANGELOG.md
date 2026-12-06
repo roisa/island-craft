@@ -5,6 +5,30 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Under the sea: breath bubbles, the Snorkel Lagoon and the Deep Dive Site
+
+Ibra asked for more natural swimming with breath bubbles, and snorkelling and diving with sea creatures.
+
+- **Swimming:** a row of breath bubbles shows while your head is under the water and pops one by one
+  (20 s, 30 s with the diving mask, 75 s with the air tank). When they run out it's gentle: Baby Mo says
+  it's time for a breath and you float up by yourself. A "haah!" when you come up; bubbles rise from your
+  mouth and burst round you when you dive in. Under the water: sun rays, drifting specks, light dancing on
+  the sea floor, and seagrass and coral fans sway.
+- **The Snorkel Lagoon** (free): clear shallow water with seagrass, little corals, starfish, clownfish in
+  their anemones, seahorses and a sea turtle, and a deep ring round it where a pod of dolphins swims, leaps
+  and comes to swim with you. A water hut on a jetty is the **Dive Shop**: a snorkel (look down at the
+  surface and breathe with your face in the water), flippers (faster) and an air tank (Full), paid in coins
+  with the sum shown. The gear shows on you in the water.
+- **The Deep Dive Site** (Full): a reef round a deep blue hole with a coral wall and a shipwreck at the
+  bottom; manta rays, a whale shark, an octopus that changes colour, squirts ink and hides, glowing
+  jellyfish and a sardine school that swirls round you. Without Full you can swim at the surface there.
+- **Sea Creatures** page in the map book (10 creatures, each with a fact and its English word; QS Ar-Rahman
+  55:22). Meeting one gives stars and says its name. The coral reef has a turtle, seahorses, starfish and
+  clownfish too. Creatures are only made near their place, and fewer with low graphics.
+- Tested: unit tests (breath, creatures, both places in every world without moving older places), a new
+  browser smoke step (breath meter, floating up, the shop's sums, creatures at both places, the Full gate),
+  and screenshots under the water at both places.
+
 ### Audit fixes: a smoother first play, and nothing to get stuck on
 
 From a play-through audit (three parts: the first 15 minutes, controls and activities, sound and speed).

@@ -56,6 +56,8 @@ type Spec = Omit<Landmark, 'x' | 'y' | 'z'> & {
   loose?: boolean;
   /** biomes to try in a second search when the first finds nothing (only then: old worlds don't change) */
   relaxed?: Biome[];
+  /** look this far out (ring by ring) for a spot that fits, before the relaxed search */
+  far?: number;
   /** the direction from the village to look first (radians; -π/2 is north, behind the masjid) */
   angle?: number;
   /** extra room needed around it (a big place like the race track); others keep that far away too */
@@ -1287,6 +1289,135 @@ const SPECS = (): Spec[] => specs ??= [
       return { y: y + 1, at };
     },
   },
+  {
+    // a shallow turquoise lagoon (snorkelling: seagrass, little corals, seahorses, clownfish, starfish, a turtle),
+    // a deeper ring round it where the dolphins play, and the Dive Shop: a water hut on stilts at the end of a jetty
+    id: 'lagoon', icon: '🤿', name: ['Laguna Snorkel', 'The Snorkel Lagoon'], biomes: [Biome.BEACH, Biome.OCEAN], dist: [50, 240], r: 16, loose: true, clear: 6,
+    ok: c => c.h >= SEA - 6 && c.h <= SEA + 2,
+    hint: ['Ada laguna biru jernih dengan pondok di atas air. Di sana kamu bisa membeli snorkel dan kaki katak, lalu berenang bersama lumba-lumba!', 'There’s a clear blue lagoon with a hut over the water. Get a snorkel and flippers there, then swim with the dolphins!'],
+    fact: ['Laguna adalah laut dangkal yang tenang. Pakai snorkel supaya bisa bernapas sambil melihat ke bawah air! Allah menjadikan laut agar kita bisa “memakan daging yang segar dan mengeluarkan perhiasan” (QS An-Nahl: 14).', 'A lagoon is calm, shallow sea. With a snorkel you can breathe while you look under the water! Allah made the sea so we can “eat fresh meat from it and bring out ornaments to wear” (An-Nahl 16:14).'],
+    loot: [[I.PEARL, 3], [B.CORAL_PINK, 6], [I.GOLDEN_FISH, 1]],
+    build(b, x, _y, z) {
+      const fl = SEA - 3, deep = SEA - 7, R = 11, RO = 18;
+      const corals = [B.CORAL_PINK, B.CORAL_ORANGE, B.CORAL_PURPLE];
+      const jetty = (X: number, Z: number) => Math.abs(X - x) <= 4 && Z <= z - R + 5;
+      for (let dx = -RO; dx <= RO; dx++) for (let dz = -RO; dz <= RO; dz++) {
+        const d = Math.hypot(dx, dz); if (d > RO + 0.5) continue;
+        const X = x + dx, Z = z + dz, h = b.column(X, Z).h;
+        // the lagoon, a gentle slope down into the deep ring, and its rim blending into the sea floor or the beach
+        const floor = d <= R ? fl : d <= R + 2 ? Math.round(fl - (d - R) * 2) : d <= RO - 1.5 ? deep : Math.max(deep, Math.min(h, SEA - 2));
+        for (let yy = Math.min(h, floor) - 3; yy < floor; yy++) b.stamp(X, yy, Z, B.SAND);
+        b.stamp(X, floor, Z, B.SAND);
+        for (let yy = floor + 1; yy <= SEA; yy++) b.stamp(X, yy, Z, B.WATER);
+        if (h > SEA) b.box(X, SEA + 1, Z, X, Math.min(h + 2, SEA + 12), Z, B.AIR);
+        if (jetty(X, Z) && d <= R + 1) continue;
+        const r = hash3(X, 11, Z, 41);
+        if (d <= R - 1) {
+          // a meadow of seagrass (where the seahorses hold on), with little coral heads and clams
+          if (r < 0.07) { const n = 1 + Math.floor(r * 30) % 2; for (let k = 1; k <= n; k++) b.stamp(X, floor + k, Z, corals[Math.floor(hash3(X, 12, Z, 3) * 3)]); }
+          else if (r < 0.13) b.stamp(X, floor + 1, Z, B.CORAL_FAN);
+          else if (r < 0.42) b.stamp(X, floor + 1, Z, B.SEA_GRASS);
+          else if (r < 0.44) b.stamp(X, floor, Z, B.CLAM);
+        } else if (d > R + 2 && d <= RO - 1.5) {
+          if (r < 0.05) { const n = 1 + Math.floor(r * 60) % 3; for (let k = 1; k <= n; k++) b.stamp(X, floor + k, Z, corals[Math.floor(hash3(X, 13, Z, 3) * 3)]); }
+          else if (r < 0.12) b.stamp(X, floor + 1, Z, B.SEA_GRASS);
+        }
+      }
+      // the jetty from the beach to the hut (planks on posts), and the water hut: walls, windows, a leafy roof
+      const top = SEA + 1, hz = z - R + 1;
+      for (let Z = z - RO - 3; Z <= hz - 3; Z++) for (const X of [x, x + 1]) {
+        b.stamp(X, top, Z, B.PLANKS);
+        if ((Z - z) % 3 === 0) for (let yy = top - 1; yy > Math.max(deep - 1, b.column(X, Z).h); yy--) b.stamp(X, yy, Z, B.OAK_LOG);
+      }
+      b.box(x - 3, top, hz - 3, x + 4, top, hz + 3, B.PLANKS);
+      for (const [X, Z] of [[x - 3, hz - 3], [x + 4, hz - 3], [x - 3, hz + 3], [x + 4, hz + 3]]) for (let yy = fl + 1; yy < top; yy++) b.stamp(X, yy, Z, B.PALM_LOG);
+      // walls on three sides; the front (towards the lagoon) is open with a counter
+      for (let yy = top + 1; yy <= top + 3; yy++) {
+        // (with a doorway where the jetty comes in)
+        for (let X = x - 3; X <= x + 4; X++) b.stamp(X, yy, hz - 3, yy < top + 3 && (X === x || X === x + 1) ? B.AIR : yy === top + 2 && X > x - 2 && X < x + 3 ? B.GLASS : B.PLANKS);
+        for (let Z = hz - 2; Z <= hz + 1; Z++) { b.stamp(x - 3, yy, Z, yy === top + 2 && Z === hz - 1 ? B.GLASS : B.PLANKS); b.stamp(x + 4, yy, Z, yy === top + 2 && Z === hz - 1 ? B.GLASS : B.PLANKS); }
+        b.stamp(x - 3, yy, hz + 3, B.PALM_LOG); b.stamp(x + 4, yy, hz + 3, B.PALM_LOG);
+      }
+      b.box(x - 4, top + 4, hz - 4, x + 5, top + 4, hz + 4, B.PALM_LEAVES);
+      b.box(x - 2, top + 5, hz - 2, x + 3, top + 5, hz + 2, B.PALM_LEAVES);
+      b.stamp(x - 2, top + 1, hz - 2, B.LANTERN); b.stamp(x + 3, top + 1, hz - 2, B.LANTERN);
+      // the dive flag on the roof (red with a white stripe) and a striped awning over the counter
+      for (let yy = top + 5; yy <= top + 7; yy++) b.stamp(x + 4, yy, hz + 3, B.OAK_LOG);
+      b.stamp(x + 3, top + 7, hz + 3, B.WOOL_RED); b.stamp(x + 2, top + 7, hz + 3, B.WOOL_WHITE); b.stamp(x + 3, top + 6, hz + 3, B.WOOL_WHITE); b.stamp(x + 2, top + 6, hz + 3, B.WOOL_RED);
+      for (let X = x - 3; X <= x + 4; X++) b.stamp(X, top + 3, hz + 3, X % 2 ? B.WOOL_BLUE : B.WOOL_WHITE);
+      // steps down into the water from the platform
+      b.stamp(x - 2, top - 1, hz + 4, B.PLANKS); b.stamp(x - 1, top - 1, hz + 4, B.PLANKS);
+      // a treasure chest among the seagrass
+      b.stamp(x + 5, fl + 1, z + 4, B.CHEST);
+      return {
+        y: SEA + 1,
+        at: { entry: [x + 0.5, top + 1, hz - 1.5], shop: [x + 0.5, top + 1, hz + 1.5], centre: [x + 0.5, fl + 1, z + 0.5], ring: [x + 0.5, deep + 3, z + 0.5] },
+      };
+    },
+  },
+  {
+    // the Deep Dive Site (Full BabyMo Craft): a reef on the open sea round a deep blue hole with a shipwreck at the
+    // bottom; manta rays, a whale shark, an octopus, jellyfish, a turtle and a shining school of fish
+    id: 'dive_site', icon: '🐙', name: ['Tempat Menyelam', 'The Deep Dive Site'], biomes: [Biome.OCEAN], relaxed: [Biome.OCEAN, Biome.BEACH], dist: [70, 320], far: 640, r: 18, clear: 6,
+    ok: c => c.h <= SEA - 6,
+    hint: ['Jauh di laut ada sebuah lubang biru yang dalam, dengan kapal karam di dasarnya. Bawa tabung udara dan menyelamlah!', 'Far out at sea is a deep blue hole with a shipwreck at the bottom. Take an air tank and dive!'],
+    fact: ['Pari manta bisa selebar 7 meter, dan hiu paus adalah ikan terbesar di dunia, tapi ia hanya makan plankton kecil! “Dan Dialah yang menundukkan lautan” (QS An-Nahl: 14).', 'A manta ray can be 7 metres wide, and the whale shark is the biggest fish in the world, yet it only eats tiny plankton! “And it is He who made the sea of service to you” (An-Nahl 16:14).'],
+    loot: [[I.GOLD_INGOT, 3], [I.PEARL, 4], [I.CRYSTAL, 2]],
+    build(b, x, _y, z) {
+      const fl = SEA - 9, bottom = SEA - 30, HR = 6.5, R = 17;
+      const corals = [B.CORAL_PINK, B.CORAL_ORANGE, B.CORAL_PURPLE];
+      for (let dx = -R; dx <= R; dx++) for (let dz = -R; dz <= R; dz++) {
+        const d = Math.hypot(dx, dz); if (d > R + 0.5) continue;
+        const X = x + dx, Z = z + dz, h = b.column(X, Z).h;
+        if (d < HR) {
+          // the blue hole: straight down to a sandy bottom
+          b.box(X, bottom - 3, Z, X, bottom - 1, Z, B.STONE);
+          b.stamp(X, bottom, Z, B.SAND);
+          for (let yy = bottom + 1; yy <= SEA; yy++) b.stamp(X, yy, Z, B.WATER);
+          continue;
+        }
+        const floor = d <= R - 2 ? fl : Math.max(fl, Math.min(h, SEA - 4));
+        if (d < HR + 2) {
+          // its wall, bright with coral all the way down
+          for (let yy = bottom - 3; yy <= floor; yy++) b.stamp(X, yy, Z, d < HR + 1 && hash3(X, yy, Z, 77) < 0.45 ? corals[Math.floor(hash3(X, yy, Z, 78) * 3)] : B.STONE);
+        } else {
+          for (let yy = Math.min(h, floor) - 3; yy < floor; yy++) b.stamp(X, yy, Z, B.SAND);
+          b.stamp(X, floor, Z, B.SAND);
+        }
+        for (let yy = floor + 1; yy <= SEA; yy++) b.stamp(X, yy, Z, B.WATER);
+        if (h > SEA) b.box(X, SEA + 1, Z, X, Math.min(h + 2, SEA + 12), Z, B.AIR);
+        if (d < HR + 2 || d > R - 1) continue;
+        // the reef round the hole: tall corals, fans, seagrass and clams
+        const r = hash3(X, 21, Z, 61);
+        if (r < 0.14) { const n = 1 + Math.floor(r * 40) % 4; for (let k = 1; k <= n; k++) b.stamp(X, floor + k, Z, corals[Math.floor(hash3(X, 22, Z, 3) * 3)]); }
+        else if (r < 0.26) b.stamp(X, floor + 1, Z, B.CORAL_FAN);
+        else if (r < 0.4) b.stamp(X, floor + 1, Z, B.SEA_GRASS);
+        else if (r < 0.43) b.stamp(X, floor, Z, B.CLAM);
+      }
+      // the shipwreck on the bottom: a broken wooden hull, a fallen mast, lanterns still glowing, and a chest
+      const w0 = bottom + 1;
+      for (let i = -4; i <= 4; i++) {
+        const half = Math.abs(i) === 4 ? 0 : 1;
+        for (let k = -half; k <= half; k++) b.stamp(x + i, w0, z + k, B.PLANKS);
+        if (hash3(x + i, 5, z, 9) > 0.25) { b.stamp(x + i, w0 + 1, z - half - 1, B.PLANKS); b.stamp(x + i, w0 + 1, z + half + 1, B.PLANKS); }
+        if (i < 2 && hash3(x + i, 6, z, 9) > 0.4) b.stamp(x + i, w0 + 2, z - half - 1, B.PLANKS);
+      }
+      for (let k = 0; k <= 4; k++) b.stamp(x - 1 + k, w0 + 1 + Math.floor(k / 2), z, B.OAK_LOG);
+      b.stamp(x + 2, w0 + 1, z + 1, B.CHEST);
+      b.stamp(x - 3, w0 + 1, z, B.LANTERN); b.stamp(x + 3, w0 + 2, z - 2, B.LANTERN); b.stamp(x - 1, w0 + 1, z + 1, B.LANTERN);
+      // the dive boat platform at the surface by the hole, with the red-and-white dive flag
+      const px = x + Math.ceil(HR) + 3, top = SEA + 1;
+      b.box(px - 2, top, z - 2, px + 1, top, z + 1, B.PLANKS);
+      for (const [X, Z] of [[px - 2, z - 2], [px + 1, z - 2], [px - 2, z + 1], [px + 1, z + 1]]) for (let yy = fl + 1; yy < top; yy++) b.stamp(X, yy, Z, B.OAK_LOG);
+      for (let yy = top + 1; yy <= top + 4; yy++) b.stamp(px + 1, yy, z + 1, B.OAK_LOG);
+      b.stamp(px, top + 4, z + 1, B.WOOL_RED); b.stamp(px - 1, top + 4, z + 1, B.WOOL_WHITE); b.stamp(px, top + 3, z + 1, B.WOOL_WHITE); b.stamp(px - 1, top + 3, z + 1, B.WOOL_RED);
+      b.stamp(px - 2, top + 1, z - 2, B.LANTERN);
+      return {
+        y: SEA + 1,
+        at: { entry: [px - 0.5, top + 1, z - 0.5], centre: [x + 0.5, fl + 1, z + 0.5], bottom: [x + 0.5, bottom + 1, z + 0.5], wreck: [x + 2.5, w0 + 1, z + 1.5] },
+      };
+    },
+  },
 ];
 
 /** is this column well away from the track (not on it, its kerb or its wall), with `m` blocks to spare? */
@@ -1468,6 +1599,16 @@ export function placeLandmarks(b: Builder, seed: number, avoid: { x: number; z: 
         spot = { x, z, h: c.h };
       }
       else if ((fits || (s.loose && c.h < SEA + 20)) && !fallback && c.biome !== Biome.OCEAN && c.biome !== Biome.VILLAGE) fallback = { x, z, h: c.h };
+    }
+    // a place that needs a rare spot (the deep sea): look further out, ring by ring, before settling for less
+    if (!spot && s.far) {
+      outer: for (let d = s.dist[1]; d <= s.far; d += 8) for (let k = 0; k < 48; k++) {
+        const a = a0 + k * (Math.PI / 24), x = Math.round(Math.cos(a) * d), z = Math.round(Math.sin(a) * d);
+        if (taken.some(t => Math.hypot(t.x - x, t.z - z) < t.r + 18 + (s.clear ?? 0))) continue;
+        const c = b.column(x, z);
+        if (!s.biomes.includes(c.biome) || (s.ok && !s.ok(c))) continue;
+        spot = { x, z, h: c.h }; break outer;
+      }
     }
     if (!spot && s.relaxed) {
       for (let k = 0; k < 220 && !spot; k++) {

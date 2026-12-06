@@ -1318,6 +1318,54 @@ async function run(name) {
       if (!r.city || !r.onMap || !(r.folk >= 8) || !r.lockedCard || r.lockedGot !== 0 || r.got !== 1 || !r.star) throw new Error(JSON.stringify(r));
       return r;
     });
+    await step('the sea: breath bubbles go down under the water and you float up when they run out; the Dive Shop sells gear with sums; the lagoon and the Deep Dive Site have their creatures, met ones go in the book; deep diving needs Full', async () => {
+      const r = await g(async () => {
+        const G = __game, sleep = ms => new Promise(res => setTimeout(res, ms)), P = G.player, S = G.sea, out = {};
+        const lg = G.gen.landmarks.find(l => l.id === 'lagoon'), ds = G.gen.landmarks.find(l => l.id === 'dive_site');
+        out.places = !!lg && !!ds && G.funPlaces().some(f => f.id === 'lagoon') && G.funPlaces().some(f => f.id === 'dive_site');
+        const keepPos = P.pos.clone(), keepGear = G.stats.gear, keepSea = G.stats.sea, keepCoins = G.stats.coins;
+        G.stats.gear = {}; G.stats.sea = [];
+        G.ui.closeAllModals();
+        // in the middle of the lagoon, under the water: the bubbles go down
+        const c = lg.at.centre;
+        P.pos.set(c[0], c[1] + 0.2, c[2]); P.vel.set(0, 0, 0); P.pitch = 0;
+        for (let i = 0; i < 60 && !S.sites.find(s => s.kind === 'lagoon').group; i++) { G.world.update(c[0], c[2], 40); await sleep(50); }
+        out.critters = S.sites.find(s => s.kind === 'lagoon').critters.map(k => k.kind);
+        S.air = 4; await sleep(400);
+        out.meter = !document.getElementById('air').classList.contains('hidden');
+        out.airDown = S.air < 4 || !P.headInWater;
+        // out of breath: you float up by yourself
+        S.air = 0.05; P.pos.set(c[0], c[1] + 0.2, c[2]); P.vel.set(0, 0, 0); await sleep(300);
+        out.surfacing = P.surfacing || !P.headInWater;
+        for (let i = 0; i < 40 && P.headInWater; i++) await sleep(100);
+        out.cameUp = !P.headInWater; await sleep(600); out.refilled = S.air > 4;
+        // the shop: buttons with sums; buying the snorkel
+        P.pos.set(...lg.at.shop); P.vel.set(0, 0, 0); await sleep(300);
+        out.button = /Dive Shop|Toko Selam/.test(document.querySelector('#bPlay')?.textContent || '');
+        G.stats.coins = 100; S.shopModal(); await sleep(200);
+        out.sums = (document.querySelector('.diveShop .shopList')?.textContent || '').includes('100 − 40 = 60');
+        document.querySelector('.diveShop [data-buy="0"]').click(); await sleep(100);
+        out.snorkel = !!G.stats.gear.snorkel && G.stats.coins === 60;
+        G.ui.closeAllModals();
+        // meeting a creature puts it in the book
+        S.discover('dolphin'); out.met = G.stats.sea.includes('dolphin');
+        // the Deep Dive Site: without Full you can't go deep, and the card shows
+        G.setFull(false);
+        const d = ds.at.centre;
+        P.pos.set(d[0], 36, d[2]); P.vel.set(0, 0, 0); await sleep(200);
+        out.floor = P.floor; G.setFull(true); await sleep(200); out.floorFull = P.floor;
+        for (let i = 0; i < 60 && !S.sites.find(s => s.kind === 'dive').group; i++) { G.world.update(d[0], d[2], 40); await sleep(50); }
+        out.deep = S.sites.find(s => s.kind === 'dive').critters.map(k => k.kind);
+        G.ui.closeAllModals();
+        G.stats.gear = keepGear; G.stats.sea = keepSea; G.stats.coins = keepCoins;
+        P.pos.copy(keepPos); P.vel.set(0, 0, 0);
+        for (let i = 0; i < 100 && [-16, 0, 16].some(dx => [-16, 0, 16].some(dz => !G.world.chunkAt(keepPos.x + dx, keepPos.z + dz))); i++) { G.world.update(keepPos.x, keepPos.z, 40); await sleep(50); }
+        return out;
+      });
+      const need = ['dolphin', 'seahorse', 'turtle', 'starfish'], deep = ['manta', 'octopus', 'whale_shark', 'jellyfish', 'sardines'];
+      if (!r.places || !need.every(k => r.critters.includes(k)) || !deep.every(k => r.deep.includes(k)) || !r.meter || !r.airDown || !r.surfacing || !r.cameUp || !r.refilled || !r.button || !r.sums || !r.snorkel || !r.met || r.floor === null || r.floorFull !== null) throw new Error(JSON.stringify(r));
+      return r;
+    });
     await step('a cape lets you fly: tap jump twice and you lift off; take it off and you land', async () => {
       const r = await g(() => {
         const G = __game, p = G.player; G.ui.closeAllModals();
