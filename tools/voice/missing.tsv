@@ -1,3 +1,377 @@
 kind	arabic	latin	key
 mo-en	Okay!		en|okay
 mo-en	Cluck…		en|cluck
+mo-en	Great job!		en|great job
+mo-en	Fantastic!		en|fantastic
+mo-en	Brilliant!		en|brilliant
+mo-en	Excellent!		en|excellent
+mo-en	Super!		en|super
+mo-en	Wonderful!		en|wonderful
+mo-en	You did it!		en|you did it
+mo-en	Keep it up!		en|keep it up
+mo-en	Nice work!		en|nice work
+mo-en	Way to go!		en|way to go
+mo-en	Good thinking!		en|good thinking
+mo-en	The chicken says cluck cluck.		en|the chicken says cluck cluck
+mo-en	The sheep says baa.		en|the sheep says baa
+mo-en	The cow says moo.		en|the cow says moo
+mo-en	Camel		en|camel
+mo-en	The camel has a big hump.		en|the camel has a big hump
+mo-en	Goat		en|goat
+mo-en	The goat says meh.		en|the goat says meh
+mo-en	The cat says meow.		en|the cat says meow
+mo-en	A red, crunchy apple.		en|a red, crunchy apple
+mo-en	A sweet, yellow mango.		en|a sweet, yellow mango
+mo-en	A long, yellow banana.		en|a long, yellow banana
+mo-en	A round, juicy orange.		en|a round, juicy orange
+mo-en	A hard coconut with water inside.		en|a hard coconut with water inside
+mo-en	Papaya		en|papaya
+mo-en	A soft, orange papaya.		en|a soft, orange papaya
+mo-en	Rambutan		en|rambutan
+mo-en	A hairy, red rambutan.		en|a hairy, red rambutan
+mo-en	A big, green watermelon, red inside.		en|a big, green watermelon, red inside
+mo-en	Red		en|red
+mo-en	This is red.		en|this is red
+mo-en	Yellow		en|yellow
+mo-en	This is yellow.		en|this is yellow
+mo-en	Blue		en|blue
+mo-en	This is blue.		en|this is blue
+mo-en	Purple		en|purple
+mo-en	This is purple.		en|this is purple
+mo-en	Green		en|green
+mo-en	This is green.		en|this is green
+mo-en	White		en|white
+mo-en	This is white.		en|this is white
+mo-en	Hands		en|hands
+mo-en	Wash your hands.		en|wash your hands
+mo-en	Mouth		en|mouth
+mo-en	Rinse your mouth.		en|rinse your mouth
+mo-en	Nose		en|nose
+mo-en	Clean your nose.		en|clean your nose
+mo-en	Wash your face.		en|wash your face
+mo-en	Arms		en|arms
+mo-en	Wash your arms.		en|wash your arms
+mo-en	Head		en|head
+mo-en	Wipe your head.		en|wipe your head
+mo-en	Ears		en|ears
+mo-en	Wipe your ears.		en|wipe your ears
+mo-en	Feet		en|feet
+mo-en	Wash your feet.		en|wash your feet
+mo-en	It’s sunny!		en|it's sunny
+mo-en	It’s sunny today!		en|it's sunny today
+mo-en	It’s misty!		en|it's misty
+mo-en	It’s misty this morning!		en|it's misty this morning
+mo-en	It’s windy!		en|it's windy
+mo-en	It’s windy today!		en|it's windy today
+mo-en	Flowers everywhere!		en|flowers everywhere
+mo-en	It’s snowing!		en|it's snowing
+mo-en	Good morning!		en|good morning
+mo-en	Good afternoon!		en|good afternoon
+mo-en	Good evening!		en|good evening
+mo-en	Good night!		en|good night
+mo-en	Look at the stars.		en|look at the stars
+mo-en	Jump!		en|jump
+mo-en	You can jump high!		en|you can jump high
+mo-en	Swim!		en|swim
+mo-en	You are swimming.		en|you are swimming
+mo-en	Climb!		en|climb
+mo-en	Up, up, up!		en|up, up, up
+mo-en	Ride!		en|ride
+mo-en	Off we go!		en|off we go
+mo-en	Dig!		en|dig
+mo-en	Dig, dig, dig!		en|dig, dig, dig
+mo-en	I am happy.		en|i am happy
+mo-en	Let’s go!		en|let's go
+mo-en	I love my family.		en|i love my family
+mo-en	Please help me.		en|please help me
+mo-en	I am sorry.		en|i am sorry
+mo-en	Let’s play!		en|let's play
+mo-en	I can do it!		en|i can do it
+mo-en	I am hungry.		en|i am hungry
+mo-en	I am thirsty.		en|i am thirsty
+mo-en	See you later!		en|see you later
+mo-en	What is this?		en|what is this
+mo-en	I like apples.		en|i like apples
+mo-en	The sky is blue.		en|the sky is blue
+mo-en	Be kind.		en|be kind
+mo-en	I am strong.		en|i am strong
+mo-en	Where is Baby Mo?		en|where is baby mo
+mo-en	It is a big tree.		en|it is a big tree
+mo-en	My cat is cute.		en|my cat is cute
+mo-en	Bismillah, let’s start!		en|bismillah, let's start
+mo-en	How are you?		en|how are you
+mo-en	I’m fine, thank you!		en|i'm fine, thank you
+mo-en	Have a nice day!		en|have a nice day
+mo-en	I’m happy!		en|i'm happy
+mo-en	Me too!		en|me too
+mo-en	Let’s smile!		en|let's smile
+mo-en	I’m hungry!		en|i'm hungry
+mo-en	Let’s eat some fruit!		en|let's eat some fruit
+mo-en	This is a mango tree.		en|this is a mango tree
+mo-en	This is a banana tree.		en|this is a banana tree
+mo-en	This is an orange tree.		en|this is an orange tree
+mo-en	This is a coconut tree.		en|this is a coconut tree
+mo-en	This is a papaya tree.		en|this is a papaya tree
+mo-en	This is a rambutan tree.		en|this is a rambutan tree
+mo-en	This is an apple tree.		en|this is an apple tree
+mo-en	These are watermelons.		en|these are watermelons
+mo-en	Two stones!		en|two stones
+mo-en	Three stones!		en|three stones
+mo-en	Four stones!		en|four stones
+mo-en	Five stones!		en|five stones
+mo-en	Six stones!		en|six stones
+mo-en	Seven stones!		en|seven stones
+mo-en	Eight stones!		en|eight stones
+mo-en	Nine stones!		en|nine stones
+mo-en	Ten stones!		en|ten stones
+mo-en	Two logs!		en|two logs
+mo-en	Three logs!		en|three logs
+mo-en	Four logs!		en|four logs
+mo-en	Five logs!		en|five logs
+mo-en	Six logs!		en|six logs
+mo-en	Seven logs!		en|seven logs
+mo-en	Eight logs!		en|eight logs
+mo-en	Nine logs!		en|nine logs
+mo-en	Ten logs!		en|ten logs
+mo-en	Two dates!		en|two dates
+mo-en	Three dates!		en|three dates
+mo-en	Four dates!		en|four dates
+mo-en	Five dates!		en|five dates
+mo-en	Six dates!		en|six dates
+mo-en	Seven dates!		en|seven dates
+mo-en	Eight dates!		en|eight dates
+mo-en	Nine dates!		en|nine dates
+mo-en	Ten dates!		en|ten dates
+mo-en	Two eggs!		en|two eggs
+mo-en	Three eggs!		en|three eggs
+mo-en	Four eggs!		en|four eggs
+mo-en	Five eggs!		en|five eggs
+mo-en	Six eggs!		en|six eggs
+mo-en	Seven eggs!		en|seven eggs
+mo-en	Eight eggs!		en|eight eggs
+mo-en	Nine eggs!		en|nine eggs
+mo-en	Ten eggs!		en|ten eggs
+mo-en	Two apples!		en|two apples
+mo-en	Three apples!		en|three apples
+mo-en	Four apples!		en|four apples
+mo-en	Five apples!		en|five apples
+mo-en	Six apples!		en|six apples
+mo-en	Seven apples!		en|seven apples
+mo-en	Eight apples!		en|eight apples
+mo-en	Nine apples!		en|nine apples
+mo-en	Ten apples!		en|ten apples
+mo-en	Two fish!		en|two fish
+mo-en	Three fish!		en|three fish
+mo-en	Four fish!		en|four fish
+mo-en	Five fish!		en|five fish
+mo-en	Six fish!		en|six fish
+mo-en	Seven fish!		en|seven fish
+mo-en	Eight fish!		en|eight fish
+mo-en	Nine fish!		en|nine fish
+mo-en	Ten fish!		en|ten fish
+mo-en	Two big fish!		en|two big fish
+mo-en	Three big fish!		en|three big fish
+mo-en	Four big fish!		en|four big fish
+mo-en	Five big fish!		en|five big fish
+mo-en	Six big fish!		en|six big fish
+mo-en	Seven big fish!		en|seven big fish
+mo-en	Eight big fish!		en|eight big fish
+mo-en	Nine big fish!		en|nine big fish
+mo-en	Ten big fish!		en|ten big fish
+mo-en	Two pearls!		en|two pearls
+mo-en	Three pearls!		en|three pearls
+mo-en	Four pearls!		en|four pearls
+mo-en	Five pearls!		en|five pearls
+mo-en	Six pearls!		en|six pearls
+mo-en	Seven pearls!		en|seven pearls
+mo-en	Eight pearls!		en|eight pearls
+mo-en	Nine pearls!		en|nine pearls
+mo-en	Ten pearls!		en|ten pearls
+mo-en	Two mangoes!		en|two mangoes
+mo-en	Three mangoes!		en|three mangoes
+mo-en	Four mangoes!		en|four mangoes
+mo-en	Five mangoes!		en|five mangoes
+mo-en	Six mangoes!		en|six mangoes
+mo-en	Seven mangoes!		en|seven mangoes
+mo-en	Eight mangoes!		en|eight mangoes
+mo-en	Nine mangoes!		en|nine mangoes
+mo-en	Ten mangoes!		en|ten mangoes
+mo-en	Two bananas!		en|two bananas
+mo-en	Three bananas!		en|three bananas
+mo-en	Four bananas!		en|four bananas
+mo-en	Five bananas!		en|five bananas
+mo-en	Six bananas!		en|six bananas
+mo-en	Seven bananas!		en|seven bananas
+mo-en	Eight bananas!		en|eight bananas
+mo-en	Nine bananas!		en|nine bananas
+mo-en	Ten bananas!		en|ten bananas
+mo-en	Two oranges!		en|two oranges
+mo-en	Three oranges!		en|three oranges
+mo-en	Four oranges!		en|four oranges
+mo-en	Five oranges!		en|five oranges
+mo-en	Six oranges!		en|six oranges
+mo-en	Seven oranges!		en|seven oranges
+mo-en	Eight oranges!		en|eight oranges
+mo-en	Nine oranges!		en|nine oranges
+mo-en	Ten oranges!		en|ten oranges
+mo-en	Two coconuts!		en|two coconuts
+mo-en	Three coconuts!		en|three coconuts
+mo-en	Four coconuts!		en|four coconuts
+mo-en	Five coconuts!		en|five coconuts
+mo-en	Six coconuts!		en|six coconuts
+mo-en	Seven coconuts!		en|seven coconuts
+mo-en	Eight coconuts!		en|eight coconuts
+mo-en	Nine coconuts!		en|nine coconuts
+mo-en	Ten coconuts!		en|ten coconuts
+mo-en	Two papayas!		en|two papayas
+mo-en	Three papayas!		en|three papayas
+mo-en	Four papayas!		en|four papayas
+mo-en	Five papayas!		en|five papayas
+mo-en	Six papayas!		en|six papayas
+mo-en	Seven papayas!		en|seven papayas
+mo-en	Eight papayas!		en|eight papayas
+mo-en	Nine papayas!		en|nine papayas
+mo-en	Ten papayas!		en|ten papayas
+mo-en	Two rambutans!		en|two rambutans
+mo-en	Three rambutans!		en|three rambutans
+mo-en	Four rambutans!		en|four rambutans
+mo-en	Five rambutans!		en|five rambutans
+mo-en	Six rambutans!		en|six rambutans
+mo-en	Seven rambutans!		en|seven rambutans
+mo-en	Eight rambutans!		en|eight rambutans
+mo-en	Nine rambutans!		en|nine rambutans
+mo-en	Ten rambutans!		en|ten rambutans
+mo-en	Two watermelon slices!		en|two watermelon slices
+mo-en	Three watermelon slices!		en|three watermelon slices
+mo-en	Four watermelon slices!		en|four watermelon slices
+mo-en	Five watermelon slices!		en|five watermelon slices
+mo-en	Six watermelon slices!		en|six watermelon slices
+mo-en	Seven watermelon slices!		en|seven watermelon slices
+mo-en	Eight watermelon slices!		en|eight watermelon slices
+mo-en	Nine watermelon slices!		en|nine watermelon slices
+mo-en	Ten watermelon slices!		en|ten watermelon slices
+mo-en	Grass!		en|grass
+mo-en	Dirt!		en|dirt
+mo-en	Stone!		en|stone
+mo-en	Cobblestone!		en|cobblestone
+mo-en	Sand!		en|sand
+mo-en	Sandstone!		en|sandstone
+mo-en	Gravel!		en|gravel
+mo-en	Snowy Grass!		en|snowy grass
+mo-en	Snow!		en|snow
+mo-en	Ice!		en|ice
+mo-en	Water!		en|water
+mo-en	Bedrock!		en|bedrock
+mo-en	Clay!		en|clay
+mo-en	Oak Log!		en|oak log
+mo-en	Leaves!		en|leaves
+mo-en	Pine Log!		en|pine log
+mo-en	Pine Needles!		en|pine needles
+mo-en	Date Palm Log!		en|date palm log
+mo-en	Date Palm Leaves!		en|date palm leaves
+mo-en	Planks!		en|planks
+mo-en	Glass!		en|glass
+mo-en	Bricks!		en|bricks
+mo-en	White Marble!		en|white marble
+mo-en	Mosaic Tile!		en|mosaic tile
+mo-en	Gold Tile!		en|gold tile
+mo-en	Coal Ore!		en|coal ore
+mo-en	Iron Ore!		en|iron ore
+mo-en	Gold Ore!		en|gold ore
+mo-en	Cave Crystal!		en|cave crystal
+mo-en	Cactus!		en|cactus
+mo-en	Workbench!		en|workbench
+mo-en	Furnace!		en|furnace
+mo-en	Ramadan Lantern!		en|ramadan lantern
+mo-en	Torch!		en|torch
+mo-en	Red Flower!		en|red flower
+mo-en	Yellow Flower!		en|yellow flower
+mo-en	Blue Flower!		en|blue flower
+mo-en	Purple Flower!		en|purple flower
+mo-en	Tall Grass!		en|tall grass
+mo-en	Dry Bush!		en|dry bush
+mo-en	Tree Sapling!		en|tree sapling
+mo-en	Date Palm Sapling!		en|date palm sapling
+mo-en	Bed!		en|bed
+mo-en	Bookshelf!		en|bookshelf
+mo-en	White Wool!		en|white wool
+mo-en	Red Wool!		en|red wool
+mo-en	Yellow Wool!		en|yellow wool
+mo-en	Blue Wool!		en|blue wool
+mo-en	Purple Wool!		en|purple wool
+mo-en	Green Wool!		en|green wool
+mo-en	Pine Sapling!		en|pine sapling
+mo-en	Treasure Chest!		en|treasure chest
+mo-en	Bedug Drum!		en|bedug drum
+mo-en	Pink Coral!		en|pink coral
+mo-en	Orange Coral!		en|orange coral
+mo-en	Purple Coral!		en|purple coral
+mo-en	Seagrass!		en|seagrass
+mo-en	Coral Fan!		en|coral fan
+mo-en	Clam!		en|clam
+mo-en	Basalt!		en|basalt
+mo-en	Warm Magma Rock!		en|warm magma rock
+mo-en	Obsidian!		en|obsidian
+mo-en	River Raft!		en|river raft
+mo-en	Map Piece!		en|map piece
+mo-en	Mangrove Log!		en|mangrove log
+mo-en	Mangrove Leaves!		en|mangrove leaves
+mo-en	Mangrove Roots!		en|mangrove roots
+mo-en	Mangrove Seedling!		en|mangrove seedling
+mo-en	Mud!		en|mud
+mo-en	Glowing Mushroom!		en|glowing mushroom
+mo-en	Stone on the Path!		en|stone on the path
+mo-en	Charity Box!		en|charity box
+mo-en	Bananas!		en|bananas
+mo-en	Letter Alif!		en|letter alif
+mo-en	Stick!		en|stick
+mo-en	Wooden Pickaxe!		en|wooden pickaxe
+mo-en	Stone Pickaxe!		en|stone pickaxe
+mo-en	Iron Pickaxe!		en|iron pickaxe
+mo-en	Wooden Axe!		en|wooden axe
+mo-en	Stone Axe!		en|stone axe
+mo-en	Iron Axe!		en|iron axe
+mo-en	Wooden Shovel!		en|wooden shovel
+mo-en	Stone Shovel!		en|stone shovel
+mo-en	Iron Shovel!		en|iron shovel
+mo-en	Coal!		en|coal
+mo-en	Iron Ingot!		en|iron ingot
+mo-en	Gold Ingot!		en|gold ingot
+mo-en	Crystal!		en|crystal
+mo-en	Dates & Milk Iftar Plate!		en|dates & milk iftar plate
+mo-en	Ramadan Cake!		en|ramadan cake
+mo-en	Table!		en|table
+mo-en	Chair!		en|chair
+mo-en	Floor Cushion!		en|floor cushion
+mo-en	Potted Plant!		en|potted plant
+mo-en	Standing Lamp!		en|standing lamp
+mo-en	Bowl of Dates!		en|bowl of dates
+mo-en	Ketupat Decoration!		en|ketupat decoration
+mo-en	Rug!		en|rug
+mo-en	Book Stand!		en|book stand
+mo-en	Crescent Decoration!		en|crescent decoration
+mo-en	Toy Wooden Sword!		en|toy wooden sword
+mo-en	Toy Stone Sword!		en|toy stone sword
+mo-en	Toy Iron Sword!		en|toy iron sword
+mo-en	Fishing Rod!		en|fishing rod
+mo-en	Small Fish!		en|small fish
+mo-en	Big Fish!		en|big fish
+mo-en	Golden Fish!		en|golden fish
+mo-en	Halal Meat!		en|halal meat
+mo-en	Grilled Fish!		en|grilled fish
+mo-en	Fried Egg!		en|fried egg
+mo-en	Steak!		en|steak
+mo-en	Pearl!		en|pearl
+mo-en	Ketupat & Opor!		en|ketupat & opor
+mo-en	Pineapple Tarts!		en|pineapple tarts
+mo-en	Eid Envelope!		en|eid envelope
+mo-en	Firework!		en|firework
+mo-en	Red Kite!		en|red kite
+mo-en	Blue Kite!		en|blue kite
+mo-en	Yellow Kite!		en|yellow kite
+mo-en	Treasure Map Piece!		en|treasure map piece
+mo-en	Watermelon Slice!		en|watermelon slice
+mo-id	Balapan besar jam 10 pagi!		id|balapan besar jam 10 pagi
+mo-en	The big race is at 10 in the morning!		en|the big race is at 10 in the morning
+mo-id	Balapan besar jam 4 sore!		id|balapan besar jam 4 sore
+mo-en	The big race is at 4 in the afternoon!		en|the big race is at 4 in the afternoon

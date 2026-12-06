@@ -18,6 +18,9 @@
 import fs from 'fs';
 import { voiceKey, sentences } from '../../src/game/voicekey';
 import { playLines } from '../../src/game/playtime';
+import * as EN from '../../src/game/english';
+import { hourWords } from '../../src/game/clock';
+import { B, I, nameOf } from '../../src/world/blocks';
 
 const STR = "'((?:[^'\\\\]|\\\\.)*)'";
 const TSTR = '`((?:[^`\\\\]|\\\\.)*)`';
@@ -138,6 +141,22 @@ export function moLines(skip = () => false) {
       for (let n = 1; n < Math.min(ID.length, EN.length); n++) add(ID[n], EN[n], G, true);
     }
   }
+  // the English words (always said in English): each word, its sentence ("Cat! The cat says meow."), counting
+  // ("Three apples!"), fruit trees, the phrase of the day, greetings and replies, and every item's name
+  const W = 'English · words';
+  const word = w => { if (!w) return; add(null, w.en, W, true); if (w.say) add(null, w.say, W, true); };
+  for (const k of ['PRAISE', 'ANIMAL_WORDS', 'FRUIT_WORDS', 'COLOR_WORDS', 'NUMBER_WORDS', 'BODY_WORDS', 'WEATHER_WORDS', 'ACTION_WORDS', 'PHRASES', 'GREETS']) for (const w of Object.values(EN[k])) word(w);
+  for (const r of EN.REPLIES) { word(r.me); word(r.back); }
+  for (const key of new Set(Object.values(EN.FRUIT_BLOCK))) if (EN.FRUIT_WORDS[key]) word(EN.treeWord(key));
+  for (const id of Object.keys(EN.COUNTABLE)) for (let n = 2; n <= 10; n++) word(EN.countWord(n, +id));
+  for (const id of [...Object.values(B), ...Object.values(I)].filter(v => typeof v === 'number')) {
+    const en = (nameOf(id)?.[1] || '').replace(/\s*\(.*\)\s*/, '');
+    if (en) add(null, en + '!', W, true);
+  }
+  add(null, 'Well done!', W, true);
+  // the big races, at their times ("The big race is at 4 in the afternoon!")
+  const rt = fs.readFileSync('src/game/race.ts', 'utf8').match(/RACE_TIMES\s*=\s*\[([^\]]*)\]/);
+  for (const h of (rt ? rt[1].split(',').map(Number) : [])) { const [a, b] = hourWords(h); add(`Balapan besar ${a}!`, `The big race is at ${b}!`, G, true); }
   // the play time, for every minute count the game says
   for (const [idT, enT] of playLines()) add(idT, enT, G);
   return out;

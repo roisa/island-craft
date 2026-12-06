@@ -30,6 +30,12 @@ async function run(name) {
   const ctx = await browser.newContext(PROFILES[name]);
   const p = await ctx.newPage();
   const errors = [];
+  // TTSLOG=file: every line the device's voice reads (no Baby Mo clip for it), written to the file at the end
+  if (process.env.TTSLOG) await p.addInitScript(() => {
+    const log = window.__tts = [];
+    const ss = window.speechSynthesis;
+    if (ss) { const sp = ss.speak.bind(ss); ss.speak = u => { log.push((u.lang || '') + '\t' + u.text); try { sp(u); } catch { /* headless */ } }; }
+  });
   p.on('pageerror', e => errors.push('pageerror: ' + e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 4).join(' | ')));
   p.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
   const steps = [];
@@ -1511,6 +1517,7 @@ async function run(name) {
     if (errors.length) throw new Error('errors: ' + errors.slice(0, 5).join(' | '));
   } catch { failed++; }
   results.push({ profile: name, steps, errors });
+  if (process.env.TTSLOG) { const fs = await import('fs'); fs.appendFileSync(process.env.TTSLOG, (await p.evaluate(() => (window.__tts || []).join('\n')).catch(() => '')) + '\n'); }
   await ctx.close();
 }
 

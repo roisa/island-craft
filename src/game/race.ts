@@ -16,6 +16,7 @@ import { TRACKS, LAPS_FOR, letterSet, letterSpots, ranking, rollPower, POWER_ICO
 import { LETTERS } from '../world/blocks';
 import { playLetter } from './audio';
 import { FREE_LETTERS } from './unlock';
+import { hourWords } from './clock';
 
 /** laps on the big circuit (the Snow track has 5) */
 export const LAPS = LAPS_FOR.main;
@@ -169,7 +170,8 @@ export class Race {
     const g = this.g, at = `${String(h).padStart(2, '0')}:00`;
     if (this.active) return;
     SFX.quest();
-    g.ui.say(tr(`Balapan besar jam ${at}! Ada 6 pembalap dan warga desa datang menonton. Hadiahnya dua kali lipat. Ketuk 🏁 untuk ikut!`, `The big race is at ${at}! Six racers, and the villagers are coming to watch. Double prizes. Tap 🏁 to join!`), 'idea', 8000);
+    const [hId, hEn] = hourWords(h);
+    g.ui.say(tr(`Balapan besar ${hId}! Ada 6 pembalap dan warga desa datang menonton. Hadiahnya dua kali lipat. Ketuk 🏁 untuk ikut!`, `The big race is at ${hEn}! Six racers, and the villagers are coming to watch. Double prizes. Tap 🏁 to join!`), 'idea', 8000);
     g.ui.raceSoon(tr(`Balapan ${at} — ikut!`, `Race at ${at} — join!`), () => { if (g.goPlace('race_track')) setTimeout(() => { if (!this.active) this.start(true); }, 1500); });
     this.soonUntil = h + 0.75;
   }
