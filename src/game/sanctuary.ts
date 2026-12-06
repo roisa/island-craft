@@ -118,7 +118,7 @@ export class Sanctuary {
     SFX.fanfare(); haptic([15, 40, 15]); g.ui.confetti(60);
     g.fx.hearts(a.pos.x, a.pos.y + a.rig.height, a.pos.z, 10);
     g.ents.mo.celebrate = 2; g.anim.play('celebrate', 1.6);
-    g.kid.reward('quest', 0.5);
+    g.kid.reward('quest', 0.5); g.goodWord('rescued', true, true);
     if (g.exploreTarget === 'sanctuary') g.exploreTarget = null;
     const left = this.lost.length - this.rescued.length;
     g.ui.say(left ? tr(`Selamat datang di rumah, ${f.name}! Masih ada ${left} hewan yang tersesat 🐾`, `Welcome home, ${f.name}! ${left} more animals are still lost 🐾`) : tr('Masya Allah! Semua hewan sudah punya rumah! 🏡💕', 'Masha Allah! Every animal has a home now! 🏡💕'), 'alright', 6000);

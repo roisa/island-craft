@@ -5,6 +5,25 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### More good words for the moment
+
+- Baby Mo says (and the pill shows, with its meaning) the right word in more situations:
+  "Alhamdulillah" after drinking water, for the daily gift, picking fruit, and when he
+  helps you out of a hole; "Subhanallah" on a blossom day; "Masya Allah" when a
+  village project is built; "Barakallahu fik" when a lost animal reaches its home.
+- Fixed: the words for finishing an Iqro stage ("Masya Allah" / "Alhamdulillah") and
+  for the ice-rink snowflakes ("Subhanallah") never showed (they used the word's name,
+  which wasn't looked up).
+- Where Baby Mo is already talking (a dialog, the fruit's English name), the word is
+  shown, not said, so he doesn't talk over himself.
+- Tested: a unit test checks each situation's word; 312 unit tests pass.
+
+### Big races and English words in Baby Mo's voice
+
+- "The big race is at 16:00!" is now "The big race is at 4 in the afternoon!" (two race
+  times, so each has a clip); the English words ("Cat! The cat says meow."), counting
+  ("Three apples!"), fruit trees and item names are in the list for Cloud Shell.
+
 ### Fix: buying Full BabyMo Craft in the app
 
 - In the iPhone/iPad app the unlock card showed no price, said "Talking to the

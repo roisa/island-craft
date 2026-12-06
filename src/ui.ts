@@ -1823,7 +1823,7 @@ export class UI {
       if (done) return; done = true;
       btns.innerHTML = '';
       title.textContent = tr('😋 Glek… glek… glek…', '😋 Gulp… gulp… gulp…');
-      text.textContent = tr('Alhamdulillah! Segar sekali!', 'Alhamdulillah! So refreshing!');
+      text.textContent = tr('Alhamdulillah! Segar sekali!', 'Alhamdulillah! So refreshing!'); g.goodWord('drank', true);
       el.querySelector('.water')!.classList.add('drinking');
       SFX.gulp(); this.confetti(30);
       setTimeout(() => { close(); g.drankWater(); }, 2300);

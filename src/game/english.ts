@@ -289,6 +289,7 @@ export class English {
     const key = FRUIT_BLOCK[id]; if (!key) return;
     const item = BLOCK_ITEM[id], n = item ? this.g.inv.count(item) : 0;
     this.show(countWord(n, item) ?? FRUIT_WORDS[key], true);
+    this.g.goodWord('harvest', false, true);
     const list = (this.g.stats.fruitPicked ??= []);
     if (list.length < 200) list.push([x, y, z, id, Date.now()]);
   }

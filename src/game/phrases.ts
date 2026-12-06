@@ -23,14 +23,14 @@ export const DZIKIR: Record<Moment, { ar: string; say: string; mean: T2 }> = {
 };
 /** which word fits what just happened */
 export const MOMENTS: Record<string, Moment> = {
-  ate: 'thanks', drank: 'thanks', gift: 'thanks', caught_fish: 'thanks', won: 'thanks', finished: 'thanks', woke: 'thanks',
-  landmark: 'beautiful', rainbow: 'beautiful', sunset: 'beautiful', stars: 'beautiful', snow: 'beautiful',
-  bullseye: 'welldone', goal: 'welldone', basket: 'welldone', level: 'welldone', clear_jump: 'welldone', other_won: 'welldone',
+  ate: 'thanks', drank: 'thanks', gift: 'thanks', harvest: 'thanks', safe: 'thanks', caught_fish: 'thanks', won: 'thanks', finished: 'thanks', woke: 'thanks',
+  landmark: 'beautiful', blossom: 'beautiful', rainbow: 'beautiful', sunset: 'beautiful', stars: 'beautiful', snow: 'beautiful',
+  built: 'welldone', bullseye: 'welldone', goal: 'welldone', basket: 'welldone', level: 'welldone', clear_jump: 'welldone', other_won: 'welldone',
   fell: 'oops', bumped: 'oops', hurt_animal: 'oops', knocked: 'oops',
   start: 'begin', mount: 'begin',
   missed: 'nexttime', lost: 'nexttime',
   volcano: 'great', big_win: 'great',
-  helped: 'bless', passed: 'bless',
+  helped: 'bless', rescued: 'bless', passed: 'bless',
   prayed: 'accept',
   exam: 'trust', stuck: 'trust',
 };

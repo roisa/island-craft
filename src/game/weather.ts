@@ -43,7 +43,11 @@ export class Weather {
     if (g.day !== this.day) {
       const first = this.day === -1;
       this.day = g.day; this.kind = weatherFor(g.seed, g.day);
-      if (!first) g.ui.say(tr(this.info.say[0], this.info.say[1]), 'ok', 6000);
+      if (!first) {
+        const line = () => g.ui.say(tr(this.info.say[0], this.info.say[1]), 'ok', 6000);
+        // a blossom day: "Subhanallah" first (said in Baby Mo's voice), then what the day is like
+        if (this.kind === 'blossom' && g.goodWord('blossom', true)) setTimeout(line, 1800); else line();
+      }
       for (let i = 0; i < N; i++) this.pos.set([p.x + (Math.random() - 0.5) * 24, p.y + Math.random() * 10, p.z + (Math.random() - 0.5) * 24], i * 3);
     }
     // mist hangs from dawn until a couple of hours after sunrise, then lifts

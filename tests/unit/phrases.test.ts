@@ -11,4 +11,13 @@ describe('good words from Nur Connect (the Baby Mo puzzle)', async () => {
   it('every word is written with its harakat (as in the Baby Mo apps)', () => {
     for (const d of Object.values(DZIKIR)) expect(/[ً-ْ]/.test(d.ar), d.say).toBe(true);
   });
+  it('every situation has its word: Alhamdulillah for good things, Subhanallah for beautiful ones, Masya Allah for well done', () => {
+    for (const m of Object.values(MOMENTS)) expect(DZIKIR[m]).toBeTruthy();
+    expect(DZIKIR[MOMENTS.drank].say).toBe('Alhamdulillah');
+    expect(DZIKIR[MOMENTS.harvest].say).toBe('Alhamdulillah');
+    expect(DZIKIR[MOMENTS.safe].say).toBe('Alhamdulillah');
+    expect(DZIKIR[MOMENTS.blossom].say).toBe('Subhanallah');
+    expect(DZIKIR[MOMENTS.built].say).toBe('Masya Allah');
+    expect(DZIKIR[MOMENTS.rescued].say).toBe('Barakallahu fik');
+  });
 });

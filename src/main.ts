@@ -71,7 +71,7 @@ import { IceRink } from './game/skating';
 import { IqroQuest, learnedSurahs, stagesDone, examPool, EXAM_PASS } from './game/iqroquest';
 import { applyStroke } from './game/tennispose';
 import type { Activity } from './game/activity';
-import { DZIKIR, MOMENTS, canSay, streakWord } from './game/phrases';
+import { DZIKIR, MOMENTS, canSay, streakWord, type Moment } from './game/phrases';
 import { English } from './game/english';
 import { Bedtime } from './game/bedtime';
 import { VILLAGE_SITE, grandSite, nearestSite, Congregation, Beacons, type MasjidSite } from './game/masjids';
@@ -258,7 +258,7 @@ export class Game {
    * after a mistake, Bismillah to begin, Insya Allah for next time. Shown and said, not too often.
    */
   goodWord(what: string, force = false, silent = false) {
-    const m = MOMENTS[what]; if (!m) return false;
+    const m = MOMENTS[what] ?? (what in DZIKIR ? what as Moment : undefined); if (!m) return false;
     const now = performance.now();
     if (!force && !canSay(now, this.dzAt, this.dzLast[m])) return false;
     this.dzAt = now; this.dzLast[m] = now;
@@ -765,7 +765,7 @@ export class Game {
     const c = CALENDAR[n - 1];
     this.claimed.add(n);
     this.inv.add(c.reward[0], c.reward[1]);
-    SFX.quest(); this.ents.mo.celebrate = 2; this.kid.reward('calendar');
+    SFX.quest(); this.ents.mo.celebrate = 2; this.kid.reward('calendar'); this.goodWord('gift', true);
     this.saveSoon();
   }
   /** walking up to the iftar mat at Maghrib invites you to break the fast together */

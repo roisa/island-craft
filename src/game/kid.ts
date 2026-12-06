@@ -284,6 +284,7 @@ export class Kid {
     for (const [ox, oz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const sy = this.surfaceY(Math.floor(p.x) + ox, Math.floor(p.z) + oz); if (sy > y) { y = sy; bx = Math.floor(p.x) + ox; bz = Math.floor(p.z) + oz; } }
     p.x = bx + 0.5; p.z = bz + 0.5; p.y = y; g.player.vel.set(0, 0, 0); g.player.visY = y;
     g.fx.sparkle(p.x, p.y + 1, p.z, 20, 0xffd874, 2.5); SFX.pickup();
+    g.goodWord('safe', true);
   }
 
   // ---------- protection ----------

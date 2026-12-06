@@ -98,6 +98,7 @@ export class Projects {
       SFX.fanfare(); haptic([20, 50, 20]); g.ui.confetti(100);
       g.ents.mo.celebrate = 3; g.kid.reward('quest');
       g.addCoins(150, from => g.ui.coinPop(150, from));
+      g.goodWord('built', true, true);
       g.ui.dialog({ face: p.icon, who: t2(p.name), text: `<b>${tr('Alhamdulillah, sudah dibangun bersama-sama!', 'Alhamdulillah, built together!')}</b><br>${t2(p.done)}<br><br>💛 ${t2(p.why)}<br><small>${tr('“Jika manusia meninggal, amalnya terputus kecuali tiga: sedekah jariyah, ilmu yang bermanfaat, dan anak saleh yang mendoakannya.” (HR. Muslim 1631)', '“When a person dies, their deeds end except three: ongoing charity, beneficial knowledge, and a righteous child who prays for them.” (Muslim 1631)')}</small>`, buttons: [{ label: tr('Ayo lihat! 🧭', 'Let’s go and see! 🧭'), cls: 'gold' }] });
       g.saveSoon();
     }
