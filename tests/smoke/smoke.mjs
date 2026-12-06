@@ -667,7 +667,7 @@ async function run(name) {
       await popup('.ws');
       const wudu = await g(() => { const b = document.querySelectorAll('.veil.on .ws'); b[0].click(); b[1].click(); return { tag: b[4].querySelector('.wen')?.textContent, hands: __game.stats.vocab.Hands?.n }; });
       // the sentence of the day: Baby Mo teaches it, "I said it!" gives coins
-      await g(() => { const G = __game; G.ui.closeAllModals(); G.stats.phraseDay = ''; G.english.bornAt = -1e9; G.english.scanT = 0; window.__tut0 = G.stats.tut; G.stats.tut = 99; G.english.update(0.1); G.stats.tut = window.__tut0; }); // (the card waits until the tutorial is over: count it done for this call)
+      await g(() => { const G = __game; G.ui.closeAllModals(); G.stats.phraseDay = ''; G.english.bornAt = -1e9; G.english.scanT = 0; window.__tut0 = G.stats.tut; G.stats.tut = 99; G.kid.quietUntil = 0; G.english.update(0.1); G.stats.tut = window.__tut0; }); // (the card waits until the tutorial and the minute after it are over: count them done for this call)
       await p.waitForFunction(() => !document.querySelector('#phraseCard').classList.contains('hidden'), null, { timeout: 10000 });
       const said = await g(() => { const G = __game, c0 = G.stats.coins, open = G.ui.isOpen(); document.querySelector('#phSaid').click(); return { coins: G.stats.coins - c0, day: G.stats.phraseDay === new Date().toDateString(), blocking: open, hidden: document.querySelector('#phraseCard').classList.contains('hidden') }; });
       // hello in English from Grandpa's dialog
