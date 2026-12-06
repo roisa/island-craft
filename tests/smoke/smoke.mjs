@@ -1333,7 +1333,8 @@ async function run(name) {
         P.pos.set(c[0], c[1] + 0.2, c[2]); P.vel.set(0, 0, 0); P.pitch = 0;
         for (let i = 0; i < 60 && !S.sites.find(s => s.kind === 'lagoon').group; i++) { G.world.update(c[0], c[2], 40); await sleep(50); }
         out.critters = S.sites.find(s => s.kind === 'lagoon').critters.map(k => k.kind);
-        S.air = 4; await calm(400);
+        S.air = 4; await calm(200);
+        for (let i = 0; i < 30 && S.air >= 4 && P.headInWater; i++) await calm(100);
         out.meter = !document.getElementById('air').classList.contains('hidden');
         out.airDown = S.air < 4 || !P.headInWater;
         // out of breath: you float up by yourself
@@ -1358,7 +1359,10 @@ async function run(name) {
         P.pos.set(d[0], 36, d[2]); P.vel.set(0, 0, 0);
         for (let i = 0; i < 100 && !(S.sites.find(s => s.kind === 'dive').group && P.inWater); i++) { G.world.update(d[0], d[2], 40); P.pos.set(d[0], 36, d[2]); await calm(50); }
         G.setFull(false); await calm(300);
-        out.floor = P.floor; G.setFull(true); await calm(300); out.floorFull = P.floor;
+        for (let i = 0; i < 30 && P.floor === null; i++) await calm(100);
+        out.floor = P.floor; G.setFull(true);
+        for (let i = 0; i < 30 && P.floor !== null; i++) await calm(100);
+        out.floorFull = P.floor;
         out.deep = S.sites.find(s => s.kind === 'dive').critters.map(k => k.kind);
         G.ui.closeAllModals();
         G.stats.gear = keepGear; G.stats.sea = keepSea; G.stats.coins = keepCoins;
