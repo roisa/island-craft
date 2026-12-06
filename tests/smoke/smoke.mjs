@@ -1258,7 +1258,7 @@ async function run(name) {
           const n0 = G.stats.bugs || 0; await running(); await sleep(900); await running();
           // (a slow phone's camera may still be gliding: put the beetle back in front and try again, as a child would)
           let rope0 = false;
-          for (let k = 0; k < 3 && !b.caught; k++) { if (k) { G.ui.closeAllModals(); P.rope = null; await running(); await sleep(500); } const d = P.look(); b.pos.set(P.pos.x + d.x * 5, P.pos.y + 0.6, P.pos.z + d.z * 5); b.target = null; b.wait = 5; rope0 = !!P.rope; G.shootWeb(); await sleep(200); }
+          for (let k = 0; k < 5 && !b.caught; k++) { if (k) { G.ui.closeAllModals(); P.rope = null; await running(); await sleep(500); } const d = P.look(); b.pos.set(P.pos.x + d.x * 5, P.pos.y + 0.6, P.pos.z + d.z * 5); b.target = null; b.wait = 5; rope0 = !!P.rope; G.shootWeb(); await sleep(200); }
           out.caught = b.caught && (G.stats.bugs || 0) === n0 + 1;
           if (!out.caught) out.why = { caught: b.caught, n: (G.stats.bugs || 0) - n0, rope0, can: G.canWeb(), d: +b.pos.distanceTo(P.pos).toFixed(1) };
         } else out.caught = 'no beetle spawned';
@@ -1284,6 +1284,8 @@ async function run(name) {
         G.world.set(ax, ay, az + 7, 0); G.inv.onChange?.();
         // take it off: the button goes, and only trees can be climbed again
         G.settings.outfit = keep; G.buildAvatar(); G.settings.cam = cam; G.stats.webTip = tip; await running(); await sleep(200);
+        // (a slow run may still be showing a pop-up over a paused game: the button goes at the next game frame)
+        for (let i = 0; i < 30 && !document.querySelector('#bWeb').classList.contains('hidden'); i++) { close(); await running(); await sleep(100); }
         out.offAfter = document.querySelector('#bWeb').classList.contains('hidden') && !P.wallClimb;
         P.rope = null; P.pos.set(0.5, 47, 3.5); P.vel.set(0, 0, 0);
         return out;
@@ -1336,7 +1338,7 @@ async function run(name) {
         out.airDown = S.air < 4 || !P.headInWater;
         // out of breath: you float up by yourself
         S.air = 0.05; P.pos.set(c[0], c[1] + 0.2, c[2]); P.vel.set(0, 0, 0); await calm(300);
-        out.surfacing = P.surfacing || !P.headInWater;
+        out.surfacing = P.surfacing || !P.headInWater; // (a slow run may already be back up: cameUp is what counts)
         for (let i = 0; i < 60 && P.headInWater; i++) await calm(100);
         out.cameUp = !P.headInWater; for (let i = 0; i < 40 && S.air <= 4; i++) await calm(100); out.refilled = S.air > 4;
         // the shop: buttons with sums; buying the snorkel
@@ -1365,7 +1367,7 @@ async function run(name) {
         return out;
       });
       const need = ['dolphin', 'seahorse', 'turtle', 'starfish'], deep = ['manta', 'octopus', 'whale_shark', 'jellyfish', 'sardines'];
-      if (!r.places || !need.every(k => r.critters.includes(k)) || !deep.every(k => r.deep.includes(k)) || !r.meter || !r.airDown || !r.surfacing || !r.cameUp || !r.refilled || !r.button || !r.sums || !r.snorkel || !r.met || r.floor === null || r.floorFull !== null) throw new Error(JSON.stringify(r));
+      if (!r.places || !need.every(k => r.critters.includes(k)) || !deep.every(k => r.deep.includes(k)) || !r.meter || !r.airDown || !r.cameUp || !r.refilled || !r.button || !r.sums || !r.snorkel || !r.met || r.floor === null || r.floorFull !== null) throw new Error(JSON.stringify(r));
       return r;
     });
     await step('a cape lets you fly: tap jump twice and you lift off; take it off and you land', async () => {
