@@ -390,6 +390,9 @@ export const Speech = {
   },
   /** Speech in the UI language (Baby Mo talking). Uses a matching device voice; `force` tries any voice. */
   talk(text: string, lang: 'id' | 'en', force = false, prio = 0) {
+    // (the automatic tests can list every sentence Baby Mo says that has no clip: window.__missLog = new Set())
+    const ml = (window as unknown as { __missLog?: Set<string> }).__missLog;
+    if (ml && !clipFor(text.replace(/<[^>]+>/g, ' '), lang)) for (const x of sentences(text, lang)) if (!clipFor(x, lang)) ml.add(lang + '\t' + x);
     if (this.busy(prio)) return;   // never talk over a letter or du'a
     // a line with Baby Mo's recorded voice plays that (even on a device with no voice in this language)
     const url = clipFor(text.replace(/<[^>]+>/g, ' '), lang);

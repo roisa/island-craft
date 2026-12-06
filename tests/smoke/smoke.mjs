@@ -33,6 +33,7 @@ async function run(name) {
   // TTSLOG=file: every line the device's voice reads (no Baby Mo clip for it), written to the file at the end
   if (process.env.TTSLOG) await p.addInitScript(() => {
     const log = window.__tts = [];
+    window.__missLog = new Set();
     const ss = window.speechSynthesis;
     if (ss) { const sp = ss.speak.bind(ss); ss.speak = u => { log.push((u.lang || '') + '\t' + u.text); try { sp(u); } catch { /* headless */ } }; }
   });
@@ -1517,7 +1518,7 @@ async function run(name) {
     if (errors.length) throw new Error('errors: ' + errors.slice(0, 5).join(' | '));
   } catch { failed++; }
   results.push({ profile: name, steps, errors });
-  if (process.env.TTSLOG) { const fs = await import('fs'); fs.appendFileSync(process.env.TTSLOG, (await p.evaluate(() => (window.__tts || []).join('\n')).catch(() => '')) + '\n'); }
+  if (process.env.TTSLOG) { const fs = await import('fs'); fs.appendFileSync(process.env.TTSLOG, (await p.evaluate(() => [...(window.__missLog || [])].join('\n')).catch(() => '')) + '\n'); }
   await ctx.close();
 }
 
