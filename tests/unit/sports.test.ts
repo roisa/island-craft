@@ -81,5 +81,5 @@ describe('the new places', () => {
       const sp = g.landmarks.find(l => l.id === 'sports')!, [hx, , hz] = sp.at!.hoop.map(Math.floor);
       expect([...m.entries()].some(([k, id]) => id === B.GLASS && k.startsWith(`${hx},`) && k.endsWith(`,${hz - 1}`)), `backboard seed ${seed}`).toBe(true);
     }
-  });
+  }, 30000); // (it generates whole worlds: a few seconds, more on a busy machine)
 });
