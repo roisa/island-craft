@@ -1,6 +1,8 @@
 kind	arabic	latin	key
 mo-en	Okay!		en|okay
 mo-en	Cluck…		en|cluck
+mo-id	🕌  Yuk istirahat sebentar, ambil wudhu, dan sholat bersama keluarga.		id|yuk istirahat sebentar, ambil wudhu, dan sholat bersama keluarga
+mo-en	🕌  Let's take a little break, make wudhu and pray with the family.		en|let's take a little break, make wudhu and pray with the family
 mo-en	Great job!		en|great job
 mo-en	Fantastic!		en|fantastic
 mo-en	Brilliant!		en|brilliant
@@ -411,6 +413,16 @@ mo-id	Aku sudah sholat Maghrib		id|aku sudah sholat maghrib
 mo-en	I have prayed Maghrib		en|i have prayed maghrib
 mo-id	Aku sudah sholat Isya		id|aku sudah sholat isya
 mo-en	I have prayed Isha		en|i have prayed isha
+mo-id	Sekarang sudah masuk waktu  Subuh .		id|sekarang sudah masuk waktu subuh
+mo-en	It's now time for  Fajr .		en|it's now time for fajr
+mo-id	Sekarang sudah masuk waktu  Dzuhur .		id|sekarang sudah masuk waktu dzuhur
+mo-en	It's now time for  Dhuhr .		en|it's now time for dhuhr
+mo-id	Sekarang sudah masuk waktu  Ashar .		id|sekarang sudah masuk waktu ashar
+mo-en	It's now time for  Asr .		en|it's now time for asr
+mo-id	Sekarang sudah masuk waktu  Maghrib .		id|sekarang sudah masuk waktu maghrib
+mo-en	It's now time for  Maghrib .		en|it's now time for maghrib
+mo-id	Sekarang sudah masuk waktu  Isya .		id|sekarang sudah masuk waktu isya
+mo-en	It's now time for  Isha .		en|it's now time for isha
 mo-id	Level 2		id|level 2
 mo-en	Level 2		en|level 2
 mo-id	Level 3		id|level 3

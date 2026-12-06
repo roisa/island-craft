@@ -73,7 +73,7 @@ export function moLines(skip = () => false) {
     for (const [lang, txt] of [['id', idT], ['en', enT]]) {
       if (txt == null) continue;
       // a ${…} right before a line break ends a sentence when the game fills it in ("Meow… I'm lost. <br>Will you help me?")
-      const t0 = unesc(txt).replace(/\$\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}(?=\s*<br>)/g, '$$. ');
+      const t0 = unesc(txt).replace(/<span data-mute>[\s\S]*?<\/span>/g, '').replace(/\$\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}(?=\s*<br>)/g, '$$. ');
       for (const t of sentences(t0, lang)) {
       if (/[{}`$]/.test(t)) continue; // (a sentence with a name or a number in it: the device reads it)
       if (!word && !/\s/.test(t.trim()) && !/[!?…]$/.test(t.trim())) continue; // (a lone word: a piece of a line, not a line)
@@ -160,6 +160,7 @@ export function moLines(skip = () => false) {
   const PN = [...(SRC.get('src/game/prayer.ts') || '').matchAll(/\b(?:fajr|dhuhr|asr|maghrib|isha): \['([^']+)', '([^']+)'\]/g)].map(m => [m[1], m[2]]);
   const ph = ui.indexOf('  prayHold('), phEnd = ui.indexOf('\n  }', ph);
   for (const m of ui.slice(ph, phEnd).matchAll(TPAIR)) for (const [a, b] of PN) add(m[1].replaceAll('${name}', a), m[2].replaceAll('${name}', b), G);
+  for (const m of ui.matchAll(TPAIR)) if (m[1].includes('<b>${prayer}</b>')) for (const [a, b] of PN) add(m[1].replaceAll('${prayer}', a), m[2].replaceAll('${prayer}', b), G);
   for (const m of ui.matchAll(TPAIR)) if (m[1].includes('${lv}') && !/\$\{(?!lv\})/.test(m[1] + m[2])) for (let lv = 2; lv <= 30; lv++) add(m[1].replaceAll('${lv}', lv), m[2].replaceAll('${lv}', lv), G);
   // the big races, at their times ("The big race is at 4 in the afternoon!")
   const rt = fs.readFileSync('src/game/race.ts', 'utf8').match(/RACE_TIMES\s*=\s*\[([^\]]*)\]/);

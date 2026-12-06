@@ -1927,7 +1927,8 @@ export class UI {
       const stage = h(`<div class="moStage"><img class="moPeek" src="${mo}" alt=""></div>`);
       el.parentNode!.insertBefore(stage, el); stage.appendChild(el);
     }
-    const plain = () => ($('#dTxt', el).textContent || '');
+    // (a clock time or a town name is shown but not said: <span data-mute>; the device would read 18:05 as a number)
+    const plain = () => { const c = $('#dTxt', el).cloneNode(true) as HTMLElement; c.querySelectorAll('[data-mute]').forEach(x => x.remove()); return c.textContent || ''; };
     $('#dSpeak', el).onclick = () => Speech.talk(plain(), getLang(), true, 1);
     const wrap = $('#dbtns', el);
     for (const b of btns) {
@@ -2283,8 +2284,8 @@ export class UI {
   reminder(prayer: string, time: string, city: string) {
     this.dialog({
       face: 'img/baby-mo-ok.webp', img: true, who: 'Baby Mo',
-      text: tr(`Sekarang sudah masuk waktu <b>${prayer}</b> (${time}) di ${esc(city)} 🕌<br>Yuk istirahat sebentar, ambil wudhu, dan sholat bersama keluarga. Game-nya menunggu kok!`,
-        `It's now time for <b>${prayer}</b> (${time}) in ${esc(city)} 🕌<br>Let's take a little break, make wudhu and pray with the family. The game will wait for you!`),
+      text: tr(`Sekarang sudah masuk waktu <b>${prayer}</b>. 🕌 <span data-mute>(${time} di ${esc(city)})</span><br>Yuk istirahat sebentar, ambil wudhu, dan sholat bersama keluarga. Game-nya menunggu kok!`,
+        `It's now time for <b>${prayer}</b>. 🕌 <span data-mute>(${time} in ${esc(city)})</span><br>Let's take a little break, make wudhu and pray with the family. The game will wait for you!`),
       buttons: [{ label: tr('🤲 Oke, aku sholat dulu', '🤲 Okay, I’ll go pray'), cls: 'gold', fn: () => this.g.restBreak() }, { label: tr('Sebentar lagi', 'In a moment'), cls: 'ghost' }],
     });
   }

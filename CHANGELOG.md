@@ -21,7 +21,7 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 ### Big races and English words in Baby Mo's voice
 
 - "The big race is at 16:00!" is now "The big race is at 4 in the afternoon!" (two race
-  times, so each has a clip); the English words ("Cat! The cat says meow."), counting
+  times, so each has a clip; the device read "10:00" as "one thousand"); the English words ("Cat! The cat says meow."), counting
   ("Three apples!"), fruit trees and item names are in the list for Cloud Shell.
 
 ### Fix: buying Full BabyMo Craft in the app
