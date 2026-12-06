@@ -1489,7 +1489,7 @@ async function run(name) {
       const none = await g(() => !!__game.gameEvent);
       if (none) throw new Error('the game clock passing Asr should not start a prayer');
       const m = await g(() => {
-        const G = __game; G.hour = 9; G.lastHour = 9;
+        const G = __game; G.hour = 9; G.lastHour = 9; window.__tut0 = G.stats.tut; G.stats.tut = 99; // (a running tutorial holds the prayer back)
         G.realTimes.maghrib = new Date(Date.now() - 60e3); G.prayerSeen.clear(); G.realPrayerTick();
         return { ev: G.gameEvent?.p, hour: +G.hour.toFixed(2), sky: +G.schedule.maghrib.toFixed(2), picnic: G.picnicToMasjid, said: document.querySelector('#bubbleTxt').textContent, quests: G.activeQuests().map(q => q.id) };
       });
@@ -1497,7 +1497,7 @@ async function run(name) {
       const frozen = await g(() => +__game.hour.toFixed(2));
       const pill = await g(() => document.querySelector('#clockP').textContent);
       if (m.ev !== 'maghrib' || Math.abs(m.hour - m.sky) > 0.05 || m.picnic !== -1 || /iftar|berbuka/i.test(m.said) || m.quests.some(q => ['iftar', 'sahur', 'takjil'].includes(q)) || frozen !== m.hour) throw new Error(JSON.stringify({ m, frozen }));
-      await g(() => { const G = __game; G.endPrayerTime(); G.hour = 9; G.lastHour = 9; G.refreshTimes(); });
+      await g(() => { const G = __game; G.endPrayerTime(); G.hour = 9; G.lastHour = 9; G.refreshTimes(); G.stats.tut = window.__tut0; });
       return { ...r, ...m, frozen, pill };
     });
     await step('free part, 7 letters found: the compass shows a free place, and no quests for locked letters', async () => {
