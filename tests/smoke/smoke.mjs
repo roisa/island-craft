@@ -1320,7 +1320,7 @@ async function run(name) {
     });
     await step('the sea: breath bubbles go down under the water and you float up when they run out; the Dive Shop sells gear with sums; the lagoon and the Deep Dive Site have their creatures, met ones go in the book; deep diving needs Full', async () => {
       const r = await g(async () => {
-        const G = __game, sleep = ms => new Promise(res => setTimeout(res, ms)), P = G.player, S = G.sea, out = {};
+        const G = __game, sleep = ms => new Promise(res => setTimeout(res, ms)), calm = ms => (G.ui.closeAllModals(), sleep(ms)), P = G.player, S = G.sea, out = {};
         const lg = G.gen.landmarks.find(l => l.id === 'lagoon'), ds = G.gen.landmarks.find(l => l.id === 'dive_site');
         out.places = !!lg && !!ds && G.funPlaces().some(f => f.id === 'lagoon') && G.funPlaces().some(f => f.id === 'dive_site');
         const keepPos = P.pos.clone(), keepGear = G.stats.gear, keepSea = G.stats.sea, keepCoins = G.stats.coins;
@@ -1331,30 +1331,32 @@ async function run(name) {
         P.pos.set(c[0], c[1] + 0.2, c[2]); P.vel.set(0, 0, 0); P.pitch = 0;
         for (let i = 0; i < 60 && !S.sites.find(s => s.kind === 'lagoon').group; i++) { G.world.update(c[0], c[2], 40); await sleep(50); }
         out.critters = S.sites.find(s => s.kind === 'lagoon').critters.map(k => k.kind);
-        S.air = 4; await sleep(400);
+        S.air = 4; await calm(400);
         out.meter = !document.getElementById('air').classList.contains('hidden');
         out.airDown = S.air < 4 || !P.headInWater;
         // out of breath: you float up by yourself
-        S.air = 0.05; P.pos.set(c[0], c[1] + 0.2, c[2]); P.vel.set(0, 0, 0); await sleep(300);
+        S.air = 0.05; P.pos.set(c[0], c[1] + 0.2, c[2]); P.vel.set(0, 0, 0); await calm(300);
         out.surfacing = P.surfacing || !P.headInWater;
-        for (let i = 0; i < 40 && P.headInWater; i++) await sleep(100);
-        out.cameUp = !P.headInWater; await sleep(600); out.refilled = S.air > 4;
+        for (let i = 0; i < 60 && P.headInWater; i++) await calm(100);
+        out.cameUp = !P.headInWater; for (let i = 0; i < 40 && S.air <= 4; i++) await calm(100); out.refilled = S.air > 4;
         // the shop: buttons with sums; buying the snorkel
-        P.pos.set(...lg.at.shop); P.vel.set(0, 0, 0); await sleep(300);
+        P.pos.set(...lg.at.shop); P.vel.set(0, 0, 0); for (let i = 0; i < 20 && !/Dive Shop|Toko Selam/.test(document.querySelector('#bPlay')?.textContent || ''); i++) await calm(100);
         out.button = /Dive Shop|Toko Selam/.test(document.querySelector('#bPlay')?.textContent || '');
-        G.stats.coins = 100; S.shopModal(); await sleep(200);
+        G.stats.coins = 100; G.ui.closeAllModals(); S.shopModal();
+        for (let i = 0; i < 30 && !document.querySelector('.veil.on .diveShop [data-buy="0"]'); i++) { G.ui.modals.filter(m => !m.veil.querySelector('.diveShop')).forEach(m => m.close()); await sleep(100); }
+        out.shopRows = document.querySelector('.diveShop .shopList')?.textContent?.slice(0, 80);
         out.sums = (document.querySelector('.diveShop .shopList')?.textContent || '').includes('100 − 40 = 60');
-        document.querySelector('.diveShop [data-buy="0"]').click(); await sleep(100);
+        document.querySelector('.veil.on .diveShop [data-buy="0"]')?.click(); await sleep(100);
         out.snorkel = !!G.stats.gear.snorkel && G.stats.coins === 60;
         G.ui.closeAllModals();
         // meeting a creature puts it in the book
         S.discover('dolphin'); out.met = G.stats.sea.includes('dolphin');
         // the Deep Dive Site: without Full you can't go deep, and the card shows
-        G.setFull(false);
         const d = ds.at.centre;
-        P.pos.set(d[0], 36, d[2]); P.vel.set(0, 0, 0); await sleep(200);
-        out.floor = P.floor; G.setFull(true); await sleep(200); out.floorFull = P.floor;
-        for (let i = 0; i < 60 && !S.sites.find(s => s.kind === 'dive').group; i++) { G.world.update(d[0], d[2], 40); await sleep(50); }
+        P.pos.set(d[0], 36, d[2]); P.vel.set(0, 0, 0);
+        for (let i = 0; i < 100 && !(S.sites.find(s => s.kind === 'dive').group && P.inWater); i++) { G.world.update(d[0], d[2], 40); P.pos.set(d[0], 36, d[2]); await calm(50); }
+        G.setFull(false); await calm(300);
+        out.floor = P.floor; G.setFull(true); await calm(300); out.floorFull = P.floor;
         out.deep = S.sites.find(s => s.kind === 'dive').critters.map(k => k.kind);
         G.ui.closeAllModals();
         G.stats.gear = keepGear; G.stats.sea = keepSea; G.stats.coins = keepCoins;
