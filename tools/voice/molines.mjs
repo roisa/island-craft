@@ -154,6 +154,13 @@ export function moLines(skip = () => false) {
     if (en) add(null, en + '!', W, true);
   }
   add(null, 'Well done!', W, true);
+  // lines with a part that has only a few values, written out for each: the prayer time card (the five prayers)
+  // and the level-up card (levels 2 to 30)
+  const ui = SRC.get('src/ui.ts') || '';
+  const PN = [...(SRC.get('src/game/prayer.ts') || '').matchAll(/\b(?:fajr|dhuhr|asr|maghrib|isha): \['([^']+)', '([^']+)'\]/g)].map(m => [m[1], m[2]]);
+  const ph = ui.indexOf('  prayHold('), phEnd = ui.indexOf('\n  }', ph);
+  for (const m of ui.slice(ph, phEnd).matchAll(TPAIR)) for (const [a, b] of PN) add(m[1].replaceAll('${name}', a), m[2].replaceAll('${name}', b), G);
+  for (const m of ui.matchAll(TPAIR)) if (m[1].includes('${lv}') && !/\$\{(?!lv\})/.test(m[1] + m[2])) for (let lv = 2; lv <= 30; lv++) add(m[1].replaceAll('${lv}', lv), m[2].replaceAll('${lv}', lv), G);
   // the big races, at their times ("The big race is at 4 in the afternoon!")
   const rt = fs.readFileSync('src/game/race.ts', 'utf8').match(/RACE_TIMES\s*=\s*\[([^\]]*)\]/);
   for (const h of (rt ? rt[1].split(',').map(Number) : [])) { const [a, b] = hourWords(h); add(`Balapan besar ${a}!`, `The big race is at ${b}!`, G, true); }
