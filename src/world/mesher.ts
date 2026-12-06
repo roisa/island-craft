@@ -189,6 +189,8 @@ export interface WorldUniforms {
   uFogFar: { value: number };
   uTime: { value: number };
   uUnderwater: { value: number };
+  /** how windy it is (0 calm .. ~1.6 a stormy, windy day): grass, flowers and leaves move with it */
+  uWind?: { value: number };
 }
 
 const VERT = /* glsl */`
@@ -202,6 +204,8 @@ out vec3 vWorld;
 uniform float uTime;
 uniform float uWater;
 uniform float uCross;
+uniform float uWind;
+uniform vec3 uLeaf;
 void main(){
   vUv = uv;
   if (uWater > 0.5) vUv += vec2(uTime * 0.03, uTime * 0.017);
@@ -209,12 +213,28 @@ void main(){
   vLight = light;
   vec3 p = position;
   vec4 w = modelMatrix * vec4(p, 1.0);
-  // seagrass and coral fans (plants under the sea) sway with the water: only their tops move
-  if (uCross > 0.5 && uv.y > 0.5 && w.y < 41.5) {
-    float s = sin(uTime * 1.6 + w.x * 0.7 + w.z * 0.45);
-    p.x += s * 0.13; p.z += cos(uTime * 1.3 + w.z * 0.6) * 0.09;
-    w = modelMatrix * vec4(p, 1.0);
+  // (every movement depends only on where the vertex is in the world, so neighbouring blocks move together: no gaps)
+  float wind = 0.35 + uWind;
+  if (uCross > 0.5 && uv.y > 0.5) {
+    if (w.y < 41.5) {
+      // seagrass and coral fans (plants under the sea) sway with the water: only their tops move
+      float s = sin(uTime * 1.6 + w.x * 0.7 + w.z * 0.45);
+      p.x += s * 0.13; p.z += cos(uTime * 1.3 + w.z * 0.6) * 0.09;
+    } else {
+      // grass, flowers and crops bend in the breeze, in gusts that roll across the meadow
+      float gust = 0.6 + 0.4 * sin(uTime * 0.7 + w.x * 0.08 + w.z * 0.05);
+      float s = sin(uTime * 2.1 + w.x * 0.55 + w.z * 0.3) + 0.4 * sin(uTime * 3.7 + w.x * 1.3);
+      p.x += s * 0.07 * wind * gust; p.z += cos(uTime * 1.8 + w.z * 0.6) * 0.04 * wind * gust;
+    }
+  } else if (uCross < 0.5 && uWater < 0.5 && (abs(layer - uLeaf.x) < 0.5 || abs(layer - uLeaf.y) < 0.5 || abs(layer - uLeaf.z) < 0.5)) {
+    // leaves rustle a little
+    float r = sin(uTime * 1.9 + w.x * 0.9 + w.y * 0.7 + w.z * 0.8);
+    p += vec3(r * 0.035, r * 0.018, cos(uTime * 1.5 + w.x * 0.6 + w.z * 1.1) * 0.035) * wind;
+  } else if (uWater > 0.5) {
+    // gentle waves on the water (a little lower, so they never poke over the shore)
+    p.y += (sin(uTime * 1.3 + w.x * 0.55 + w.z * 0.35) + sin(uTime * 1.9 - w.x * 0.3 + w.z * 0.7)) * 0.03 * (0.6 + wind * 0.5) - 0.07;
   }
+  w = modelMatrix * vec4(p, 1.0);
   vWorld = w.xyz;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   vDist = length(mv.xyz);
@@ -264,9 +284,12 @@ void main(){
 }`;
 
 export function makeMaterials(u: WorldUniforms) {
+  // the texture layers of the leaf blocks (they rustle in the wind)
+  const lay = (id: number) => layerOf.get(BLOCKS[id]?.side ?? "") ?? -9;
+  const leaf = new THREE.Vector3(lay(B.OAK_LEAVES), lay(B.PINE_LEAVES), lay(B.PALM_LEAVES));
   const mk = (water: boolean, side: THREE.Side, cross = false) => new THREE.ShaderMaterial({
     glslVersion: THREE.GLSL3,
-    uniforms: { ...u, uWater: { value: water ? 1 : 0 }, uCross: { value: cross ? 1 : 0 } },
+    uniforms: { ...u, uWater: { value: water ? 1 : 0 }, uCross: { value: cross ? 1 : 0 }, uWind: u.uWind ?? { value: 0.4 }, uLeaf: { value: leaf } },
     vertexShader: VERT, fragmentShader: FRAG,
     side, transparent: water, depthWrite: !water,
   });

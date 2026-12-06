@@ -183,6 +183,45 @@ export const SFX = {
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.035, t0 + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.4);
     o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + 0.45);
   },
+  /** a little bird singing: a few quick chirps, each bird a little different */
+  bird() {
+    if (!on() || !throttle('bird', 900)) return;
+    const c = actx(); if (!c) return;
+    const base = vary(2600, 0.25), n = 2 + (Math.random() * 4 | 0), up = Math.random() < 0.5;
+    for (let i = 0; i < n; i++) {
+      const t0 = c.currentTime + i * vary(0.13, 0.2), o = c.createOscillator(), g = c.createGain(), f = base * (1 + (i % 2) * 0.12);
+      o.type = 'sine'; o.frequency.setValueAtTime(up ? f * 0.8 : f * 1.2, t0); o.frequency.exponentialRampToValueAtTime(up ? f * 1.25 : f * 0.75, t0 + 0.08);
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.022, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.1);
+      o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + 0.12);
+    }
+  },
+  /** a seagull's call over the beach */
+  gull() {
+    if (!on() || !throttle('gull', 4000)) return;
+    const c = actx(); if (!c) return;
+    for (let i = 0; i < 2 + (Math.random() * 2 | 0); i++) {
+      const t0 = c.currentTime + i * 0.32, o = c.createOscillator(), g = c.createGain(), f = vary(1250, 0.1);
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t0); o.frequency.linearRampToValueAtTime(f * 1.35, t0 + 0.06); o.frequency.exponentialRampToValueAtTime(f * 0.7, t0 + 0.24);
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600;
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.012, t0 + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.26);
+      o.connect(lp); lp.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + 0.3);
+    }
+  },
+  /** a soft swell: a wave washing on the beach (v = how close), or a gust of wind (high = true) */
+  swell(v: number, high = false) {
+    if (!on() || v < 0.05) return;
+    const c = actx(); if (!c) return;
+    const dur = high ? 2.6 : 3.2, n = Math.round(c.sampleRate * dur);
+    const buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const s = c.createBufferSource(); s.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = high ? 'bandpass' : 'lowpass'; f.Q.value = high ? 0.9 : 0.6;
+    const t0 = c.currentTime;
+    f.frequency.setValueAtTime(high ? 500 : 400, t0); f.frequency.linearRampToValueAtTime(high ? 900 : 1100, t0 + dur * 0.4); f.frequency.linearRampToValueAtTime(high ? 450 : 500, t0 + dur);
+    const g = c.createGain(), peak = (high ? 0.03 : 0.05) * Math.min(1, v);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(peak, t0 + dur * 0.35); g.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+    s.connect(f); f.connect(g); g.connect(c.destination); s.start(t0); s.stop(t0 + dur);
+  },
   /** the octopus squirts its ink (pfft) */
   ink() { if (on()) noise(0.3, 0.1, 500, 0, 'lowpass', 1.2); },
   /** the soft rush of a waterfall (v = how close, 0..1) */

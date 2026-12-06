@@ -35,6 +35,7 @@ import { Decor, cleanDeco, faceToward } from './game/deco';
 import { BugSwarm, type Bug } from './game/bugs';
 import { SkyRings } from './game/skyrings';
 import { SeaLife, DiveShop } from './game/sealife';
+import { Nature } from './game/nature';
 import { Fishing } from './game/fishing';
 import { skillLevel, hitPower, catchFor, type Skill } from './game/skills';
 import { heldModel } from './game/held';
@@ -422,7 +423,7 @@ export class Game {
     initMesherTables();
     this.uniforms = {
       uMap: { value: tex }, uDay: { value: 1 }, uSkyTint: { value: new THREE.Color(1, 1, 1) }, uFogColor: { value: new THREE.Color(0xbfe6f5) },
-      uFogNear: { value: 50 }, uFogFar: { value: 90 }, uTime: { value: 0 }, uUnderwater: { value: 0 }, uLamp: { value: 0 },
+      uFogNear: { value: 50 }, uFogFar: { value: 90 }, uTime: { value: 0 }, uUnderwater: { value: 0 }, uLamp: { value: 0 }, uWind: { value: 0.4 },
     };
     this.gen = new Generator(this.seed);
     this.world = new World(this.gen, this.uniforms);
@@ -516,6 +517,7 @@ export class Game {
     const sc = this.gen.landmarks.find(l => l.id === 'sky_city');
     this.skyRings = sc?.at?.ring0 ? new SkyRings(this, sc) : null;
     this.sea = new SeaLife(this);
+    this.nature = new Nature(this);
     const lg = this.gen.landmarks.find(l => l.id === 'lagoon');
     if (lg?.at?.shop) this.activities.push(new DiveShop(this.sea, lg));
     this.eid = new Eid(this);
@@ -1271,6 +1273,8 @@ export class Game {
   skyRings: SkyRings | null = null;
   /** breath, bubbles, dive gear and the sea creatures (game/sealife.ts) */
   sea: SeaLife | null = null;
+  /** footprints, ripples, puffs and the sounds of the day (game/nature.ts) */
+  nature: Nature | null = null;
   canWeb() { return wearsSpider(this.settings.outfit) && !this.fun?.riding && !this.race?.active && !this.tennis?.active && !this.playing; }
   /** the web strand from your hand to where it stuck (or to a beetle, for a moment): a thin white bar, so it shows */
   private webLine: THREE.Mesh | null = null;
@@ -1388,6 +1392,8 @@ export class Game {
     if (!this.running) return;
     const t = performance.now() / 1000;
     this.uniforms.uTime.value = t;
+    // the wind: the day's weather, stronger in the rain (grass, flowers and leaves move with it)
+    if (this.uniforms.uWind) { const want = (this.weather?.info.wind ?? 0.4) + (this.sky?.rainAmount ?? 0) * 0.6; this.uniforms.uWind.value += (want - this.uniforms.uWind.value) * Math.min(1, dt * 0.5); }
     this.screenMode();
     // a new day (the app left open overnight, or asleep in the background): checked even while paused or locked
     if ((this.dayCheckT -= dt) <= 0) { this.dayCheckT = 20; this.checkNewDay(); }
@@ -1528,6 +1534,7 @@ export class Game {
     this.webLineTick(dt);
     this.skyRings?.update(dt, performance.now() / 1000);
     this.sea?.update(dt, performance.now() / 1000, { pitch: p.pitch, down: inp.down() });
+    this.nature?.update(dt, performance.now() / 1000);
     this.mudTrap(dt);
     this.ui.setFlying(p.flying || (p.inWater && !p.onGround && !this.fun.riding)); // ⬇️ also dives while swimming
     if (inp.jump() && p.onGround && !p.flying && p.vel.y === 0) { /* handled in physics */ }

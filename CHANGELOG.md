@@ -5,6 +5,19 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### A living island: wind, waves, footprints and the sounds of the day
+
+- **Wind:** grass, flowers and crops bend in rolling gusts and the leaves rustle; more on a windy day and in
+  the rain, gentle on a calm one.
+- **Water:** gentle waves on the water's surface; rings spread round you when you swim at the surface,
+  a big ring when you jump in, and raindrops dimple the water in the rain.
+- **Footprints** in sand and snow (they fade after half a minute), and little puffs of sand, snow or dust
+  when you run.
+- **Sounds of the day** (outside): birds singing in the meadows and woods by day, waves washing on the beach
+  and seagulls over it, and the wind in gusts on a windy day, in the rain, and up in the mountains and snow.
+  They join the crickets and owls at night.
+- Tested: unit tests, the desktop browser smoke test, and screenshots of footprints and ripples.
+
 ### Under the sea: breath bubbles, the Snorkel Lagoon and the Deep Dive Site
 
 Ibra asked for more natural swimming with breath bubbles, and snorkelling and diving with sea creatures.
