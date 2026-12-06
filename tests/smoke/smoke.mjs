@@ -1404,7 +1404,8 @@ async function run(name) {
         a.pos.set(x0 + 4.5, y - 0.5, z0 + 4.5); a.target = null;
         window.__pool = { a: G.ents.animals.indexOf(a), x0, z0, y };
       });
-      await p.waitForFunction(() => { const G = __game, a = G.ents.animals[__pool.a]; return G.world.get(Math.floor(a.pos.x), Math.floor(a.pos.y + 0.3), Math.floor(a.pos.z)) !== 11; }, null, { timeout: 5000, polling: 100 });
+      // (a slow phone: a pop-up may pause the game, and the sheep needs a few game seconds to climb out)
+      await p.waitForFunction(() => { const G = __game, a = G.ents.animals[__pool.a]; G.ui.closeAllModals(); return G.world.get(Math.floor(a.pos.x), Math.floor(a.pos.y + 0.3), Math.floor(a.pos.z)) !== 11; }, null, { timeout: 15000, polling: 100 });
       await p.waitForFunction(() => __game.ambient.counts.fish > 0, null, { timeout: 30000, polling: 250 }).catch(async e => {
         throw new Error('no fish: ' + JSON.stringify(await g(() => { const G = __game, P = __pool, W = G.world; return { en: G.ambient.enabled, low: G.settings.lowGfx, c: G.ambient.counts, pl: G.player.pos.toArray().map(Math.round), pool: P, top: W.get(P.x0 + 2, P.y, P.z0 + 2), h: W.heightAt(P.x0 + 2, P.z0 + 2), paused: G.paused }; })));
       });
