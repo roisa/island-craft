@@ -619,7 +619,7 @@ export class Game {
     this.input.sensitivity = s.sens;
     this.inv.creative = s.mode === 'creative';
     if (!this.inv.creative && this.player) this.player.flying = false;
-    if (this.world) this.world.radius = s.lowGfx ? Math.min(s.dist, 3) : s.dist;
+    if (this.world) { const base = s.lowGfx ? Math.min(s.dist, 3) : s.dist; this.world.radius = Math.max(Math.min(2, base), base - this.fps.cuts); } // (minus any step the frame-rate watch took)
     this.renderer.setPixelRatio(s.lowGfx ? 1 : Math.min(devicePixelRatio, isTouch ? 1.5 : 2));
     this.fx.lite = s.lowGfx;
     this.camera.far = 600;
@@ -888,6 +888,8 @@ export class Game {
     }
   }
   goHome(fx = false) {
+    this.fun.dismount(true); // even out at sea: the boat goes back in the bag
+    this.leaveGames(); // a race or game would pull you straight back in
     this.player.pos.copy(SPAWN); this.player.vel.set(0, 0, 0); this.player.visY = SPAWN.y; this.player.yaw = 0; this.player.flying = false;
     this.ents.mo.pos.set(SPAWN.x + 1.5, SPAWN.y, SPAWN.z + 1);
     if (fx) { this.fx.sparkle(SPAWN.x, SPAWN.y + 1, SPAWN.z, 24, 0xffd874, 3); SFX.pickup(); this.ui.toast(ic('home') + tr('Sampai di desa!', 'Home in the village!')); }
@@ -1215,7 +1217,7 @@ export class Game {
     const [id, en] = playLine(rem, start); // (the minutes in steps, so Baby Mo's voice has a clip for each)
     return tr(id, en);
   }
-  sayPlayLeft() { const l = this.playLeftLine(); if (l) { SFX.click(); this.ui.say(l, 'idea', 6000); } }
+  sayPlayLeft() { const l = this.playLeftLine(); if (l) { SFX.click(); this.ui.say(l, 'idea', 6000, 2); } }
 
   /**
    * A mud trap: mud laid over a hole holds you for a moment, wobbles, then gives way and you drop in
@@ -1420,24 +1422,26 @@ export class Game {
       const q = this.player.pos, top = this.world.chunkAt(q.x, q.z)?.hm?.[(((Math.floor(q.z) % 16) + 16) % 16) * 16 + (((Math.floor(q.x) % 16) + 16) % 16)] ?? 0;
       this.ambient.update(dt, t, q, this.sky.night, this.sky.raining, q.y < top - 4 || under);
     }
-    this.sky.update(dt, this.hour, this.schedule, this.camera.position, biome.biome === Biome.DESERT, biome.biome === Biome.SNOWY || biome.biome === Biome.MOUNTAIN && this.player.pos.y > SEA + 30, under, (this.settings.dist - 0.6) * 16);
+    this.sky.update(dt, this.hour, this.schedule, this.camera.position, biome.biome === Biome.DESERT, biome.biome === Biome.SNOWY || biome.biome === Biome.MOUNTAIN && this.player.pos.y > SEA + 30, under, (this.world.radius - 0.6) * 16);
     Music.setNight(this.sky.night);
     this.updateCamera();
     this.render();
   };
   private render() { this.renderer.render(this.scene, this.camera); }
 
-  /** if the phone struggles, quietly lower the view distance (max twice per session) */
-  private fps = { acc: 0, n: 0, cuts: 0 };
+  /**
+   * If the device struggles, quietly see a little less far (at most two steps), and see as far again once it
+   * runs smoothly for half a minute. Only for now: the saved setting stays as the parent chose it.
+   */
+  private fps = { acc: 0, n: 0, cuts: 0, good: 0 };
   private watchFps(dt: number) {
     if (this.paused) return;
     const f = this.fps; f.acc += dt; f.n++;
     if (f.acc < 5) return;
     const avg = f.acc / f.n; f.acc = 0; f.n = 0;
-    if (avg > 1 / 22 && f.cuts < 2 && this.world.radius > 2) {
-      f.cuts++; this.settings.dist = Math.max(2, Math.min(this.settings.dist, this.world.radius) - 1); this.applySettings();
-      this.ui.toast(tr('🎮 Grafik disesuaikan supaya lancar', '🎮 Graphics adjusted to keep things smooth'));
-    }
+    if (avg > 1 / 22 && f.cuts < 2 && this.world.radius > 2) { f.cuts++; f.good = 0; this.applySettings(); }
+    else if (f.cuts > 0 && avg < 1 / 45) { if (++f.good >= 6) { f.cuts--; f.good = 0; this.applySettings(); } }
+    else f.good = 0;
   }
 
   /** daily play time & the gentle rest reminder */
@@ -1661,6 +1665,11 @@ export class Game {
       if (this.kid.isProtected(hit.x, hit.y, hit.z)) {
         this.ui.say(tr('Ini bangunan desa, jangan dirusak ya. Yuk bangun rumah atau masjidmu sendiri! 🕌', 'This is a village building, let’s keep it nice. Build your own house or masjid instead! 🕌'), 'ok', 4500);
         SFX.error(); this.mining = { key, t: 0, need: Infinity }; return;
+      }
+      // a full bag: the block stays where it is (breaking it would throw what it drops away)
+      const peek = def.drops ? def.drops(0.5) : [[hit.id, 1]] as [number, number][];
+      if (!this.inv.creative && peek.length && !peek.every(([d]) => this.inv.room(d))) {
+        this.bagFull(); SFX.error(); this.mining = { key, t: 0, need: Infinity }; return;
       }
       const tool = this.inv.toolSpeed(def.tool, 0);
       if (def.tier && !this.inv.creative && tool.tier < def.tier) {
@@ -1956,8 +1965,9 @@ export class Game {
     this.checkQuests();
   }
 
-  useEntity(e: unknown) {
-    const held = this.inv.held();
+  /** `hello`: the 👋 button over Baby Mo, which only ever says hi (it never hands over what you hold) */
+  useEntity(e: unknown, hello = false) {
+    const held = hello ? null : this.inv.held();
     if (e instanceof Companion && held?.id === I.BOTTLE) { this.thirst.giveMo(); return; }
     if (e instanceof Companion) {
       const now = performance.now();
@@ -1967,8 +1977,8 @@ export class Game {
       this.stats.talked.mo = true;
       e.celebrate = 1.2; SFX.pet();
       this.fx.hearts(e.pos.x, e.pos.y + 1.8, e.pos.z, 2);
-      if (held && FOOD.has(held.id)) { this.giveFood(e.pos); this.ui.say(tr('Terima kasih! Kamu baik sekali 💚 Berbagi itu indah.', 'Thank you! You are so kind 💚 Sharing is beautiful.'), 'ok'); }
-      else this.ui.say(this.moLine(), 'pose-05');
+      if (held && FOOD.has(held.id)) { this.giveFood(e.pos); this.ui.say(tr('Terima kasih! Kamu baik sekali 💚 Berbagi itu indah.', 'Thank you! You are so kind 💚 Sharing is beautiful.'), 'ok', undefined, 2); }
+      else this.ui.say(this.moLine(), 'pose-05', undefined, 2);
       this.checkQuests();
       return;
     }
@@ -2296,6 +2306,7 @@ export class Game {
       if (toFajr > 0 && toFajr < 60 && !this.prayerSeen.has(key)) { this.prayerSeen.add(key); this.ui.say(tr('Psst… sebentar lagi Subuh. Ayo makan sahur! 🍚', 'Psst… Fajr is coming soon. Time for suhoor! 🍚'), 'idea', 6000); }
     }
     if (this.gameEvent || this.jamaah || this.prayingTogether) return;
+    if (this.kid.tutorialActive()) return; // a brand-new player finishes the tutorial first (it comes after, within the 20 minutes)
     if (this.race?.active || this.playing || this.ui.locked) return; // (a game or bedtime: it comes when that ends, if still within the 20 minutes)
     for (const p of PRAYERS) {
       const t = this.realTimes[p], key = this.timesDay + p, late = (+now - +t) / 60000;
@@ -2316,6 +2327,7 @@ export class Game {
   private startPrayerTime(p: Prayer) {
     this.matchSky(p);
     const ramadan = this.ramadhan.inRamadhan;
+    const first = !this.stats.prayersSeen; // the very first prayer time: a gentle invitation, not a pause
     // the villagers wait in the row until you join (12 minutes; longer while you're on your way)
     this.gameEvent = { p, untilMs: Date.now() + 12 * 60_000, attended: false };
     this.stats.prayersSeen++;
@@ -2335,9 +2347,9 @@ export class Game {
       maghrib: ramadan ? ['Waktunya Maghrib & berbuka puasa! 🌇 Makan kurma yuk!', 'Maghrib: time for iftar! 🌇 Let’s eat some dates!'] : ['Matahari terbenam, waktunya Maghrib 🌇 Ayo ke masjid!', 'The sun has set: it’s Maghrib 🌇 Let’s go to the masjid!'],
       isha: ['Sudah Isya 🌙 Ayo sholat berjamaah!', 'It’s Isha 🌙 Let’s pray together!'],
     };
-    this.ui.say(tr(lines[p][0], lines[p][1]), p === 'maghrib' ? 'alright' : 'idea', 7000);
+    this.ui.say(tr(lines[p][0], lines[p][1]), p === 'maghrib' ? 'alright' : 'idea', 7000, 2);
     // the game pauses for the real prayer: the play timer stops until the child has prayed
-    if (this.settings.prayPause !== false) this.holdForPrayer(p);
+    if (this.settings.prayPause !== false && !first) this.holdForPrayer(p);
   }
   /** how long the "I have prayed" button waits (time to make wudu and pray) */
   static PRAY_WAIT_MS = 330_000;
@@ -2677,8 +2689,10 @@ export class Game {
     const l = lines[Math.floor(Math.random() * lines.length)];
     return tr(l[0], l[1]);
   }
+  /** tips Baby Mo already gave this time (each once per play) */
+  private tipsSaid = new Set<string>();
   private moTip() {
-    if (this.ui.isOpen()) return;
+    if (this.ui.isOpen() || this.kid.settling || this.playing || this.race?.active || this.tennis?.active) return;
     const tips: [string, string][] = [
       ['Jangan lupa ucapkan Bismillah sebelum mulai ya 🤲', 'Remember to say Bismillah before you start 🤲'],
       ['Tahukah kamu? Senyum itu sedekah 😊', 'Did you know? A smile is a charity 😊'],
@@ -2690,7 +2704,10 @@ export class Game {
     ];
     if (this.sky.night) tips.push(['Lihat bulan sabit di langit! Bulan baru menandai awal bulan Hijriah 🌙', 'Look at the crescent moon! A new moon marks the start of a Hijri month 🌙']);
     if (this.sky.raining) tips.push(['Hujan turun! Saat hujan adalah waktu yang baik untuk berdoa 🌧️', 'It’s raining! Rain is a good time to make du’a 🌧️']);
-    const t = tips[Math.floor(Math.random() * tips.length)];
+    const fresh = tips.filter(t => !this.tipsSaid.has(t[1]));
+    if (!fresh.length) return; // (all said: Baby Mo doesn't repeat himself)
+    const t = fresh[Math.floor(Math.random() * fresh.length)];
+    this.tipsSaid.add(t[1]);
     this.ui.say(tr(t[0], t[1]), 'idea');
   }
 

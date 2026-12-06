@@ -510,3 +510,10 @@ body.racing #bJump, body.racing #bUse { display: none !important; }
 .wudu .wTot { display: block; margin-top: 4px; font-size: 13px; font-weight: 900; color: #2f8fd0; }
 /* in a game the bag bar is hidden, so the Bismillah / Alhamdulillah card goes down there, clear of Baby Mo's tips */
 body.acting #dzikir { top: auto; bottom: calc(22px + var(--safe-b)); }
+/* the Play pill (archery, stadium, horses, skating…) and the big-race join pill: tappable, like #bTennis */
+#bPlay, #bRaceSoon { pointer-events: auto; display: flex; align-items: center; gap: 6px; padding: 8px 16px 8px 12px; min-height: 44px; border-radius: 22px; font-weight: 800; font-size: 15px; }
+#bPlay { background: linear-gradient(180deg, #DDF0FF, #A9D6FF); color: #08325c; }
+#bRaceSoon { background: linear-gradient(180deg, #ffffff, #eef1f5); color: #1c1c1e; box-shadow: 0 0 0 2px #1c1c1e inset; }
+#bPlay .mi, #bRaceSoon .mi { font-size: 20px; }
+/* the activity bars sit in #hud (pointer-events: none): their Exit buttons must take taps */
+#raceHud, #actHud, #tennisHud { pointer-events: auto; }

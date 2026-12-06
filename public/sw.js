@@ -28,9 +28,12 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
-  // audio and video ask for parts of a file (Range): leave those to the browser (a cached whole file can fail to
-  // play on iOS, and a partial answer can't be cached)
-  if (req.headers.has('range')) return;
+  // audio asks for parts of a file (Range). Baby Mo's voice clips are kept whole in the cache (fetched once without
+  // Range) and each part is cut from that copy, so his voice works offline too; other media go to the network
+  if (req.headers.has('range')) {
+    if (/\/voice\//.test(url.pathname)) e.respondWith(partOf(req, url));
+    return;
+  }
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const keep = res => { if (res.status === 200 && res.type === 'basic') cache.put(req, res.clone()).catch(() => {}); };
@@ -53,3 +56,27 @@ self.addEventListener('fetch', e => {
     }
   })());
 });
+
+/** a Range answer (206) for a voice clip, cut from the whole clip in the cache (stored there first if need be) */
+async function partOf(req, url) {
+  const cache = await caches.open(CACHE);
+  let full = await cache.match(url.href);
+  if (!full) {
+    try {
+      const res = await fetch(url.href);
+      if (res.status !== 200) return res;
+      await cache.put(url.href, res.clone());
+      full = res;
+    } catch { return Response.error(); }
+  }
+  const buf = await full.arrayBuffer(), len = buf.byteLength;
+  const m = /bytes=(\d*)-(\d*)/.exec(req.headers.get('range') || '');
+  let start = 0, end = len - 1;
+  if (m && m[1]) { start = +m[1]; if (m[2]) end = Math.min(+m[2], len - 1); }
+  else if (m && m[2]) start = Math.max(0, len - +m[2]); // (the last n bytes)
+  if (start >= len || start > end) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${len}` } });
+  return new Response(buf.slice(start, end + 1), { status: 206, headers: {
+    'Content-Type': full.headers.get('Content-Type') || 'audio/mpeg', 'Content-Range': `bytes ${start}-${end}/${len}`,
+    'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes',
+  } });
+}

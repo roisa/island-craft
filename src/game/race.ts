@@ -25,7 +25,8 @@ export const PRIZE = [100, 60, 40, 30, 25, 20];
 export const RACE_TIMES = [10, 16];
 /** is it time to tell you about the big race? (the hour just went past a quarter of an hour before one) */
 export function raceSoon(before: number, now: number): number | null {
-  for (const h of RACE_TIMES) { const at = h - 0.25; if (before < at && now >= at) return h; }
+  // (only while the race is still ahead: a jump in the clock, e.g. to a prayer time, past the race says nothing)
+  for (const h of RACE_TIMES) { const at = h - 0.25; if (before < at && now >= at && now < h) return h; }
   return null;
 }
 /** are the villagers at the grandstand? (from half an hour before a big race until an hour and a half after) */
@@ -468,6 +469,15 @@ export class Race {
     g.stats.races = (g.stats.races || 0) + 1;
   }
 
+  private stuckAt = 0; private stuckTotal = 0;
+  /** back onto the racing line a little ahead, facing the right way */
+  private unstick(s: number) {
+    const me = this.karts[0], p = this.tk.pointAt(s + 1.5);
+    this.g.fx.sparkle(me.x, this.y + 0.6, me.z, 10, 0xffd874, 1.5);
+    me.x = this.cx + p.x; me.z = this.cz + p.z; me.yaw = this.dir = p.yaw; me.v = 3;
+    this.stuckAt = this.t; this.stuckTotal = this.total;
+    SFX.pop(5); this.tell(tr('Ayo, kembali ke lintasan! 🏁', 'Back on the track! 🏁'), 1);
+  }
   /** leave the race (✋ or the button) */
   quit() { if (this.active) this.finish(true); }
 
@@ -479,7 +489,7 @@ export class Race {
     for (const b of this.boxes) { b.mesh.rotation.y += dt * 1.6; b.mesh.rotation.x = Math.sin(this.t * 1.3 + b.lane) * 0.25; b.mesh.position.y = this.y + 1.1 + Math.sin(this.t * 2.4 + b.s) * 0.15; }
     if (this.phase === 'count') {
       const c = 3 - Math.floor(this.t);
-      if (c !== this.count) { this.count = c; if (c > 0) SFX.pop(2); else { SFX.chime(); this.phase = 'go'; this.t = 0; this.bannerT = 0.8; g.goodWord('start', true); } }
+      if (c !== this.count) { this.count = c; if (c > 0) SFX.pop(2); else { SFX.chime(); this.phase = 'go'; this.t = 0; this.stuckAt = 0; this.stuckTotal = this.total; this.bannerT = 0.8; g.goodWord('start', true); } }
       g.ui.raceCount(c > 0 ? String(c) : 'GO!');
       this.place(); return true;
     }
@@ -510,12 +520,16 @@ export class Race {
     const top = (kind === 'track' || kind === 'kerb' ? MAX : OFF) * speedy;
     const want = ax.fz > 0.4 ? 0 : top;
     me.v += (want - me.v) * Math.min(1, dt * (want < me.v ? 3 : this.rocketT > 0 ? 4 : 1.4));
-    me.yaw -= ax.fx * 2.3 * dt * Math.min(1, me.v / 5 + 0.3);
+    me.yaw -= ax.fx * 1.8 * dt * Math.min(1, me.v / 5 + 0.3);
     // the helper: turn gently towards the track's direction just ahead (it can't grip on ice)
     const ahead = tk.pointAt(sNow + 4);
     let dy = Math.atan2(this.cx + ahead.x - me.x, this.cz + ahead.z - me.z) - me.yaw;
     while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
-    me.yaw += dy * Math.min(1, dt * (Math.abs(ax.fx) > 0.2 ? 0.6 : 2.2) * (onIce ? 0.35 : 1));
+    // it still helps while you steer, and pulls harder when you're off the track or facing the wrong way,
+    // so a child's big wobbles don't send the kart into the grass
+    const offTrack = kind !== 'track' && kind !== 'kerb';
+    const help = offTrack || Math.abs(dy) > 0.9 ? 3 : Math.abs(ax.fx) > 0.2 ? 1.2 : 2.2;
+    me.yaw += dy * Math.min(1, dt * help * (onIce ? 0.35 : 1));
     // where the kart actually goes: right where it points, except on ice, where it slides on a while
     let dd = me.yaw - this.dir; while (dd > Math.PI) dd -= Math.PI * 2; while (dd < -Math.PI) dd += Math.PI * 2;
     this.dir += dd * Math.min(1, dt * (onIce ? 1.4 : 14));
@@ -523,7 +537,7 @@ export class Race {
     const nk = tk.cellKind(nx - this.cx, nz - this.cz);
     if (this.hop < 0.6 && (nk === 'wall' || g.world.solidAt(Math.floor(nx), Math.floor(this.y + 0.2), Math.floor(nz)))) {
       if (safe) { me.v *= 0.8; me.yaw += dy * 0.5; this.dir = me.yaw; SFX.pop(4); }
-      else { if (me.v > 6) g.goodWord('bumped'); me.v *= -0.25; SFX.pop(1); }
+      else { if (me.v > 6) g.goodWord('bumped'); me.v *= 0.3; me.yaw += dy * 0.5; this.dir = me.yaw; SFX.pop(1); }
     }
     else { me.x = nx; me.z = nz; }
     // laps: follow your progress round the line
@@ -531,6 +545,9 @@ export class Race {
     let d = s - this.prevS; if (d < -tk.LAP / 2) d += tk.LAP; if (d > tk.LAP / 2) d -= tk.LAP;
     const lapBefore = this.lap;
     this.total += d; this.prevS = s;
+    // stuck against a step in the grass? Baby Mo puts you back on the track
+    if (this.total > this.stuckTotal + 1.5 || ax.fz > 0.4) { this.stuckTotal = this.total; this.stuckAt = this.t; } // braking on purpose isn't stuck
+    else if (this.t - this.stuckAt > 2.2) this.unstick(s);
     if (this.lap > lapBefore && this.total >= 0) {
       this.bannerT = 1.6; SFX.quest();
       g.ui.raceCount(this.lap === this.laps ? tr('PUTARAN TERAKHIR!', 'FINAL LAP!') : `${tr('PUTARAN', 'LAP')} ${this.lap}`);

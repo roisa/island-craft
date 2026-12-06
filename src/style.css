@@ -666,3 +666,8 @@ h3 > .tile .ic { width: 15px; height: 15px; }
 #fatal img { width: 110px; height: auto; }
 #fatal h2 { margin: 8px 0 6px; font-size: 22px; }
 #fatal p { margin: 0 0 16px; font-weight: 700; color: #4a5a66; }
+
+/* the new outfits on the level card: a line, then each outfit as a little chip (no squashed columns) */
+.lvup .lvNew { display: block; margin: 8px auto 4px; max-width: 420px; }
+.lvup .lvNew > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; }
+.lvup .lvNew span { display: inline-block; white-space: nowrap; background: rgba(255, 210, 74, .25); border-radius: 12px; padding: 3px 10px; font-weight: 700; font-size: 14px; }

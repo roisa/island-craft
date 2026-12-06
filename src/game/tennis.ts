@@ -190,8 +190,10 @@ export class Tennis {
     const g = this.g;
     if (this.state === 'serveReady') { this.state = 'toss'; this.t = 0; SFX.click(); return; }
     if (this.state === 'toss') {
+      if (this.t < 0.3) return; // (a quick double tap: the ball has only just left your hand)
       this.my = { kind: 'serve', t: 0 }; SFX.pop(5);
-      const res = serveResult(this.t), r = this.racketPos(true); r.y = this.c.y + 2.7;
+      // in a game the second serve is a gentle one that always goes in: no double faults for a child
+      const res = this.mode !== 'drill' && this.mode !== 'serve' && this.serveTry === 1 ? 'in' : serveResult(this.t), r = this.racketPos(true); r.y = this.c.y + 2.7;
       this.target.visible = false;
       if (res === 'in') {
         // into the box, then on to Baby Mo

@@ -76,6 +76,7 @@ describe('the big races at set times', () => {
     expect(raceSoon(9.76, 9.8)).toBeNull();
     expect(raceSoon(15.7, 15.8)).toBe(16);
     expect(raceSoon(12, 12.1)).toBeNull();
+    expect(raceSoon(9, 15.3)).toBeNull(); // the sky jumped to Asr: no morning race announced in the afternoon
   });
   it('the villagers come to watch around race time', () => {
     expect(crowdTime(9.6)).toBe(true);

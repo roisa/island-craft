@@ -240,7 +240,7 @@ export class English {
   /** the sentence of the day, from Baby Mo, once a day */
   private phraseOfDay() {
     const g = this.g, today = new Date().toDateString();
-    if (g.stats.phraseDay === today || this.busy() || performance.now() - this.bornAt < 45000) return;
+    if (g.stats.phraseDay === today || this.busy() || g.kid.settling || performance.now() - this.bornAt < 45000) return;
     g.stats.phraseDay = today;
     const w = phraseFor(new Date());
     // a small card at the top: it never stops the game or hides other pop-ups

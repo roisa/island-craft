@@ -160,7 +160,7 @@ export class UI {
     $('#bubbleSay').onclick = () => Speech.talk($('#bubbleTxt').textContent || '', getLang(), true, 1);
     $('#tutSay').onclick = () => Speech.talk($('#tutTxt').textContent || '', getLang(), true, 1);
     $('#tutSkip').onclick = () => { SFX.click(); if (this.g.fishCoach?.active) this.g.fishCoach.stop(); else this.g.kid.skipStep(); };
-    $('#moHi').onclick = e => { e.stopPropagation(); this.g.useEntity(this.g.ents.mo); };
+    $('#moHi').onclick = e => { e.stopPropagation(); this.g.useEntity(this.g.ents.mo, true); };
     { const w = $('#bWeb'); const shoot = (e: Event) => { e.preventDefault(); e.stopPropagation(); this.g.shootWeb(); }; w.addEventListener('pointerdown', shoot); }
     $('#bPray').onclick = e => { e.stopPropagation(); this.g.prayTogether(); };
     $('#bRot').onclick = e => { e.stopPropagation(); this.g.rotatePlacement(); const b = e.currentTarget as HTMLElement; b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin'); };
@@ -198,9 +198,37 @@ export class UI {
     const t = $('#toast'); t.textContent = msg; t.classList.add('on');
     clearTimeout(this.toastT); this.toastT = window.setTimeout(() => t.classList.remove('on'), ms);
   }
-  say(text: string, pose: 'idea' | 'ok' | 'alright' | 'pose-05' = 'idea', ms?: number) {
+  /**
+   * Baby Mo says something in his bubble. A new line waits until the one showing has been up long enough to
+   * read (a short queue, important lines first), so lines never wipe each other out in a split second.
+   * prio: 0 a tip or remark, 1 the tutorial or something that matters, 2 the child just tapped / a prayer time (at once)
+   */
+  say(text: string, pose: 'idea' | 'ok' | 'alright' | 'pose-05' = 'idea', ms?: number, prio: 0 | 1 | 2 = 0) {
     text = text.replace(/<[^>]*>/g, ''); // (the bubble is plain text: no <b> showing, nothing read aloud as a tag)
     ms = ms ?? Math.min(7000, 2600 + text.length * 45);
+    const now = performance.now();
+    if (text === this.sayCur && $('#bubble').classList.contains('on')) return;
+    if (prio < 2 && $('#bubble').classList.contains('on') && now - this.sayAt < this.sayMin) {
+      if (this.sayQ.some(q => q.text === text)) return;
+      this.sayQ.push({ text, pose, ms, prio, at: now });
+      this.sayQ.sort((a, b) => b.prio - a.prio || a.at - b.at);
+      if (this.sayQ.length > 3) this.sayQ.length = 3; // (the least important waits no more)
+      clearTimeout(this.sayQT); this.sayQT = window.setTimeout(() => this.sayNext(), this.sayAt + this.sayMin - now);
+      return;
+    }
+    this.showSay(text, pose, ms);
+  }
+  private sayQ: { text: string; pose: 'idea' | 'ok' | 'alright' | 'pose-05'; ms: number; prio: number; at: number }[] = [];
+  private sayQT = 0; private sayAt = -1e9; private sayMin = 0; private sayCur = '';
+  private sayNext() {
+    const now = performance.now();
+    let q; while ((q = this.sayQ.shift()) && now - q.at > 20000 && q.prio < 1); // (an old tip isn't news any more)
+    if (q) this.showSay(q.text, q.pose, q.ms);
+  }
+  private showSay(text: string, pose: 'idea' | 'ok' | 'alright' | 'pose-05', ms: number) {
+    this.sayAt = performance.now(); this.sayCur = text;
+    this.sayMin = Math.min(ms, 1800 + text.length * 40); // long enough to read (or hear) it
+    if (this.sayQ.length) { clearTimeout(this.sayQT); this.sayQT = window.setTimeout(() => this.sayNext(), this.sayMin); }
     // Baby Mo (waist up) pops up again from behind the bubble each time he says something new
     const mo = $<HTMLImageElement>('#bubble img.moPeek');
     mo.src = `img/baby-mo-${pose}-up.webp`;
@@ -279,7 +307,7 @@ export class UI {
   }
   updateMoHi() {
     const g = this.g, el = $('#moHi'), mo = g.ents?.mo;
-    let show = !!mo && !g.stats.talked.mo && !this.modals.length && !g.paused && !g.race?.active && !g.playing; // (not while racing or playing a game)
+    let show = !!mo && !g.stats.talked.mo && (g.stats.tut ?? 0) > 0 && !this.modals.length && !g.paused && !g.race?.active && !g.playing; // (not while racing or playing a game)
     if (show) {
       // (just above his name tag: the bubble’s tail points at him)
       const v = this.hiV.set(mo.pos.x, mo.pos.y + mo.rig.height + 0.62, mo.pos.z);
@@ -374,7 +402,7 @@ export class UI {
     if (!w) { el.classList.add('hidden'); return; }
     el.querySelector('.pt')!.textContent = tr('Kalimat Bahasa Inggris hari ini', 'Today’s English sentence');
     el.querySelector('.pe')!.textContent = `${w.icon} ${w.en}`;
-    el.querySelector('.pid')!.textContent = w.id;
+    el.querySelector('.pid')!.textContent = getLang() === 'id' ? w.id : ''; // (the Indonesian meaning, for Indonesian players only)
     el.querySelector('#phSaid span')!.textContent = tr('Aku sudah bilang!', 'I said it!');
     const talk = () => Speech.talk(w.en, 'en', true, 1);
     $('#phSay').onclick = talk;
@@ -1087,7 +1115,7 @@ export class UI {
     const { el, close } = this.modal(`<div class="lvup"><div class="burst">⭐</div><div class="lvn">LEVEL ${lv}!</div><h2>${esc(t2(title))}</h2>
       <p>${tr('Hebat sekali! Ini hadiah untukmu:', 'Awesome! Here are your presents:')}</p>
       <div class="gifts">${gifts.map(([id, n]) => `<span><img src="${iconURL(id)}" alt="">×${n}</span>`).join('')}</div>
-      ${(() => { const girl = this.g.settings.avatar === 'girl'; const nw = OUTFITS.filter(i => i.level === lv && (girl ? i.slot !== 'hat' : i.slot !== 'hijab')); return nw.length ? `<p><b>${tr('Baju baru terbuka:', 'New outfits unlocked:')}</b> ${nw.map(i => i.icon + ' ' + esc(t2(i.name))).join(', ')} — ${tr('lihat di 👕 Baju', 'see 👕 Outfits')}</p>` : ''; })()}
+      ${(() => { const girl = this.g.settings.avatar === 'girl'; const nw = OUTFITS.filter(i => i.level === lv && (girl ? i.slot !== 'hat' : i.slot !== 'hijab')); return nw.length ? `<div class="lvNew"><b>${tr('Baju baru terbuka! Lihat di 👕 Baju', 'New outfits! See 👕 Outfits')}</b><div>${nw.map(i => `<span>${i.icon} ${esc(t2(i.name))}</span>`).join('')}</div></div>` : ''; })()}
       <button class="btn gold" id="lvOk">${tr('Yeay! 🎉', 'Yay! 🎉')}</button></div>`, undefined, { onShow: () => { this.confetti(80); if (this.g.settings.moVoice) Speech.talk(tr(`Hebat! Kamu naik ke level ${lv}!`, `Amazing! You reached level ${lv}!`), getLang()); } });
     $('#lvOk', el).onclick = () => close();
   }

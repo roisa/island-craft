@@ -88,6 +88,23 @@ async function run(name) {
       if (r.letters !== 7 || !r.card || !r.iqro || r.archery || !r.archeryCard || !r.free || !r.full) throw new Error(JSON.stringify(r));
       return r;
     });
+    await step('tap targets: a finger on Play, Join and every Exit reaches the button (not the game behind it)', async () => {
+      const r = await g(() => {
+        const ids = ['bPlay', 'bRaceSoon', 'raceX', 'actX', 'tennisX'], out = {};
+        for (const id of ids) {
+          const el = document.getElementById(id), bars = [el, el.parentElement];
+          const was = bars.map(e => e.classList.contains('hidden'));
+          bars.forEach(e => e.classList.remove('hidden'));
+          if (!el.textContent.trim()) el.querySelector('.pl') && (el.querySelector('.pl').textContent = 'Play');
+          const b = el.getBoundingClientRect(), hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+          out[id] = !!hit && el.contains(hit) && b.height >= 30;
+          bars.forEach((e, i) => was[i] && e.classList.add('hidden'));
+        }
+        return out;
+      });
+      if (Object.values(r).some(v => !v)) throw new Error(JSON.stringify(r));
+      return r;
+    });
     await step('family code (website): a wrong code is refused in the parent area', async () => {
       await g(() => { const G = __game; G.ui.closeAllModals(); G.setFull(false); G.ui.parentsPanel(); });
       await p.waitForSelector('.veil.on #pFam');
@@ -341,7 +358,7 @@ async function run(name) {
       return r;
     });
     await step('pray together: villagers wait, the prayer starts in your place, coins at the end, then shop', async () => {
-      await g(() => { const G = __game; G.ui.closeAllModals(); G.player.pos.set(0.5, 46, -12.5); G.gameEvent = null; (p => { const G = __game, past = new Date(Date.now() - 3 * 3600e3); for (const q of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) G.realTimes[q] = past; G.realTimes[p] = new Date(Date.now() - 60e3); G.prayerSeen.clear(); G.realPrayerTick(); })('dhuhr'); });
+      await g(() => { const G = __game; window.__tut0 = G.stats.tut; G.stats.tut = 99; G.ui.closeAllModals(); G.stats.prayersSeen = Math.max(1, G.stats.prayersSeen); G.player.pos.set(0.5, 46, -12.5); G.gameEvent = null; (p => { const G = __game, past = new Date(Date.now() - 3 * 3600e3); for (const q of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) G.realTimes[q] = past; G.realTimes[p] = new Date(Date.now() - 60e3); G.prayerSeen.clear(); G.realPrayerTick(); })('dhuhr'); });
       await p.waitForFunction(() => !!__game.gameEvent || (__game.ui.closeAllModals(), false), null, { timeout: 30000, polling: 300 });
       const before = await g(() => ({ coins: __game.stats.coins || 0, jamaah: __game.stats.jamaah }));
       // the prayer waits for you
@@ -374,7 +391,7 @@ async function run(name) {
         document.querySelector('.veil.on [data-buy="0"]').click();
         return { dates: G.inv.count(214) - d, paid: c - G.stats.coins, coins: G.stats.coins };
       });
-      await g(() => __game.ui.closeAllModals());
+      await g(() => { __game.ui.closeAllModals(); __game.stats.tut = window.__tut0; });
       if (bought.dates !== 5 || bought.paid !== 20) throw new Error(JSON.stringify(bought));
       return { hud, coins: after.coins, shop: bought };
     });
@@ -1425,7 +1442,7 @@ async function run(name) {
     await step('prayer pause: a real prayer time pauses the game and the play timer on Baby Mo’s card, over a masjid where everyone prays; “I have prayed” opens after the wait, then play goes on with the same time left', async () => {
       const a = await g(async () => {
         const G = __game, sleep = ms => new Promise(r => setTimeout(r, ms));
-        G.ui.closeAllModals(); G.gameEvent = null; G.stats.prayHold = undefined; G.settings.prayPause = true; G.settings.playLimit = 60;
+        window.__tut0 = G.stats.tut; G.stats.tut = 99; G.stats.prayersSeen = Math.max(1, G.stats.prayersSeen); G.ui.closeAllModals(); G.gameEvent = null; G.stats.prayHold = undefined; G.settings.prayPause = true; G.settings.playLimit = 60;
         const past = new Date(Date.now() - 3 * 3600e3); for (const q of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) G.realTimes[q] = past;
         window.__pos0 = G.player.pos.toArray();
         G.realTimes.maghrib = new Date(Date.now() - 60e3); G.prayerSeen.clear(); G.realPrayerTick();
@@ -1456,6 +1473,7 @@ async function run(name) {
         return out;
       });
       if (b.paused || b.hold || b.prayed !== 1 || b.card || b.scene || !b.back || Math.abs(b.left - a.left0) > 2) throw new Error(JSON.stringify({ a, b }));
+      await g(() => { __game.stats.tut = window.__tut0; });
       return { wait: a.wait, left: Math.round(b.left), masjid: a.scene };
     });
     await step('prayer at the real time: the game day runs on its own, a real prayer time brings the prayer and the sky matches it; no iftar outside Ramadan', async () => {

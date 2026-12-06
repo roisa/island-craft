@@ -21,7 +21,7 @@ describe('archery', () => {
     for (let t = 0; t < 30; t += 0.1) { const [x, y] = aimAt(t, LEVELS[0]); expect(Math.hypot(x, y)).toBeLessThan(1); }
   });
   it('the wind pushes the arrow, a better arrow pulls it to the middle', () => {
-    expect(landing([0, 0], LEVELS[4], 0)[0]).toBeCloseTo(0.3);
+    expect(landing([0, 0], LEVELS[4], 0)[0]).toBeCloseTo(0.1);
     expect(landing([0.4, 0.4], LEVELS[0], ARROWS[1].help)[0]).toBeLessThan(0.4);
     for (let i = 1; i < ARROWS.length; i++) expect(ARROWS[i].help).toBeGreaterThan(ARROWS[i - 1].help);
     expect(ARROWS[1].scale).toBeGreaterThan(1.5); // the prize after level 1: a bigger arrow

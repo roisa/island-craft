@@ -54,7 +54,7 @@ export class Kid {
   private trace: { x: number; z: number; moving: boolean }[] = [];
   private traceT = 0; private stuckCooldown = 10;
   private shownStep = -1;
-  private treeCache: { at: number; pos: THREE.Vector3 | null } = { at: -1, pos: null };
+  private treeCache: { at: number; pos: THREE.Vector3 | null; palm?: boolean } = { at: -1, pos: null };
 
   constructor(public g: Game) {
     const gold = new THREE.MeshBasicMaterial({ color: 0xffd874, transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
@@ -88,12 +88,15 @@ export class Kid {
     const g = this.g;
     g.ui.tutorial(null);
     const play = g.playLeftLine(true);
+    this.quietUntil = performance.now() + 60_000;
     const line = tr('Hebat! Kamu siap berpetualang sendiri. Lihat ⭐ misi di kanan atas ya!', 'Amazing! You’re ready to explore. Check the ⭐ quests at the top right!') + (play ? ' ' + play : '');
     let tries = 0;
     const go = () => {
       if (g.ui.isOpen() && tries++ < 120) { setTimeout(go, 500); return; } // (wait for the pop-ups, up to a minute)
-      g.ui.say(line, 'alright', play ? 11000 : 7000);
-      setTimeout(() => g.festive.dailyGift(), 3500);
+      g.ui.say(line, 'alright', play ? 11000 : 7000, 1);
+      // (today's gift later, once the child is off exploring, and never over a game or another card)
+      const gift = () => g.race?.active || g.tennis?.active || g.playing || g.ui.isOpen() ? setTimeout(gift, 5000) : g.festive.dailyGift();
+      setTimeout(gift, 45_000);
     };
     setTimeout(go, 600);
   }
@@ -127,7 +130,14 @@ export class Kid {
   }
   private levelUp(lv: number) {
     // not in the middle of a race or a game: the card waits until it's over
-    if (this.g.race?.active || this.g.tennis?.active || this.g.playing) { setTimeout(() => this.levelUp(lv), 1500); return; }
+    // …and not during the tutorial, its first minute afterwards, or over another card (a new place, a letter):
+    // it waits its turn, so a child never gets cards piled one on another
+    const now = performance.now();
+    if (this.g.race?.active || this.g.tennis?.active || this.g.playing || this.tutorialActive() || now < this.quietUntil || this.g.ui.isOpen()) {
+      setTimeout(() => this.levelUp(lv), Math.max(1500, this.quietUntil - now + 500)); return;
+    }
+    if (lv < this.shownLevel) return; // (a newer level-up already came)
+    this.shownLevel = lv;
     SFX.fanfare(); haptic([20, 40, 20, 40, 40]);
     const p = this.g.player.pos;
     this.g.fx.fireworks(p.x, p.y + 2, p.z);
@@ -137,8 +147,14 @@ export class Kid {
     for (const [id, k] of gifts) this.g.inv.add(id, k);
     this.g.onLevelUp?.(lv);
     this.g.goodWord('level', true);
-    this.g.ui.levelUp(lv, titleOf(lv), gifts);
+    // the first levels come quickly: a cheer and a little note; a full card from level 4
+    if (lv <= 3) this.g.ui.toast(tr(`⭐ Level ${lv}! ${titleOf(lv)[0]} — hadiahnya ada di tas 🎁`, `⭐ Level ${lv}! ${titleOf(lv)[1]} — your presents are in the bag 🎁`), 4500);
+    else this.g.ui.levelUp(lv, titleOf(lv), gifts);
   }
+  /** no level-up cards until then (the minute after the tutorial) */
+  private quietUntil = 0; private shownLevel = 0;
+  /** the tutorial, or the minute after it: extra cards and cards of the day wait */
+  get settling() { return this.tutorialActive() || performance.now() < this.quietUntil; }
 
   // ---------- per-frame ----------
   update(dt: number, t: number) {
@@ -166,8 +182,10 @@ export class Kid {
     this.targetT -= dt;
     if (this.targetT <= 0) { this.targetT = 0.5; this.target = this.pickTarget(); }
     const tg = this.target;
-    if (tg && Math.hypot(tg.x - p.pos.x, tg.z - p.pos.z) > 2.5) {
+    const tgD = tg ? Math.hypot(tg.x - p.pos.x, tg.z - p.pos.z) : 0;
+    if (tg && tgD > 2.5) {
       this.beacon.visible = true;
+      this.beam.visible = tgD > 7; // (close by, the tall beam would fill the screen: just the bobbing arrow)
       this.beacon.position.copy(tg);
       this.arrow.position.y = 2.6 + Math.sin(t * 4) * 0.25;
       this.arrow.rotation.y += dt * 2;
@@ -232,20 +250,21 @@ export class Kid {
   }
   nearestTree(palmOnly = false): THREE.Vector3 | null {
     const now = performance.now();
-    if (now - this.treeCache.at < 2000) return this.treeCache.pos;
+    if (now - this.treeCache.at < 2000 && this.treeCache.palm === palmOnly) return this.treeCache.pos;
     const w = this.g.world, p = this.g.player.pos;
     const px = Math.floor(p.x), pz = Math.floor(p.z), py = Math.floor(p.y);
     let best: THREE.Vector3 | null = null, bd = Infinity;
-    for (let dx = -24; dx <= 24; dx++) for (let dz = -24; dz <= 24; dz++) {
+    // only trees the child can really chop: the village's own trees are protected
+    for (let dx = -40; dx <= 40; dx++) for (let dz = -40; dz <= 40; dz++) {
       const dd = dx * dx + dz * dz; if (dd >= bd) continue;
-      for (let y = py - 3; y <= py + 3; y++) {
+      for (let y = py - 4; y <= py + 4; y++) {
         const id = w.get(px + dx, y, pz + dz);
-        if ((palmOnly ? id === B.PALM_LOG : (id === B.PALM_LOG || id === B.OAK_LOG || id === B.PINE_LOG)) && w.get(px + dx, y - 1, pz + dz) !== id) {
+        if ((palmOnly ? id === B.PALM_LOG : (id === B.PALM_LOG || id === B.OAK_LOG || id === B.PINE_LOG)) && w.get(px + dx, y - 1, pz + dz) !== id && !this.isProtected(px + dx, y, pz + dz)) {
           bd = dd; best = new THREE.Vector3(px + dx + 0.5, y, pz + dz + 0.5); break;
         }
       }
     }
-    this.treeCache = { at: now, pos: best };
+    this.treeCache = { at: now, pos: best, palm: palmOnly };
     return best;
   }
   private nearestAnimal(kinds?: string[]): THREE.Vector3 | null {

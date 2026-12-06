@@ -62,8 +62,9 @@ export class IceRink implements Activity {
     const c = g.stats.coins || 0;
     g.ui.dialog({
       face: '🎟️', who: tr('Loket Sepatu Es', 'The Skate Booth'),
-      text: tr(`Sewa sepatu es untuk hari ini: <b>${RENT} koin</b>, atau beli sepasang untukmu sendiri: <b>${BUY} koin</b>.<br>Koinmu: ${c}. Kalau sewa: ${c} − ${RENT} = <b>${c - RENT}</b>. Kalau beli: ${c} − ${BUY} = <b>${c - BUY}</b>.`,
-        `Rent skates for today: <b>${RENT} coins</b>, or buy your own pair: <b>${BUY} coins</b>.<br>You have ${c} coins. Rent: ${c} − ${RENT} = <b>${c - RENT}</b>. Buy: ${c} − ${BUY} = <b>${c - BUY}</b>.`),
+      // (a sum only when there's enough: otherwise how many more coins are needed, never a minus)
+      text: tr(`Sewa sepatu es untuk hari ini: <b>${RENT} koin</b>, atau beli sepasang untukmu sendiri: <b>${BUY} koin</b>.<br>Koinmu: ${c}. Kalau sewa: ${c >= RENT ? `${c} − ${RENT} = <b>${c - RENT}</b>` : `kurang <b>${RENT - c}</b> koin`}. Kalau beli: ${c >= BUY ? `${c} − ${BUY} = <b>${c - BUY}</b>` : `kurang <b>${BUY - c}</b> koin`}.`,
+        `Rent skates for today: <b>${RENT} coins</b>, or buy your own pair: <b>${BUY} coins</b>.<br>You have ${c} coins. Rent: ${c >= RENT ? `${c} − ${RENT} = <b>${c - RENT}</b>` : `<b>${RENT - c}</b> more coins needed`}. Buy: ${c >= BUY ? `${c} − ${BUY} = <b>${c - BUY}</b>` : `<b>${BUY - c}</b> more coins needed`}.`),
       buttons: [
         { label: `⛸️ ${tr('Sewa', 'Rent')} (${RENT} 🪙)`, cls: 'gold', fn: () => this.pay(RENT) },
         { label: `🛍️ ${tr('Beli', 'Buy')} (${BUY} 🪙)`, fn: () => this.pay(BUY) },

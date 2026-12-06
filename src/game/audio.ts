@@ -223,6 +223,11 @@ export const Music = (() => {
       }
     },
     setNight(v: boolean) { night = v; },
+    /** softer while Baby Mo speaks, so his voice is clear (back up when he's done) */
+    hush(on: boolean) {
+      if (!master || !ctx || !running) return;
+      master.gain.setTargetAtTime(on ? 0.15 : 0.5, ctx.currentTime, on ? 0.15 : 0.8);
+    },
     /** quieter for a while (the adhan) */
     duck(secs: number) {
       if (!master || !ctx || !running) return;
@@ -338,18 +343,28 @@ export function clipFor(text: string, lang: string, latin?: string): string | nu
   f ??= latin ? CLIP[trKey(latin)] : undefined;
   return f ? 'voice/' + f : null;
 }
-let player: HTMLAudioElement | null = null;
-/** play a clip (one at a time); `fail` runs if it can't be played (then the device reads the line) */
+let player: HTMLAudioElement | null = null, clipN = 0;
+/**
+ * play a clip (one at a time); `fail` runs if it can't be played (then the device reads the line).
+ * Only for the clip playing now: an older line cut off by a newer one is just dropped (its "aborted" error
+ * must not make the device read the old line over the new clip).
+ */
 function playClip(url: string, fail: () => void, ended?: () => void) {
   if (typeof Audio === 'undefined') { fail(); return; }
-  const a = player ??= new Audio();
-  let failed = false; const no = () => { if (!failed) { failed = true; fail(); } };
-  a.onerror = no;
-  a.onended = ended ? () => { a.onended = null; ended(); } : null;
+  const a = player ??= new Audio(), n = ++clipN;
+  let failed = false;
+  const no = (e?: unknown) => {
+    if (failed || n !== clipN || (e as { name?: string } | undefined)?.name === 'AbortError') return;
+    failed = true; fail();
+  };
+  a.onerror = () => { Music.hush(false); no(); };
+  a.onended = () => { a.onended = null; Music.hush(false); if (ended && n === clipN) ended(); };
+  a.onpause = () => Music.hush(false);
+  a.onplaying = () => Music.hush(true);
   a.src = url;
   a.play().catch(no);
 }
-function stopClip() { if (player && !player.paused) { player.pause(); } }
+function stopClip() { clipN++; if (player && !player.paused) { player.pause(); } } // (a stopped clip never falls back to the device voice)
 const clipPlaying = () => !!player && !player.paused && !player.ended;
 
 export const Speech = {

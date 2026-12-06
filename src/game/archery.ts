@@ -20,9 +20,10 @@ export interface Level { d: number; r: number; sway: number; speed: number; move
 export const LEVELS: Level[] = [
   { d: 8, r: 1.1, sway: 0.5, speed: 1.0, move: 0, wind: 0, need: 150 },
   { d: 12, r: 1.0, sway: 0.65, speed: 1.35, move: 0, wind: 0, need: 200 },
-  { d: 16, r: 0.85, sway: 0.75, speed: 1.7, move: 0, wind: 0, need: 200 },
-  { d: 20, r: 0.85, sway: 0.75, speed: 1.7, move: 2.2, wind: 0, need: 200 },
-  { d: 26, r: 0.75, sway: 0.85, speed: 2.1, move: 0, wind: 0.3, need: 250 },
+  // (from level 3 the aim sways no faster than a child can react to: further and smaller is hard enough)
+  { d: 16, r: 0.85, sway: 0.6, speed: 1.3, move: 0, wind: 0, need: 200 },
+  { d: 20, r: 0.85, sway: 0.6, speed: 1.3, move: 2.2, wind: 0, need: 200 },
+  { d: 26, r: 0.8, sway: 0.6, speed: 1.35, move: 0, wind: 0.1, need: 220 },
 ];
 export const ARROWS_PER_ROUND = 5;
 /** the rings, from the middle out: [how far out (in target radii), points] */

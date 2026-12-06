@@ -5,6 +5,32 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Audit fixes: a smoother first play, and nothing to get stuck on
+
+From a play-through audit (three parts: the first 15 minutes, controls and activities, sound and speed).
+
+- **Stuck:** the Play pill (archery, penalties, stadium, horses, skating), the big-race "join" pill and
+  the Exit buttons of every game now take a finger tap (they let taps fall through to the game on iPad).
+  "Go home" leaves any game and puts the boat away. A kart stuck in the grass is put back on the track
+  after 2 seconds; the steering helper keeps helping while you steer, and a bump slows you instead of
+  bouncing you back. The tutorial and "Collect wood" point only at trees you can cut (not the village's).
+  A real prayer time waits until the tutorial is done, and the very first one is an invitation, not a pause.
+- **Calmer:** no level-up cards, gift or English sentence card during the tutorial or the minute after it;
+  levels 2 and 3 are a cheer and a note instead of a full-screen card; a level card waits for other cards
+  to close. Baby Mo's bubbles queue (each stays long enough to read; what the child tapped comes at once).
+  The 👋 button only says hi (it no longer hands over the dates). It shows from step 2. Tips don't repeat
+  and wait while you're in a game. The big-race notice no longer comes when the clock jumps past the race.
+- **Fair:** tennis ignores a quick double tap on the toss and the second serve of a game always goes in;
+  archery levels 3–5 sway no faster than a child can react (levels 2–4 now about equally hard).
+- **Sound and speed:** a line cut off by a newer one no longer makes the device voice read the old line;
+  Baby Mo's clips work offline (the offline copy answers the player's part-of-file requests); music goes
+  softer while he speaks. A slow moment lowers the view distance only for now, and it comes back when
+  things run smoothly (the saved setting stays). Close to the golden beacon only its arrow shows.
+- **Polish:** no negative sums at the skate booth; a full bag leaves the block in place; the English mode
+  phrase card shows English only; new outfits on the level card are tidy chips; no "graphics adjusted" note.
+- Tested: unit tests (the race notice, archery levels); a new smoke check that a finger tap at the middle of
+  Play, Join and each Exit reaches the button; the full smoke play-through.
+
 ### People in Sky City
 
 - Ibra found Sky City empty. Now people walk round its streets (they stop, turn and

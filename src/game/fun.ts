@@ -520,7 +520,8 @@ export class Fun {
     this.g.stats.rides = (this.g.stats.rides || 0) + 1;
     this.g.checkQuests();
   }
-  dismount() {
+  /** get off a ride; `force` also puts the boat away out at sea (going home) */
+  dismount(force = false) {
     const r = this.riding, g = this.g;
     if (!r) return;
     const p = g.player.pos;
@@ -531,7 +532,7 @@ export class Fun {
       const gy = groundY(g.world, x + 0.5, p.y + 1, z + 0.5);
       if (gy !== null) { spot = new THREE.Vector3(x + 0.5, gy, z + 0.5); break outer; }
     }
-    if (r.kind === 'boat' && !spot) { g.ui.toast(tr('Dekati daratan dulu untuk turun 🏝️', 'Get closer to land to step off 🏝️')); return; }
+    if (r.kind === 'boat' && !spot && !force) { g.ui.toast(tr('Dekati daratan dulu untuk turun 🏝️', 'Get closer to land to step off 🏝️')); return; }
     if (r.kind === 'raft') { g.scene.remove(r.obj); g.ents.mo.seat = null; }
     if (r.kind === 'boat') { g.scene.remove(r.obj); g.inv.add(I.BOAT, 1); g.ents.mo.seat = null; g.ui.toast(tr('⛵ Turun dari perahu. Perahunya disimpan di tas — ketuk ⛵ di tepi air untuk berlayar lagi', '⛵ Off the boat. It’s back in your bag — tap ⛵ at the water to sail again'), 4000); }
     if (r.animal) { r.animal.ridden = false; }
