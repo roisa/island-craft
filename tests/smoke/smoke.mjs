@@ -501,8 +501,8 @@ async function run(name) {
       // first the camera flies over the track (a tap skips it), then the countdown
       const intro = await g(() => ({ phase: __game.race.phase, cam: __game.race.camera(__game.camera) }));
       if (intro.phase !== 'intro' || !intro.cam) throw new Error('no flyover: ' + JSON.stringify(intro));
-      // a tap skips it (on a slow machine the game's clock runs slow, so the whole flyover can take most of a minute)
-      const skipped = await g(async () => { __game.race.skip(); for (let i = 0; i < 50 && __game.race.phase === 'intro'; i++) await new Promise(r => setTimeout(r, 100)); return __game.race.phase; });
+      // a tap skips it (a card popping up would pause the race; on a slow machine the game's clock runs slow, so the whole flyover can take most of a minute)
+      const skipped = await g(async () => { __game.race.skip(); for (let i = 0; i < 50 && __game.race.phase === 'intro'; i++) { __game.ui.closeAllModals(); await new Promise(r => setTimeout(r, 100)); } return __game.race.phase; });
       if (skipped !== 'count' && skipped !== 'go') throw new Error('the tap did not skip the flyover: ' + skipped);
       await p.waitForFunction(() => __game.race.phase === 'go' || (__game.ui.closeAllModals(), false), null, { timeout: 30000, polling: 200 });
       // after GO the kart drives by itself: it gets round the track
