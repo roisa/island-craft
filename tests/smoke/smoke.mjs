@@ -739,7 +739,8 @@ async function run(name) {
         out.choicesGone = document.querySelector('#actChoices').classList.contains('hidden');
         // penalty school: skip through the lesson to the practice kicks
         S.start('school'); G.ui.closeAllModals();
-        for (let i = 0; i < 40 && S.phase === 'script'; i++) { S.tap(); await wait(120); }
+        for (let i = 0; i < 160 && S.phase === 'script'; i++) { S.tap(); await wait(125); } // (each tap skips one step once a frame has run: up to 20 s on a slow machine)
+        await until(() => S.phase === 'aim', 5000);
         out.school = S.phase === 'aim' && S.mode === 'school'; out.schoolDone = G.stats.stadiumSchool;
         S.quit();
         // keepy-uppy: tap when the ball comes down to the foot
