@@ -501,6 +501,9 @@ async function run(name) {
       // first the camera flies over the track (a tap skips it), then the countdown
       const intro = await g(() => ({ phase: __game.race.phase, cam: __game.race.camera(__game.camera) }));
       if (intro.phase !== 'intro' || !intro.cam) throw new Error('no flyover: ' + JSON.stringify(intro));
+      // a tap skips it (on a slow machine the game's clock runs slow, so the whole flyover can take most of a minute)
+      const skipped = await g(async () => { __game.race.skip(); for (let i = 0; i < 50 && __game.race.phase === 'intro'; i++) await new Promise(r => setTimeout(r, 100)); return __game.race.phase; });
+      if (skipped !== 'count' && skipped !== 'go') throw new Error('the tap did not skip the flyover: ' + skipped);
       await p.waitForFunction(() => __game.race.phase === 'go' || (__game.ui.closeAllModals(), false), null, { timeout: 30000, polling: 200 });
       // after GO the kart drives by itself: it gets round the track
       await p.waitForFunction(() => __game.race.total > 25 || (__game.ui.closeAllModals(), false), null, { timeout: 45000, polling: 300 });
@@ -552,7 +555,7 @@ async function run(name) {
       for (const kind of ['snow', 'desert']) {
         await g(k => { const G = __game, r = G.races.find(r => r.kind === k); G.ui.closeAllModals(); G.player.pos.set(r.cx + 2, r.y + 1, r.cz + 4); G.player.vel.set(0, 0, 0); }, kind);
         for (let i = 0; i < 60; i++) { const pend = await g(() => __game.world.update(__game.player.pos.x, __game.player.pos.z, 40)); if (pend === 0) break; await p.waitForTimeout(200); }
-        await g(k => { const G = __game; G.ui.closeAllModals(); G.races.find(r => r.kind === k).start(); }, kind);
+        await g(k => { const G = __game; G.ui.closeAllModals(); const R = G.races.find(r => r.kind === k); R.start(); R.skip(); }, kind); // (straight past the flyover)
         await p.waitForFunction(k => __game.races.find(r => r.kind === k).phase === 'go' || (__game.ui.closeAllModals(), false), kind, { timeout: 30000, polling: 200 });
         const r = await p.evaluate(async k => {
           const G = __game, R = G.races.find(r => r.kind === k), wait = ms => new Promise(res => setTimeout(res, ms)), me = R.karts[0];
@@ -673,7 +676,7 @@ async function run(name) {
       await popup('.ws');
       const wudu = await g(() => { const b = document.querySelectorAll('.veil.on .ws'); b[0].click(); b[1].click(); return { tag: b[4].querySelector('.wen')?.textContent, hands: __game.stats.vocab.Hands?.n }; });
       // the sentence of the day: Baby Mo teaches it, "I said it!" gives coins
-      await g(() => { const G = __game; G.ui.closeAllModals(); G.stats.phraseDay = ''; G.english.bornAt = -1e9; G.english.scanT = 0; window.__tut0 = G.stats.tut; G.stats.tut = 99; G.kid.quietUntil = 0; G.english.update(0.1); G.stats.tut = window.__tut0; }); // (the card waits until the tutorial and the minute after it are over: count them done for this call)
+      await g(() => { const G = __game; G.ui.closeAllModals(); G.stats.phraseDay = ''; G.english.bornAt = -1e9; G.english.scanT = 0; for (const a of G.ents.animals) G.english.animalAt[a.kind] = performance.now(); window.__tut0 = G.stats.tut; G.stats.tut = 99; G.kid.quietUntil = 0; G.english.update(0.1); G.stats.tut = window.__tut0; }); // (the card waits until the tutorial and the minute after it are over: count them done for this call; and a chicken wandering by would get its word card first: count the animals' words just shown)
       await p.waitForFunction(() => !document.querySelector('#phraseCard').classList.contains('hidden'), null, { timeout: 10000 });
       const said = await g(() => { const G = __game, c0 = G.stats.coins, open = G.ui.isOpen(); document.querySelector('#phSaid').click(); return { coins: G.stats.coins - c0, day: G.stats.phraseDay === new Date().toDateString(), blocking: open, hidden: document.querySelector('#phraseCard').classList.contains('hidden') }; });
       // hello in English from Grandpa's dialog
