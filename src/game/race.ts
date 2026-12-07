@@ -9,7 +9,7 @@ import type { Game } from '../main';
 import { tr } from '../i18n';
 import type { Landmark } from '../world/landmarks';
 import { buildBlocky, type BlockyOpts } from './blocky';
-import { applyPrayerPose, type Rig } from './models';
+import { applyPrayerPose, buildAnimal, type Rig } from './models';
 import { SFX, Speech, RaceAudio } from './audio';
 import { getLang } from '../i18n';
 import { TRACKS, LAPS_FOR, letterSet, letterSpots, ranking, rollPower, POWER_ICON, POWER_NAME, type Track, type TrackKind, type PowerUp } from './track';
@@ -357,6 +357,9 @@ export class Race {
   private podium: THREE.Group | null = null; private podiumAt = new THREE.Vector3(); private podiumYaw = 0; private fireAt = 0;
   private static speedEl: HTMLElement | null = null;
   private balloons: THREE.Object3D[] = [];
+  /** the watchers by the jump: snowmen waving on the Snow track, camels turning their heads on the Desert track (made once) */
+  private fans: { obj: THREE.Object3D; arms?: THREE.Object3D[]; head?: THREE.Object3D; ph: number }[] = [];
+  private fansSaid = false;
   /** a mystery box: a glowing cube with a “?” on each side, turning and bobbing */
   private static boxMat: THREE.MeshLambertMaterial | null = null;
   private boxMesh() {
@@ -373,6 +376,26 @@ export class Race {
     }
     return new THREE.Mesh(kgeo('mbox', () => new THREE.BoxGeometry(1.1, 1.1, 1.1)), Race.boxMat);
   }
+  /** the snowmen wave their stick arms (wildly when you're close); the camels turn their heads to watch you go by */
+  private cheerFans() {
+    const me = this.karts[0];
+    if (!me) return;
+    for (const f of this.fans) {
+      const dx = me.x - f.obj.position.x, dz = me.z - f.obj.position.z, near = Math.hypot(dx, dz) < 16;
+      if (f.arms) {
+        const w = Math.sin(this.t * (near ? 9 : 2.5) + f.ph);
+        f.arms[0].rotation.z = -(near ? 2.3 : 0.6) + w * (near ? 0.5 : 0.15);
+        f.arms[1].rotation.z = (near ? 2.3 : 0.6) + w * (near ? 0.5 : 0.15);
+        f.obj.position.y = this.y + (near ? Math.max(0, w) * 0.15 : 0);
+      }
+      if (f.head) {
+        // (the head's turn is relative to the body, which faces the track)
+        let a = Math.atan2(dx, dz) - f.obj.rotation.y;
+        a = Math.atan2(Math.sin(a), Math.cos(a));
+        f.head.rotation.y += (Math.max(-1.1, Math.min(1.1, near ? a : Math.sin(this.t * 0.4 + f.ph) * 0.4)) - f.head.rotation.y) * 0.08;
+      }
+    }
+  }
   private layTrack() {
     const g = this.g, tk = this.tk;
     // a row of three mystery boxes across the track at each box spot
@@ -386,7 +409,7 @@ export class Race {
     else for (const r of tk.ramps) {
       const p = tk.pointAt(r.s + r.len / 2, 0), ramp = new THREE.Group(); this.ramps.push(ramp); // (made once for this track)
       const c = document.createElement('canvas'); c.width = 64; c.height = 16;
-      const x = c.getContext('2d')!; for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#1d1d20' : '#ffd23f'; x.fillRect(i * 8, 0, 8, 16); }
+      const x = c.getContext('2d')!; for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? STRIPE[this.kind][0] : STRIPE[this.kind][1]; x.fillRect(i * 8, 0, 8, 16); }
       const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
       const wedge = new THREE.Mesh(new THREE.BoxGeometry(tk.W - 0.4, 0.14, r.len + 1.2), new THREE.MeshLambertMaterial({ map: tex }));
       wedge.rotation.x = -0.22; wedge.position.set(0, 0.32, 0); ramp.add(wedge);
@@ -401,6 +424,21 @@ export class Race {
       b.position.set(this.cx + p.x, this.y + h, this.cz + p.z); b.userData.y = this.y + h; b.userData.ph = i + side * 3;
       g.scene.add(b); this.extras.push(b); this.balloons.push(b);
     }
+    // the watchers by the jump: a crowd of snowmen on the inside, camels on the dune on the outside
+    if (!this.fans.length && tk.ramps.length && this.kind !== 'main') {
+      const top = tk.ramps[0].s + tk.ramps[0].len;
+      if (this.kind === 'snow') for (let i = 0; i < 7; i++) {
+        const f = snowmanModel(i), p = tk.pointAt(top + 3 + i * 1.9, -(tk.W / 2 + 3.2 + (i % 2) * 1.6));
+        f.obj.position.set(this.cx + p.x, this.y, this.cz + p.z); f.obj.rotation.y = p.yaw - Math.PI / 2; // (facing the track)
+        this.fans.push({ ...f, ph: i * 0.9 });
+      }
+      else for (let i = 0; i < 3; i++) {
+        const r = buildAnimal('camel'), p = tk.pointAt(top + 2.5 + i * 4, tk.W / 2 + 4 + (i % 2) * 1.5);
+        r.root.position.set(this.cx + p.x, this.y, this.cz + p.z); r.root.rotation.y = p.yaw + Math.PI / 2;
+        this.fans.push({ obj: r.root, head: r.head, ph: i * 1.7 });
+      }
+    }
+    for (const f of this.fans) { g.scene.add(f.obj); this.extras.push(f.obj); }
     // the desert's tumbleweeds rolling across the long straights
     if (this.kind === 'desert') {
       const mat = weedMat ??= new THREE.MeshLambertMaterial({ color: 0xb08a52, flatShading: true }), wire = weedWire ??= new THREE.MeshBasicMaterial({ color: 0x7a5a30, wireframe: true });
@@ -456,7 +494,7 @@ export class Race {
     this.grand = this.kind === 'main' && (grand || crowdTime(g.hour));
     this.active = true; this.phase = 'intro'; this.introT = 0; this.t = 0; this.count = 3; this.armed = false;
     this.steer = this.drift = this.driftSide = this.driftLvl = 0; this.cam.init = false; this.cam.shake = 0;
-    this.finT = 0; this.finalOrder = null; this.finalTime = 0; this.jumpRec = []; this.bestJump = null; this.bestJumpV = 0; this.clearPodium();
+    this.finT = 0; this.finalOrder = null; this.finalTime = 0; this.jumpRec = []; this.bestJump = null; this.bestJumpV = 0; this.clearPodium(); this.fansSaid = false;
     this.clearParked();
     // the grid, just behind the start line: you and Baby Mo in front, the racers behind
     const grid = Race.GRID;
@@ -538,6 +576,7 @@ export class Race {
     const g = this.g, tk = this.tk;
     this.t += dt;
     for (const b of this.balloons) { const ph = b.userData.ph as number; b.position.y = (b.userData.y as number) + Math.sin(this.t * 1.3 + ph) * 0.25; b.rotation.z = Math.sin(this.t * 0.9 + ph) * 0.12; }
+    if (this.fans.length) this.cheerFans();
     for (const b of this.boxes) { b.mesh.rotation.y += dt * 1.6; b.mesh.rotation.x = Math.sin(this.t * 1.3 + b.lane) * 0.25; b.mesh.position.y = this.y + 1.1 + Math.sin(this.t * 2.4 + b.s) * 0.15; }
     if (this.phase === 'intro') {
       this.introT += dt;
@@ -590,6 +629,10 @@ export class Race {
       if (this.hopT === 0) {
         this.hop = 0; SFX.pop(2); this.cam.shake = 0.35; g.fx.sparkle(me.x, this.y + 0.2, me.z, 8, 0xe8e2d0, 1.6);
         if (racing && this.jumpV >= this.bestJumpV) { this.bestJumpV = this.jumpV; this.bestJump = this.jumpRec; }
+        if (racing && this.fans.length && !this.fansSaid) {
+          this.fansSaid = true;
+          g.ui.say(this.kind === 'snow' ? tr('Para manusia salju bersorak untukmu! ⛄', 'The snowmen are cheering for you! ⛄') : tr('Untanya menonton kamu terbang! 🐪', 'The camels watched you fly! 🐪'), 'idea', 3500);
+        }
       }
     }
     // the track's own surprises: ice on the Snow track, soft sand on the Desert track (not while flying or with ⭐ / 🫧)
@@ -759,7 +802,7 @@ export class Race {
   /** the engine's hum, the speed lines at the edges of the screen, and dust (or snow, or sand) from the wheels */
   private speedStep(me: Kart, dust: number) {
     const boosting = this.boostT > 0 || this.rocketT > 0, v = Math.min(1.4, me.v / MAX);
-    RaceAudio.engine(Math.min(1, v), boosting, this.tk.inTunnel(this.prevS)); // (louder, echoing, in the tunnel)
+    RaceAudio.engine(Math.min(1, v), boosting, this.tk.echoes(this.prevS)); // (louder, echoing, in a tunnel or the canyon)
     this.speedLines(this.phase === 'go' ? Math.max(0, (v - 0.82) * 2.4) * 0.5 + (boosting ? 0.5 : 0) : 0);
     if (me.v > 6 && this.hop === 0 && Math.random() < (boosting ? 0.7 : 0.35)) {
       const bx = me.x - Math.sin(me.yaw) * 1.0, bz = me.z - Math.cos(me.yaw) * 1.0, side = (Math.random() < 0.5 ? -1 : 1) * 0.55;
@@ -1028,4 +1071,31 @@ function kartModel(color: number) {
   }
   g.userData.wheels = wheels;
   return g;
+}
+
+/** the jump ramp's stripes: hazard yellow on the big circuit, ice blue on the Snow track, red rock and sand in the desert */
+const STRIPE: Record<TrackKind, [string, string]> = { main: ['#1d1d20', '#ffd23f'], snow: ['#4aa8ff', '#ffffff'], desert: ['#b8553a', '#e8c27a'] };
+
+/** a snowman: three snowballs, coal eyes and buttons, a carrot nose, stick arms, and a scarf and a woolly hat in one of four colours */
+function snowmanModel(i: number) {
+  const obj = new THREE.Group(), snowM = new THREE.MeshLambertMaterial({ color: 0xf6faff }), coal = new THREE.MeshLambertMaterial({ color: 0x222228 });
+  const wool = new THREE.MeshLambertMaterial({ color: [0xe94b4b, 0x3f8cff, 0x3fbf6a, 0xffc53d][i % 4] }), stick = new THREE.MeshLambertMaterial({ color: 0x6b4a2b });
+  const ball = (r: number, y: number) => { const m = new THREE.Mesh(kgeo('snowball', () => new THREE.SphereGeometry(1, 14, 10)), snowM); m.scale.setScalar(r); m.position.y = y; obj.add(m); };
+  ball(0.55, 0.45); ball(0.4, 1.12); ball(0.3, 1.62);
+  for (const sx of [-0.1, 0.1]) { const e = new THREE.Mesh(kgeo('coal', () => new THREE.SphereGeometry(0.045, 6, 5)), coal); e.position.set(sx, 1.7, 0.27); obj.add(e); }
+  for (const by of [0.95, 1.15, 1.35]) { const c = new THREE.Mesh(kgeo('coal', () => new THREE.SphereGeometry(0.045, 6, 5)), coal); c.position.set(0, by, 0.39 - Math.abs(by - 1.12) * 0.3); obj.add(c); }
+  const nose = new THREE.Mesh(kgeo('carrot', () => new THREE.ConeGeometry(0.05, 0.3, 8)), new THREE.MeshLambertMaterial({ color: 0xff8a1f }));
+  nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.62, 0.42); obj.add(nose);
+  const scarf = new THREE.Mesh(kgeo('scarf', () => new THREE.TorusGeometry(0.29, 0.07, 6, 14)), wool); scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.4; obj.add(scarf);
+  const hat = new THREE.Mesh(kgeo('hat', () => new THREE.ConeGeometry(0.26, 0.42, 10)), wool); hat.position.y = 2.0; obj.add(hat);
+  const bob = new THREE.Mesh(kgeo('bob', () => new THREE.SphereGeometry(0.08, 8, 6)), snowM); bob.position.y = 2.23; obj.add(bob);
+  // the arms: a stick on each side, pivoting at the shoulder (raised up high to cheer)
+  const arms = [-1, 1].map(side => {
+    const pivot = new THREE.Group(); pivot.position.set(side * 0.36, 1.18, 0); obj.add(pivot);
+    const a = new THREE.Mesh(kgeo('stick', () => new THREE.CylinderGeometry(0.03, 0.03, 0.6, 5)), stick);
+    a.position.y = -0.3; pivot.add(a);
+    return pivot;
+  });
+  // (rotation.z swings them out and up: negative for the left arm (side -1), positive for the right)
+  return { obj, arms };
 }

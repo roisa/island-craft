@@ -547,7 +547,7 @@ async function run(name) {
       if (!r.active || r.parked !== 0 || r.karts !== 6) throw new Error(JSON.stringify(r));
       return r;
     });
-    await step('Snow and Desert tracks: a mystery box gives a power-up, a banana spins a racer, a hijaiyah letter is read and zooms you, ice and sand, all the laps to the finish', async () => {
+    await step('Snow and Desert tracks: snowmen and camels watch, a mystery box gives a power-up, a banana spins a racer, a hijaiyah letter is read and zooms you, ice and sand, all the laps to the finish', async () => {
       const out = {};
       for (const kind of ['snow', 'desert']) {
         await g(k => { const G = __game, r = G.races.find(r => r.kind === k); G.ui.closeAllModals(); G.player.pos.set(r.cx + 2, r.y + 1, r.cz + 4); G.player.vel.set(0, 0, 0); }, kind);
@@ -570,6 +570,8 @@ async function run(name) {
           // the track's own hazard is under the wheels here
           const pt = R.tk.patches[0], q = R.tk.pointAt(pt.s + pt.len / 2, (pt.lane0 + pt.lane1) / 2);
           res.patch = !!R.tk.patchAt(R.tk.progressOf(q.x, q.z), R.tk.laneOf(q.x, q.z));
+          // the watchers by the jump: snowmen on the Snow track, camels on the Desert track
+          res.fans = R.fans.filter(f => f.obj.parent).length === (k === 'snow' ? 7 : 3);
           // nearly at the end of lap 3: the finish
           // a letter tile: drive through it, hear it, and zoom
           const L = R.letters[0], b0 = R.read; me.x = L.mesh.position.x; me.z = L.mesh.position.z;
@@ -587,7 +589,7 @@ async function run(name) {
         }, kind);
         await g(() => { const G = __game; G.ui.closeAllModals(); });
         const after = await g(k => { const R = __game.races.find(r => r.kind === k); return { active: R.active, boxes: R.boxes.length, item: R.item }; }, kind);
-        if (!r.race || !r.item || !r.btn || !r.spun || !r.patch || !r.done || !r.slowmo || !r.podium || after.active || after.boxes || r.read < 1 || !r.flew || !r.popped || r.letters !== 4 || r.set.length !== 4) throw new Error(JSON.stringify({ kind, r, after }));
+        if (!r.race || !r.item || !r.btn || !r.spun || !r.patch || !r.fans || !r.done || !r.slowmo || !r.podium || after.active || after.boxes || r.read < 1 || !r.flew || !r.popped || r.letters !== 4 || r.set.length !== 4) throw new Error(JSON.stringify({ kind, r, after }));
         out[kind] = { ...r, ...after };
       }
       // the next race brings the next four letters

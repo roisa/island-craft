@@ -74,6 +74,8 @@ export class Track {
   readonly stream: number | null = null;
   readonly banks: Span[] = [];
   readonly falls: number | null = null;
+  /** the desert's canyon: the start straight runs between tall red rock walls */
+  readonly canyon: Span | null = null;
   private parts: Part[];
   /** the letters and the coin groups on a lap, spread out so only one thing happens at a time */
   private plan: { letters: number[]; coins: number[] };
@@ -121,6 +123,8 @@ export class Track {
         { s: on('back', 11), len: 5, lane0: -1.5, lane1: 1.5 },
       ];
       this.arches = [0.2, 0.45, 0.82].map(f => on('back', f));
+      // the ice tunnel over the home straight (the boost glows inside it)
+      this.tunnel = { s: on('home', 2), len: 13 };
       this.lanterns = [];
       this.weeds = [];
     } else {
@@ -137,6 +141,8 @@ export class Track {
       this.arches = [0.12, 0.36, 0.6, 0.86].map(f => on('back', f));
       this.lanterns = [];
       this.weeds = [on('start', 7), on('back', 12), on('back', 38)];
+      // the canyon: tall red rock walls along the start straight
+      this.canyon = { s: on('start', 6), len: 20 };
     }
     this.plan = this.spread();
   }
@@ -206,6 +212,8 @@ export class Track {
   }
   /** inside the tunnel? */
   inTunnel(s: number) { return !!this.tunnel && this.inSpan([this.tunnel], s); }
+  /** between walls (the tunnel or the canyon), where the engine echoes */
+  echoes(s: number) { return this.inTunnel(s) || (!!this.canyon && this.inSpan([this.canyon], s)); }
   /** is this spot on a jump ramp? */
   onRamp(s: number, lane: number) { return Math.abs(lane) <= this.W / 2 && this.inSpan(this.ramps, s); }
   /** the ice or sand patch here, if any */

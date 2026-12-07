@@ -5,6 +5,25 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Go-kart racing, part 3: the Snow and Desert tracks' big moments
+
+- **Snow track:** an **ice tunnel** over the home straight (clear ice walls and roof with lanterns set in
+  them, snow on top, the boost pad glowing inside, the engine echoing); the jump ramp is now the top of a
+  **snow bank** (blue and white stripes, snow drifts heaped beside it); and a **crowd of seven snowmen**
+  (carrot noses, scarves and woolly hats) stands by the landing, waving their stick arms wildly as you fly
+  past.
+- **Desert track:** the start straight runs through a **canyon** between tall red rock walls (striped with
+  sandstone, rising from each end) with a **rock arch** high across the middle; the engine echoes between
+  the walls. The jump is now over a **dune** (sand-coloured ramp, dunes on both sides), and **three camels**
+  stand on the far side turning their heads to watch you go by.
+- The first jump past them in a race: “The snowmen are cheering for you! ⛄” / “The camels watched you
+  fly! 🐪”.
+- A new block, **Red Rock**, for the canyon. Both tracks keep their ground, so nothing else in a saved
+  world moves.
+- Tested: unit tests (the ice roof over a clear road, both canyon walls past the pyramid, the rock arch over
+  a clear road); desert smoke test (the snowmen and camels are out during the race); screenshots of the
+  tunnel, the canyon, the dune jump, the camels and the snowmen.
+
 ### Go-kart racing, part 2: the Grand Circuit
 
 - **A new, much bigger main track** (a 338 m lap, two laps a race) on new ground: a long start straight

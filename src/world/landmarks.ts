@@ -1573,6 +1573,18 @@ function buildCircuit(b: Builder, x: number, y: number, z: number, tk: Track) {
   b.box(x - 4, y, z - 2, x + 4, y, z + 2, (X, _Y, Z) => (clear(X, Z) ? B.COBBLE : null));
   b.stamp(x + 4, y + 1, z + 2, B.CHEST);
   const inner = R - W / 2 - 3; // room inside the bends
+  const where = (X: number, Z: number) => { const dx = X + 0.5 - x, dz = Z + 0.5 - z, l = tk.laneOf(dx, dz); return { l, a: Math.abs(l), s: tk.progressOf(dx, dz) }; };
+  // drifts (snow or sand) heaped beside the jump, highest by the ramp and falling away from it (`sides`: -1 inside, 1 outside)
+  const drifts = (blk: number, sides: number[]) => {
+    const rp = tk.ramps[0];
+    if (!rp) return;
+    const top = rp.s + rp.len;
+    b.box(X0, y + 1, Z0, X1, y + 4, Z1, (X, Y, Z) => {
+      const { l, a, s } = where(X, Z), ds = top - s;
+      if (!sides.includes(Math.sign(l)) || a < W / 2 + 2.5 || a > W / 2 + 7 || ds < -1 || ds > 8) return null;
+      return Y - y <= 3.6 - (a - W / 2 - 2.5) * 0.5 - Math.max(0, ds) * 0.35 ? blk : null;
+    });
+  };
   if (snow) {
     // pine trees and snowmen in the infield and round the outside
     const pine = (px: number, pz: number, h: number) => {
@@ -1584,6 +1596,20 @@ function buildCircuit(b: Builder, x: number, y: number, z: number, tk: Track) {
     for (const px of [x - HALF - inner / 2, x + HALF + inner / 2]) if (clear(Math.round(px), z, 3)) pine(Math.round(px), z, 4);
     for (let fx = x - HALF + 2; fx <= x + HALF - 2; fx += 6) snowman(fx, z + (fx % 12 === 0 ? -5 : 5));
     for (const [px, pz] of [[X0 + 2, Z1 - 2], [X1 - 2, Z1 - 2], [X0 + 2, Z0 + 3], [X1 - 2, Z0 + 3]]) if (clear(px, pz, 3)) pine(px, pz, 5);
+    // the ice tunnel over the home straight: clear ice walls and roof with lanterns set in them, snow on top
+    if (tk.tunnel) {
+      const t = tk.tunnel, e = W / 2 + 2.5;
+      b.box(X0, y + 1, Z0, X1, y + 7, Z1, (X, Y, Z) => {
+        const { a, s } = where(X, Z), u = s - t.s;
+        if (u < 0 || u > t.len || a > e) return null;
+        if (Y === y + 7) return B.SNOW;
+        if (Y === y + 6) return (u < 1 || u > t.len - 1) ? B.WOOL_BLUE : B.ICE;
+        if (a > W / 2 + 1.5) return Y === y + 3 && Math.floor(u) % 4 === 1 ? B.LANTERN : B.ICE;
+        return null;
+      });
+    }
+    // snow drifts piled up on the inside before the jump (the ramp is the top of a snow bank)
+    drifts(B.SNOW, [-1]);
   } else {
     // a little stepped pyramid in the infield: the first spot with room for it, as big as fits there (off the pit box)
     let pyr: [number, number, number] | null = null; // (its middle and half its width, kept free of cacti)
@@ -1603,6 +1629,26 @@ function buildCircuit(b: Builder, x: number, y: number, z: number, tk: Track) {
     for (const px of [x - HALF - inner / 2, x + HALF + inner / 2]) if (clear(Math.round(px), z, 3)) palm(b, Math.round(px), y, z, 5);
     for (const [px, pz] of [[X0 + 2, Z1 - 2], [X1 - 2, Z1 - 2]]) if (clear(px, pz, 3)) palm(b, px, y, pz, 5);
     for (const [px, pz] of [[X0 + 2, Z0 + 3], [X1 - 2, Z0 + 3]]) cactus(px, pz, 3);
+    // the canyon: red rock walls along the start straight, rising from its ends, with a rock arch across the middle
+    if (tk.canyon) {
+      const c = tk.canyon;
+      b.box(X0, y + 1, Z0, X1, y + 9, Z1, (X, Y, Z) => {
+        const { a, s } = where(X, Z), u = (s - c.s) / c.len;
+        if (u < 0 || u > 1 || a <= W / 2 + 1.5 || a > W / 2 + 5) return null;
+        if (pyr && Math.abs(X - pyr[0]) <= pyr[2] + 1 && Math.abs(Z - pyr[1]) <= pyr[2] + 1) return null;
+        const top = y + 2 + Math.round(Math.min(1, Math.min(u, 1 - u) * 5) * (4 + (((X * 7 + Z * 3) % 3) + 3) % 3)) - (a > W / 2 + 4 ? 1 : 0);
+        if (Y > top) return B.AIR;
+        return (Y - y) % 4 === 3 ? B.SANDSTONE : B.RED_ROCK;
+      });
+      // the arch: a slab of rock across the track, high over the karts
+      const mid = c.s + c.len / 2;
+      b.box(X0, y + 7, Z0, X1, y + 8, Z1, (X, Y, Z) => {
+        const { a, s } = where(X, Z);
+        return Math.abs(s - mid) <= 1.5 - (Y - y - 7) * 0.5 && a <= W / 2 + 5 ? (Y === y + 8 ? B.SANDSTONE : B.RED_ROCK) : null;
+      });
+    }
+    // sand dunes on both sides of the jump (the ramp is the top of a dune)
+    drifts(B.SAND, [-1, 1]);
   }
   return {
     y: y + 1,

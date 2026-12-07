@@ -27,6 +27,8 @@ export enum B {
   CAMPFIRE = 74,
   // the Fruit Orchard: fruit hanging on its trees, and watermelons on the ground
   FRUIT_MANGO = 75, FRUIT_BANANA = 76, FRUIT_ORANGE = 77, FRUIT_COCONUT = 78, FRUIT_PAPAYA = 79, FRUIT_RAMBUTAN = 80, FRUIT_APPLE = 81, WATERMELON = 82,
+  // the desert race track's canyon
+  RED_ROCK = 83,
   LETTER_0 = 100, // 100..127 = the 28 hijaiyah letters
 }
 
@@ -175,6 +177,7 @@ fruit(B.FRUIT_PAPAYA, ['Buah Pepaya', 'Papaya (on the tree)'], 'fruit_papaya', 0
 fruit(B.FRUIT_RAMBUTAN, ['Buah Rambutan', 'Rambutan (on the tree)'], 'fruit_rambutan', 0xd8323a, I.RAMBUTAN);
 fruit(B.FRUIT_APPLE, ['Buah Apel', 'Apple (on the tree)'], 'fruit_apple', 0xe4423a, I.APPLE);
 blk(B.WATERMELON, ['Semangka', 'Watermelon'], ['watermelon_top', 'watermelon_side', 'watermelon_top'], { color: 0x3f8f3a, hardness: 0.5, drops: () => [[I.WATERMELON_SLICE, 3]] });
+blk(B.RED_ROCK, ['Batu Merah', 'Red Rock'], ['redrock_top', 'redrock_side', 'redrock_top'], { color: 0xb8553a, hardness: 1.6, tool: 'pick' });
 blk(B.CAMPFIRE, ['Api Unggun', 'Campfire'], 'campfire', { color: 0xff8a2b, hardness: Infinity, light: 1, render: 'cross', solid: false, opaque: false });
 blk(B.GLOW_MUSHROOM, ['Jamur Bercahaya', 'Glowing Mushroom'], 'glow_mushroom', { ...plant, color: 0x7ef0e0, light: 0.6 });
 blk(B.PATH_ROCK, ['Batu di Jalan', 'Stone on the Path'], 'path_rock', { ...plant, color: 0x8d949b, hardness: 0.15, drops: () => [] });

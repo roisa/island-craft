@@ -159,6 +159,17 @@ describe('the Snow and Desert tracks', () => {
           expect(kind === 'track' || kind === 'kerb', `${id} block ${v} on the road at ${k}, seed ${seed}`).toBe(false);
         }
       }
+      // the Snow track's ice tunnel (an ice roof, the road clear under it) and the Desert track's canyon (red rock walls on both sides, past the pyramid, and the rock arch high over the road)
+      for (const [id, tk] of [['snow_track', TRACKS.snow], ['desert_track', TRACKS.desert]] as const) {
+        const r = g.landmarks.find(l => l.id === id)!, y = r.at!.centre[1] - 1, at = (s: number, lane: number, dy: number) => { const p = tk.pointAt(s, lane); return m.get(`${Math.floor(r.x + p.x)},${y + dy},${Math.floor(r.z + p.z)}`) ?? B.AIR; };
+        if (tk.tunnel) { const s = tk.tunnel.s + tk.tunnel.len / 2; expect(at(s, 0, 6), `ice roof seed ${seed}`).toBe(B.ICE); expect(at(s, 0, 2), `tunnel clear seed ${seed}`).toBe(B.AIR); }
+        if (tk.canyon) {
+          const s = tk.canyon.s + tk.canyon.len / 2;
+          for (const side of [-1, 1]) expect(at(s + 5, side * (tk.W / 2 + 3), 2), `canyon wall ${side} seed ${seed}`).toBe(B.RED_ROCK);
+          expect(at(s, 0, 7), `rock arch seed ${seed}`).toBe(B.RED_ROCK); expect(at(s, 0, 3), `canyon clear seed ${seed}`).toBe(B.AIR);
+        }
+      }
+      expect(TRACKS.snow.tunnel && TRACKS.desert.canyon).toBeTruthy();
       // the Desert track's little pyramid (its gold top above the ground) is still there
       const d = g.landmarks.find(l => l.id === 'desert_track')!, dy = d.at!.centre[1] - 1;
       expect([...m].some(([k, v]) => { const [X, Y, Z] = k.split(',').map(Number); return v === B.GOLD_TILE && Y > dy + 2 && Math.abs(X - d.x) < 30 && Math.abs(Z - d.z) < 8; }), `pyramid seed ${seed}`).toBe(true);

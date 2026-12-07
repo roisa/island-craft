@@ -97,6 +97,8 @@ const P: Record<string, Painter> = {
   cobble: g => { g.fill('#5E656C'); for (let i = 0; i < 9; i++) { const x = Math.floor(g.rnd() * 13), y = Math.floor(g.rnd() * 13), w = 3 + Math.floor(g.rnd() * 3), h = 3 + Math.floor(g.rnd() * 2); g.rect(x, y, w, h, g.pick(['#8D949B', '#9DA4AB', '#7E858C'])); g.rect(x, y, w, 1, '#AEB5BC'); } },
   sand: g => g.noise('#E6D3A2', ['#DCC793', '#EFDDB0', '#D8C08A'], 0.45),
   sandstone_top: g => { g.noise('#E3CC92', ['#DCC58E', '#EAD7A6'], 0.35); g.rect(0, 0, 16, 1, '#CDB57C'); g.rect(0, 15, 16, 1, '#CDB57C'); },
+  redrock_top: g => g.noise('#B95A3C', ['#A94E33', '#C66A48', '#B05238'], 0.4),
+  redrock_side: g => { g.noise('#B95A3C', ['#A94E33', '#C66A48'], 0.35); g.rect(0, 3, 16, 2, '#D0805A'); g.rect(0, 9, 16, 1, '#97432C'); g.rect(0, 12, 16, 2, '#C9744F'); },
   sandstone_side: g => { g.noise('#E3CC92', ['#DCC58E', '#EAD7A6'], 0.3); g.rect(0, 4, 16, 1, '#CDB57C'); g.rect(0, 10, 16, 1, '#CDB57C'); g.rect(0, 15, 16, 1, '#C2A970'); },
   gravel: g => { g.fill('#8A8580'); for (let i = 0; i < 40; i++) { const x = Math.floor(g.rnd() * 15), y = Math.floor(g.rnd() * 15); const c = g.pick(['#A8A39E', '#6F6A66', '#B9B4AE', '#7D7873']); g.p(x, y, c); g.p(x + 1, y, c); } },
   snow: g => g.noise('#F4F8FF', ['#E6EEF9', '#FFFFFF', '#DCE6F5'], 0.35),
