@@ -25,7 +25,7 @@ describe('race track', () => {
   it('the middle is grass and the tyre wall is outside', () => {
     expect(cellKind(0, 0)).toBe('in');
     expect(cellKind(0, TRACK.R + TRACK.W / 2 + 1.5)).toBe('wall');
-    expect(cellKind(0, 40)).toBe('out');
+    expect(cellKind(0, TRACK.R + TRACK.W / 2 + 6)).toBe('out');
   });
   it('ranks the one furthest along first', () => {
     expect(ranking([10, 150, 80, 151])).toEqual([3, 1, 2, 0]);
@@ -110,7 +110,7 @@ describe('the three tracks (big circuit, Snow, Desert)', () => {
     });
   }
   it('each track keeps the ground it was built on (so nothing else in a saved world moves)', () => {
-    expect([TRACKS.main.half, TRACKS.main.R, TRACKS.main.W]).toEqual([26, 14, 9]);
+    expect([TRACKS.main.half, TRACKS.main.R, TRACKS.main.W]).toEqual([18, 41, 10]); // (the Grand Circuit, on new ground)
     expect([TRACKS.snow.half, TRACKS.snow.R, TRACKS.desert.half, TRACKS.desert.R]).toEqual([16, 15, 32, 11]);
   });
   for (const tk of Object.values(TRACKS)) {
@@ -190,7 +190,7 @@ describe('hijaiyah letters on the track', () => {
   it('one thing at a time: letters, coin groups and box rows are spread round the lap', () => {
     for (const tk of Object.values(TRACKS)) {
       const at = [...tk.boxRows, ...letterSpots(tk, 1).map(p => p.s), ...[...new Set(tk.coinPlan(1).map(c => c.group))].map(g => tk.coinPlan(1).find(c => c.group === g)!.s)].sort((a, b) => a - b);
-      expect(at.length).toBe(8);
+      expect(at.length).toBe(tk.boxRows.length + 6);
       for (let i = 1; i < at.length; i++) expect(at[i] - at[i - 1], tk.kind).toBeGreaterThanOrEqual(8);
     }
   });

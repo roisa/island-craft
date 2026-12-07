@@ -896,63 +896,12 @@ const SPECS = (): Spec[] => specs ??= [
     },
   },
   {
-    // the big race circuit: a wide track with a hairpin, a rainbow chicane and a long sweeper, boost pads and a grandstand
-    id: 'race_track', icon: '🏎️', name: ['Sirkuit Balap', 'The Race Track'], biomes: [Biome.MEADOW, Biome.DESERT, Biome.BEACH], relaxed: [Biome.MEADOW, Biome.DESERT, Biome.BEACH, Biome.FOREST, Biome.SNOWY], dist: [90, 300], r: 30, loose: true, clear: 40,
+    // where the second race track was, before it grew into the Grand Circuit (see 'race_track' at the end);
+    // this keeps its old spot reserved, so no other place moves in worlds that already exist.
+    id: 'race_track_v2', ghost: true, icon: '🏎️', name: ['Sirkuit Balap', 'The Race Track'], biomes: [Biome.MEADOW, Biome.DESERT, Biome.BEACH], relaxed: [Biome.MEADOW, Biome.DESERT, Biome.BEACH, Biome.FOREST, Biome.SNOWY], dist: [90, 300], r: 30, loose: true, clear: 40,
     ok: c => c.h > SEA + 1 && c.h < SEA + 16,
-    hint: ['Ada sirkuit balap besar dengan gapura pelangi dan tribun penonton. Ayo balapan gokart bersama Baby Mo!', 'There’s a big race circuit with rainbow arches and a grandstand. Let’s race go-karts with Baby Mo!'],
-    fact: ['Di sirkuit ini kamu bisa balapan gokart bersama Baby Mo dan dua pembalap. Ambil koin di lintasan dan berhitung: 2 tambah 1 sama dengan 3! Lewati panah kuning untuk melesat. Pembalap yang baik selalu sportif: menang bersyukur, kalah tetap tersenyum.', 'Here you can race go-karts with Baby Mo and two racers. Collect the coins on the track and add them up: 2 plus 1 makes 3! Drive over the yellow arrows to zoom. A good racer is a good sport: say Alhamdulillah when you win, and smile when you don’t.'],
-    loot: [[I.GOLD_INGOT, 1], [B.LANTERN, 2], [I.APPLE, 3]],
-    build(b, x, y, z) {
-      y = Math.max(y, SEA + 1);
-      const { half: HALF, R, W } = TRACK, OUT = Math.ceil(R + W / 2 + 2);
-      const X0 = x - HALF - OUT - 3, X1 = x + HALF + OUT + 3, Z0 = z - OUT - 8, Z1 = z + OUT + 3;
-      foundation(b, X0, Z0, X1, Z1, y, B.DIRT);
-      b.box(X0, y, Z0, X1, y, Z1, B.GRASS);
-      b.box(X0, y + 1, Z0, X1, y + 14, Z1, B.AIR);
-      // the track, its red and white kerbs, a chequered start line across the south straight, and the yellow boost pads
-      b.box(X0, y, Z0, X1, y, Z1, (X, _Y, Z) => {
-        const dx = X + 0.5 - x, dz = Z + 0.5 - z, k = cellKind(dx, dz);
-        if (k === 'track') {
-          if ((X === x || X === x + 1) && Z > z) return (X + Z) % 2 === 0 ? B.WOOL_WHITE : B.BASALT;
-          const lane = laneOf(dx, dz), s = progressOf(dx, dz);
-          if (onBoost(s, lane)) return B.GOLD_TILE;
-          return B.BASALT;
-        }
-        if (k === 'kerb') return Math.floor((X + Z) / 2) % 2 === 0 ? B.WOOL_RED : B.WOOL_WHITE;
-        return null;
-      });
-      // the tyre wall round the outside, with a gap by the grandstand to walk in
-      b.box(X0, y + 1, Z0, X1, y + 1, Z1, (X, _Y, Z) => (cellKind(X + 0.5 - x, Z + 0.5 - z) === 'wall' && !(Z < z && Math.abs(X - x) <= 2) ? ((X + Z) % 2 === 0 ? B.WOOL_RED : B.WOOL_WHITE) : null));
-      // the start gantry: two posts and a beam with the start lights
-      const zi = z + R - W / 2 - 1.5, zo = z + R + W / 2 + 1.5;
-      for (const pz of [Math.floor(zi), Math.ceil(zo)]) b.box(x, y + 1, pz, x, y + 6, pz, B.OAK_LOG);
-      b.box(x, y + 7, Math.floor(zi), x, y + 7, Math.ceil(zo), (_X, _Y, Z) => ((Z % 2) === 0 ? B.WOOL_WHITE : B.BASALT));
-      for (let pz = Math.floor(zi) + 2; pz <= Math.ceil(zo) - 2; pz += 2) b.stamp(x, y + 6, pz, B.LANTERN);
-      // rainbow arches through the chicane: drive through them!
-      const RAINBOW = [B.WOOL_RED, B.WOOL_YELLOW, B.WOOL_GREEN, B.WOOL_BLUE, B.WOOL_PURPLE];
-      TRACK_MAIN.arches.forEach((s, i) => trackArch(b, x, y, z, TRACK_MAIN, s, RAINBOW[i % RAINBOW.length], () => RAINBOW[i % RAINBOW.length]));
-      // a tunnel of lanterns round the inside of the long sweeper
-      for (const s of TRACK_MAIN.lanterns) {
-        const p = TRACK_MAIN.pointAt(s, -(W / 2 + 1.5)), px = Math.floor(x + p.x), pz = Math.floor(z + p.z);
-        b.box(px, y + 1, pz, px, y + 2, pz, B.OAK_LOG); b.stamp(px, y + 3, pz, B.LANTERN);
-      }
-      // a grandstand along the north side, four steps of blue seats
-      const gz = z - OUT - 2;
-      for (let k = 0; k < 4; k++) b.box(x - 20, y + 1, gz - k, x + 20, y + 1 + k, gz - k, (_X, Y) => (Y === y + 1 + k ? B.WOOL_BLUE : B.PLANKS));
-      b.box(x - 20, y + 1, gz - 4, x + 20, y + 6, gz - 4, B.PLANKS);
-      for (const lx of [x - 21, x + 21]) { b.stamp(lx, y + 1, gz, B.OAK_LOG); b.stamp(lx, y + 2, gz, B.LANTERN); }
-      // the infield: a pit box with a chest, flags, palm trees and flowers (only where the track leaves room)
-      const clear = clearOf(TRACK_MAIN, x, z);
-      b.box(x - 7, y, z - 2, x + 7, y, z + 2, (X, _Y, Z) => (clear(X, Z) ? B.COBBLE : null));
-      b.stamp(x + 7, y + 1, z + 2, B.CHEST);
-      for (const fx of [x - 7, x - 3, x + 1]) if (clear(fx, z - 2)) { b.stamp(fx, y + 1, z - 2, B.OAK_LOG); b.stamp(fx, y + 2, z - 2, B.WOOL_RED); }
-      for (const px of [x - HALF + 4, x + HALF - 4]) if (clear(px, z, 3)) palm(b, px, y, z, 4);
-      for (let fx = x - HALF + 8; fx <= x + HALF - 8; fx += 3) for (const fz of [z - 5, z + 5]) if (clear(fx, fz)) b.stamp(fx, y + 1, fz, [B.FLOWER_RED, B.FLOWER_YELLOW, B.FLOWER_BLUE, B.FLOWER_PURPLE][((fx - x) / 3 + (fz > z ? 1 : 0)) & 3]);
-      return {
-        y: y + 1,
-        at: { centre: [x + 0.5, y + 1, z + 0.5], start: [x + 0.5, y + 1, z + R + 0.5], stand: [x + 0.5, y + 1, gz + 0.5], entry: [x + 2.5, y + 1, z + 5.5] },
-      };
-    },
+    hint: ['', ''], fact: ['', ''],
+    build: (_b, _x, y) => y,
   },
   {
     // a real-size tennis court with all its lines, a net, an umpire's chair and benches
@@ -1418,6 +1367,151 @@ const SPECS = (): Spec[] => specs ??= [
       };
     },
   },
+  {
+    // the Grand Circuit: the big race track, grown up. A long start straight under the gantry, a wide sweeper,
+    // a tunnel through a grassy hill, the back straight with a jump over a stream (a glass bridge underneath),
+    // the rainbow chicane, a banked bend, a waterfall beside the east straight, flags, and a grandstand.
+    // (It's new ground, so the old track's spot is kept as 'race_track_v2' and nothing else in a world moves.)
+    id: 'race_track', icon: '🏎️', name: ['Sirkuit Balap', 'The Race Track'], biomes: [Biome.MEADOW, Biome.DESERT, Biome.BEACH], relaxed: [Biome.MEADOW, Biome.DESERT, Biome.BEACH, Biome.FOREST, Biome.SNOWY], dist: [110, 380], r: 40, loose: true, clear: 62,
+    ok: c => c.h > SEA + 1 && c.h < SEA + 14,
+    hint: ['Ada Sirkuit Balap Besar: terowongan di dalam bukit, lompatan di atas sungai, tikungan miring dan air terjun! Ayo balapan gokart bersama Baby Mo!', 'There’s a Grand Circuit: a tunnel through a hill, a jump over a stream, a banked bend and a waterfall! Let’s race go-karts with Baby Mo!'],
+    fact: ['Di sirkuit ini kamu bisa balapan gokart bersama Baby Mo dan empat pembalap. Ambil koin di lintasan dan berhitung: 2 tambah 1 sama dengan 3! Lewati panah kuning untuk melesat, dan tahan belokan untuk drift. Pembalap yang baik selalu sportif: menang bersyukur, kalah tetap tersenyum.', 'Here you can race go-karts with Baby Mo and four racers. Collect the coins on the track and add them up: 2 plus 1 makes 3! Drive over the yellow arrows to zoom, and hold a turn to drift. A good racer is a good sport: say Alhamdulillah when you win, and smile when you don’t.'],
+    loot: [[I.GOLD_INGOT, 1], [B.LANTERN, 2], [I.APPLE, 3]],
+    build(b, x, y, z) {
+      y = Math.max(y, SEA + 1);
+      const tk = TRACK_MAIN, { half: HALF, R, W } = tk, OUT = Math.ceil(R + W / 2 + 2), W2 = W / 2;
+      const X0 = x - HALF - OUT - 3, X1 = x + HALF + OUT + 3, Z0 = z - OUT - 8, Z1 = z + OUT + 3;
+      foundation(b, X0, Z0, X1, Z1, y, B.DIRT);
+      b.box(X0, y, Z0, X1, y, Z1, B.GRASS);
+      b.box(X0, y + 1, Z0, X1, y + 18, Z1, B.AIR);
+      const at = (X: number, Z: number) => { const dx = X + 0.5 - x, dz = Z + 0.5 - z; return { k: tk.cellKind(dx, dz), lane: tk.laneOf(dx, dz), s: tk.progressOf(dx, dz) }; };
+      const gap = (a: number, c: number) => { const d = Math.abs(a - c) % tk.LAP; return Math.min(d, tk.LAP - d); };
+      // the stream: a strip across the back straight, from the north edge to a pond in the infield
+      const SP = tk.pointAt(tk.stream!), sfx = Math.sin(SP.yaw), sfz = Math.cos(SP.yaw);
+      const streamAt = (X: number, Z: number) => {
+        const ex = X + 0.5 - (x + SP.x), ez = Z + 0.5 - (z + SP.z), along = ex * sfx + ez * sfz, side = ex * Math.sin(SP.yaw - Math.PI / 2) + ez * Math.cos(SP.yaw - Math.PI / 2);
+        // (side > 0 is towards the infield: the karts go round clockwise, so the inside is on their right)
+        // from a little spring just outside the wall, under the glass bridge, to a pond in the infield
+        if (Math.abs(along) <= 2 && side > -(W2 + 4) && side < W2 + 12) return 'water';
+        return Math.hypot(along, side - (W2 + 13)) < 4.5 || Math.hypot(along, side + W2 + 4.5) < 2.5 ? 'pond' : null;
+      };
+      // the track, its kerbs, the chequered start line, the boost pads; glass over the stream
+      b.box(X0, y, Z0, X1, y, Z1, (X, _Y, Z) => {
+        const c = at(X, Z), st = streamAt(X, Z);
+        if (st && (c.k === 'track' || c.k === 'kerb')) return B.GLASS;
+        if (st) return B.WATER;
+        if (c.k === 'track') {
+          if (Math.abs(c.s) < 1 || Math.abs(c.s - tk.LAP) < 1) return (X + Z) % 2 === 0 ? B.WOOL_WHITE : B.BASALT;
+          if (onBoost(c.s, c.lane)) return B.GOLD_TILE;
+          // the banked bend: red and white chevrons on its outer edge
+          if (tk.bankAt(c.s) > 0.5 && c.lane > W2 - 2) return Math.floor(c.s / 2) % 2 ? B.WOOL_RED : B.WOOL_WHITE;
+          return B.BASALT;
+        }
+        if (c.k === 'kerb') return Math.floor((X + Z) / 2) % 2 === 0 ? B.WOOL_RED : B.WOOL_WHITE;
+        return null;
+      });
+      // under the stream: water and a sandy bed (and under the glass bridge)
+      b.box(X0, y - 2, Z0, X1, y - 1, Z1, (X, Y, Z) => (streamAt(X, Z) ? (Y === y - 2 ? B.SAND : B.WATER) : null));
+      // the tyre wall round the outside (glass railings over the stream, a gap by the grandstand to walk in);
+      // on the banked bend it's a tall striped wall with flags on top
+      b.box(X0, y + 1, Z0, X1, y + 3, Z1, (X, Y, Z) => {
+        const c = at(X, Z); if (c.k !== 'wall') return null;
+        if (streamAt(X, Z)) return Y === y + 1 ? B.GLASS : null;
+        if (Z < z && Math.abs(X - x) <= 2 && c.s > tk.LAP * 0.3 && c.s < tk.LAP * 0.6) return null;
+        const banked = tk.bankAt(c.s) > 0.2;
+        if (Y > y + 1 && !banked) return null;
+        return banked ? (Y === y + 3 ? B.WOOL_YELLOW : (Math.floor(c.s / 2) % 2 ? B.WOOL_RED : B.WOOL_WHITE)) : (X + Z) % 2 === 0 ? B.WOOL_RED : B.WOOL_WHITE;
+      });
+      // the tunnel: a grassy hill over the track with a stone tube through it, lanterns along the roof
+      const T = tk.tunnel!, inT = (s: number, m: number) => s > T.s - m && s < T.s + T.len + m;
+      /** the hill's height over the ground here (0: no hill) */
+      const hill = (X: number, Z: number) => {
+        const c = at(X, Z), a = Math.abs(c.lane);
+        if (!inT(c.s, 7) || a > W2 + 13) return 0;
+        // highest over the tunnel, sloping down at its ends and sides
+        const ends = Math.min(c.s - (T.s - 7), T.s + T.len + 7 - c.s);
+        return Math.max(0, Math.floor(Math.min(10, ends * 1.4, 10 - Math.max(0, a - W2 - 3) * 0.9)));
+      };
+      b.box(X0, y + 1, Z0, X1, y + 11, Z1, (X, Y, Z) => {
+        const top = hill(X, Z); if (!top || Y > y + top) return null;
+        const c = at(X, Z), a = Math.abs(c.lane);
+        const inside = inT(c.s, 0.01) && a <= W2 + 1 && Y <= y + 5;
+        if (inside) return null;
+        if (a <= W2 + 1 && !inT(c.s, 0.01)) return null; // (the road in and out stays open)
+        if (inT(c.s, 0.01) && a <= W2 + 2.5 && Y <= y + 6) return B.STONE; // the tunnel's walls and roof
+        // the portals: stone faces round the openings
+        if (a <= W2 + 3 && Y <= y + 7 && (Math.abs(c.s - T.s) < 1.2 || Math.abs(c.s - T.s - T.len) < 1.2)) return Y === y + 7 ? B.GOLD_TILE : B.STONE;
+        return Y === y + top ? B.GRASS : B.DIRT;
+      });
+      for (let d = 2; d < T.len - 1; d += 4) { const p = tk.pointAt(T.s + d); b.stamp(Math.floor(x + p.x), y + 5, Math.floor(z + p.z), B.LANTERN); }
+      for (const e of [T.s - 0.5, T.s + T.len + 0.5]) for (const sd of [-1, 1]) { const p = tk.pointAt(e, sd * (W2 + 2.5)); b.stamp(Math.floor(x + p.x), y + 6, Math.floor(z + p.z), B.LANTERN); }
+      // trees and flowers on the hill
+      for (let d = 3; d < T.len; d += 7) for (const sd of [-1, 1]) {
+        const p = tk.pointAt(T.s + d, sd * (W2 + 7)), px = Math.floor(x + p.x), pz = Math.floor(z + p.z);
+        const top = y + hill(px, pz);
+        if (top > y + 3) { b.box(px, top + 1, pz, px, top + 3, pz, B.OAK_LOG); b.box(px - 1, top + 3, pz - 1, px + 1, top + 4, pz + 1, (X, Y, Z) => (X === px && Z === pz && Y === top + 3 ? null : B.OAK_LEAVES)); }
+        const f = tk.pointAt(T.s + d + 3, sd * (W2 + 5)), fx = Math.floor(x + f.x), fz = Math.floor(z + f.z);
+        const ft = y + hill(fx, fz);
+        if (ft > y + 1) b.stamp(fx, ft + 1, fz, [B.FLOWER_RED, B.FLOWER_YELLOW, B.FLOWER_BLUE][d % 3]);
+      }
+      // the waterfall beside the east straight: a stone cliff, the water falling down its face into a pool
+      const F = tk.pointAt(tk.falls!), ffx = Math.sin(F.yaw), ffz = Math.cos(F.yaw), ox = Math.sin(F.yaw + Math.PI / 2), oz = Math.cos(F.yaw + Math.PI / 2); // (outwards: the karts' left)
+      const fall = (along: number, out: number) => [Math.floor(x + F.x + ffx * along + ox * out), Math.floor(z + F.z + ffz * along + oz * out)] as const;
+      const OUTER = W2 + 3;
+      for (let al = -7; al <= 7; al++) for (let o = OUTER; o <= OUTER + 9; o++) {
+        const [cx, cz] = fall(al, o), h = Math.round(12 - Math.abs(al) * 0.5 - Math.max(0, OUTER + 6 - o) * 0); // (the cliff behind the pool)
+        if (o >= OUTER + 5) { b.box(cx, y + 1, cz, cx, y + h, cz, (_X, Y) => (Y === y + h ? B.GRASS : B.STONE)); continue; }
+        // the pool in front of the cliff
+        b.stamp(cx, y, cz, B.WATER); b.stamp(cx, y - 1, cz, B.WATER); b.stamp(cx, y - 2, cz, B.SAND);
+      }
+      for (let al = -1; al <= 1; al++) { const [cx, cz] = fall(al, OUTER + 4); b.box(cx, y + 1, cz, cx, y + 11, cz, B.WATER); const [tx, tz] = fall(al, OUTER + 5); b.stamp(tx, y + 11, tz, B.WATER); }
+      for (const al of [-6, 6]) { const [cx, cz] = fall(al, OUTER + 2); b.stamp(cx, y + 1, cz, B.LANTERN); }
+      // pine trees along the top of the cliff
+      for (const al of [-5, 4]) { const [cx, cz] = fall(al, OUTER + 8), top = y + Math.round(12 - Math.abs(al) * 0.5); b.box(cx, top + 1, cz, cx, top + 4, cz, B.PINE_LOG); b.box(cx - 1, top + 3, cz - 1, cx + 1, top + 5, cz + 1, (X, Y, Z) => (X === cx && Z === cz && Y < top + 5 ? null : B.PINE_LEAVES)); }
+      // rainbow arches through the chicane
+      const RAINBOW = [B.WOOL_RED, B.WOOL_YELLOW, B.WOOL_GREEN, B.WOOL_BLUE, B.WOOL_PURPLE];
+      tk.arches.forEach((s, i) => trackArch(b, x, y, z, tk, s, RAINBOW[i % RAINBOW.length], () => RAINBOW[i % RAINBOW.length]));
+      // lanterns round the inside of the first sweeper
+      for (const s of tk.lanterns) {
+        const p = tk.pointAt(s, -(W2 + 1.5)), px = Math.floor(x + p.x), pz = Math.floor(z + p.z);
+        b.box(px, y + 1, pz, px, y + 2, pz, B.OAK_LOG); b.stamp(px, y + 3, pz, B.LANTERN);
+      }
+      // flags along the start and home straights and the back straight, on the outside
+      const FLAGS = [B.WOOL_RED, B.WOOL_YELLOW, B.WOOL_BLUE, B.WOOL_GREEN, B.WOOL_PURPLE];
+      let fi = 0;
+      for (const [s0, s1] of [[tk.LAP - 30, tk.LAP + 30], [tk.part('back').s + 2, tk.part('back').s + tk.part('back').len - 2]] as const) for (let s = s0; s < s1; s += 6) {
+        const p = tk.pointAt(s, W2 + 3.5), px = Math.floor(x + p.x), pz = Math.floor(z + p.z);
+        if (streamAt(px, pz) || hill(px, pz)) continue;
+        b.box(px, y + 1, pz, px, y + 4, pz, B.OAK_LOG); b.box(px, y + 4, pz, px, y + 5, pz, FLAGS[fi++ % FLAGS.length]);
+      }
+      // the start gantry: two posts and a chequered beam with the start lights
+      const g0 = tk.pointAt(0, -(W2 + 1.5)), g1 = tk.pointAt(0, W2 + 1.5), gx = Math.floor(x + g0.x);
+      const zi = Math.floor(z + g0.z), zo = Math.ceil(z + g1.z);
+      for (const pz of [Math.min(zi, zo), Math.max(zi, zo)]) b.box(gx, y + 1, pz, gx, y + 7, pz, B.OAK_LOG);
+      b.box(gx, y + 8, Math.min(zi, zo), gx, y + 8, Math.max(zi, zo), (_X, _Y, Z) => ((Z % 2) === 0 ? B.WOOL_WHITE : B.BASALT));
+      for (let pz = Math.min(zi, zo) + 2; pz <= Math.max(zi, zo) - 2; pz += 2) b.stamp(gx, y + 7, pz, B.LANTERN);
+      // a grandstand along the north side, five steps of blue seats
+      const gz = z - OUT - 2;
+      for (let k = 0; k < 5; k++) b.box(x - 22, y + 1, gz - k, x + 22, y + 1 + k, gz - k, (_X, Y) => (Y === y + 1 + k ? B.WOOL_BLUE : B.PLANKS));
+      b.box(x - 22, y + 1, gz - 5, x + 22, y + 7, gz - 5, B.PLANKS);
+      for (let fx = x - 22; fx <= x + 22; fx += 4) b.stamp(fx, y + 8, gz - 5, FLAGS[(fx - x + 22) / 4 % FLAGS.length]);
+      for (const lx of [x - 23, x + 23]) { b.stamp(lx, y + 1, gz, B.OAK_LOG); b.stamp(lx, y + 2, gz, B.LANTERN); }
+      // the infield: a pit box with a chest, palm trees and flowers (only where the track leaves room)
+      const clear = clearOf(tk, x, z);
+      const ex = x + 2, ez = z + 5;
+      b.box(x - 7, y, z - 2, x + 7, y, z + 2, (X, _Y, Z) => (clear(X, Z) ? B.COBBLE : null));
+      b.stamp(x + 7, y + 1, z + 2, B.CHEST);
+      for (const fx of [x - 7, x - 3, x + 1]) if (clear(fx, z - 2)) { b.stamp(fx, y + 1, z - 2, B.OAK_LOG); b.stamp(fx, y + 2, z - 2, B.WOOL_RED); }
+      for (let px = X0 + 6; px <= X1 - 6; px += 9) for (let pz = Z0 + 6; pz <= Z1 - 6; pz += 9) {
+        if (!clear(px, pz, 4) || streamAt(px, pz) || at(px, pz).k !== 'in' || hill(px, pz)) continue;
+        if ((px + pz) % 2) palm(b, px, y, pz, 4); else b.stamp(px, y + 1, pz, [B.FLOWER_RED, B.FLOWER_YELLOW, B.FLOWER_BLUE, B.FLOWER_PURPLE][((px + pz) >> 1) & 3]);
+      }
+      return {
+        y: y + 1,
+        at: { centre: [x + 0.5, y + 1, z + 0.5], start: [x + 0.5, y + 1, z + R + 0.5], stand: [x + 0.5, y + 1, gz + 0.5], entry: [ex + 0.5, y + 1, ez + 0.5] },
+      };
+    },
+  },
 ];
 
 /** is this column well away from the track (not on it, its kerb or its wall), with `m` blocks to spare? */
@@ -1568,7 +1662,7 @@ export function placeTreasure(b: Builder, seed: number, avoid: { x: number; z: n
  * Find a fitting spot for every landmark and stamp it. Uses its own random
  * stream, so the letter shrines and the rest of the world don't move.
  */
-export function placeLandmarks(b: Builder, seed: number, avoid: { x: number; z: number }[], ghosts?: { x: number; z: number }[]): Landmark[] {
+export function placeLandmarks(b: Builder, seed: number, avoid: { x: number; z: number }[], ghosts?: { x: number; z: number; id?: string }[]): Landmark[] {
   const rnd = mulberry32(seed ^ 0x1a2d3c);
   const out: Landmark[] = [];
   const taken = avoid.map(a => ({ ...a, r: 14 }));
@@ -1637,7 +1731,7 @@ export function placeLandmarks(b: Builder, seed: number, avoid: { x: number; z: 
     if (!spot) continue;
     if (s.plan && plan === undefined) continue; // a river with nowhere to flow is left out rather than squeezed in
     // a place that moved away: its old spot stays reserved (nothing is built), so the others don't move
-    if (s.ghost) { taken.push({ x: spot.x, z: spot.z, r: 12 + (s.clear ?? 0) }); ghosts?.push({ x: spot.x, z: spot.z }); continue; }
+    if (s.ghost) { taken.push({ x: spot.x, z: spot.z, r: 12 + (s.clear ?? 0) }); ghosts?.push({ x: spot.x, z: spot.z, id: s.id }); continue; }
     const built = s.build(b, spot.x, spot.h, spot.z, plan);
     const y = typeof built === 'number' ? built : built.y;
     const l: Landmark = { id: s.id, icon: s.icon, name: s.name, hint: s.hint, fact: s.fact, x: spot.x, y, z: spot.z, r: s.r };

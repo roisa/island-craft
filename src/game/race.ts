@@ -47,7 +47,7 @@ interface Kart {
 /** a moment of your best jump, for the replay at the end */
 interface JumpFrame { t: number; x: number; z: number; yaw: number; hop: number; hopT: number }
 /** the flyover before the countdown, and the finish: slow motion, the jump replay, the podium (seconds) */
-const INTRO = 4.5, SLOWMO = 1.8, PODIUM = 3.6;
+const SHOT = 1.4, SETTLE = 1.4, SLOWMO = 1.8, PODIUM = 3.6;
 
 const DRIVERS: { name: string; color: number; look?: BlockyOpts }[] = [
   { name: 'Kak Dina', color: 0x2f6fde, look: { skin: '#E8B48A', shirt: 0x2f6fde, pants: 0x2a3550, hijab: 0x1f2a44, tunic: true, adult: true, lashes: true, backpack: null, emblem: null, hair: 0x2b2018, shoes: 0xf4f4f4 } },
@@ -158,7 +158,7 @@ export class Race {
     this.lastHour = hour;
     // the 🏁 button goes once the race has started or the time has passed
     if (this.soonUntil > 0 && (hour > this.soonUntil || hour < this.soonUntil - 2 || this.active)) { this.soonUntil = -1; g.ui.raceSoon(null); }
-    const want = crowdTime(hour) || (this.active && this.grand);
+    const want = crowdTime(hour) || this.active; // (the villagers come to watch every race on the big circuit; at race time they wait for it)
     if (want && !this.crowd.length && this.stand) this.seatCrowd();
     else if (!want && this.crowd.length) this.clearCrowd();
     if (this.crowd.length) {
@@ -356,6 +356,7 @@ export class Race {
   private jumpRec: JumpFrame[] = []; private jumpV = 0; private bestJump: JumpFrame[] | null = null; private bestJumpV = 0;
   private podium: THREE.Group | null = null; private podiumAt = new THREE.Vector3(); private podiumYaw = 0; private fireAt = 0;
   private static speedEl: HTMLElement | null = null;
+  private balloons: THREE.Object3D[] = [];
   /** a mystery box: a glowing cube with a “?” on each side, turning and bobbing */
   private static boxMat: THREE.MeshLambertMaterial | null = null;
   private boxMesh() {
@@ -392,6 +393,14 @@ export class Race {
       ramp.position.set(this.cx + p.x, this.y, this.cz + p.z); ramp.rotation.y = p.yaw;
       g.scene.add(ramp); this.extras.push(ramp);
     }
+    // balloons tied to the start gantry, bobbing in the wind
+    const BAL = this.kind === 'snow' ? [0x8fd3ff, 0xffffff, 0xb388ff, 0x5ab8ff] : this.kind === 'desert' ? [0xffb347, 0xff6f61, 0xffd23f, 0x7fd1b9] : [0xff5f6d, 0xffd23f, 0x5ee7df, 0xb490ca, 0x7fdc6a];
+    for (const side of [-1, 1]) for (let i = 0; i < 5; i++) {
+      const p = tk.pointAt(-0.6 + (i % 2) * 1.2, side * (tk.W / 2 + 1.5 + (i % 3) * 0.6)), b = balloonModel(BAL[(i + (side > 0 ? 2 : 0)) % BAL.length]);
+      const h = (this.kind === 'main' ? 8.6 : 7.4) + (i % 3) * 0.7;
+      b.position.set(this.cx + p.x, this.y + h, this.cz + p.z); b.userData.y = this.y + h; b.userData.ph = i + side * 3;
+      g.scene.add(b); this.extras.push(b); this.balloons.push(b);
+    }
     // the desert's tumbleweeds rolling across the long straights
     if (this.kind === 'desert') {
       const mat = weedMat ??= new THREE.MeshLambertMaterial({ color: 0xb08a52, flatShading: true }), wire = weedWire ??= new THREE.MeshBasicMaterial({ color: 0x7a5a30, wireframe: true });
@@ -405,7 +414,7 @@ export class Race {
   private clearTrack() {
     const sc = this.g.scene;
     for (const b of this.boxes) sc.remove(b.mesh); for (const b of this.peels) sc.remove(b.mesh); for (const w of this.weeds) sc.remove(w.mesh); for (const e of this.extras) sc.remove(e);
-    this.boxes = []; this.peels = []; this.weeds = []; this.extras = [];
+    this.boxes = []; this.peels = []; this.weeds = []; this.extras = []; this.balloons = [];
     if (this.bubble) this.bubble.parent?.remove(this.bubble); // (kept for next time)
     this.item = null; this.rolled = null; this.rolling = 0; this.g.ui.raceItem(null);
   }
@@ -488,10 +497,24 @@ export class Race {
     g.ui.raceCount(`${this.kind === 'snow' ? '❄️' : this.kind === 'desert' ? '🌵' : '🏁'} ${this.name}`);
     RaceAudio.start();
   }
+  /**
+   * The flyover: a few shots round the start (the only part of a big track a phone has loaded yet): the grid
+   * from the front under the gantry and its balloons, then gliding along beside the karts. `ds`: how far the
+   * camera glides along the track during the shot.
+   */
+  private shots(): { s: number; lane: number; h: number; ds: number; look: number; lookLane: number }[] {
+    const W2 = this.tk.W / 2;
+    return [
+      { s: 16, lane: -1.5, h: 2.6, ds: -5, look: -6, lookLane: 0 },
+      { s: -16, lane: W2 + 3, h: 2.2, ds: 10, look: -5, lookLane: -1 },
+      { s: -2, lane: -(W2 + 3), h: 6.5, ds: 6, look: 6, lookLane: 1 },
+    ];
+  }
+  private get introLen() { return this.shots().length * SHOT + SETTLE; }
   /** a tap (or Space) during the flyover or the finish skips ahead; true if it did */
   skip(): boolean {
     if (!this.active) return false;
-    if (this.phase === 'intro') { this.introT = INTRO; return true; }
+    if (this.phase === 'intro') { this.introT = this.introLen; return true; }
     if (this.phase === 'finish' || this.phase === 'replay') { this.toPodium(); return true; }
     if (this.phase === 'podium') { this.finT = PODIUM; return true; }
     return false;
@@ -514,11 +537,12 @@ export class Race {
     if (!this.active) return false;
     const g = this.g, tk = this.tk;
     this.t += dt;
+    for (const b of this.balloons) { const ph = b.userData.ph as number; b.position.y = (b.userData.y as number) + Math.sin(this.t * 1.3 + ph) * 0.25; b.rotation.z = Math.sin(this.t * 0.9 + ph) * 0.12; }
     for (const b of this.boxes) { b.mesh.rotation.y += dt * 1.6; b.mesh.rotation.x = Math.sin(this.t * 1.3 + b.lane) * 0.25; b.mesh.position.y = this.y + 1.1 + Math.sin(this.t * 2.4 + b.s) * 0.15; }
     if (this.phase === 'intro') {
       this.introT += dt;
       if (this.introT > 1.8 && this.introT - dt <= 1.8) g.ui.raceCount(null); // (the track's name, then the view)
-      if (this.introT >= INTRO) { this.phase = 'count'; this.t = 0; this.count = 3; g.ui.raceCount(null); }
+      if (this.introT >= this.introLen) { this.phase = 'count'; this.t = 0; this.count = 3; g.ui.raceCount(null); }
       this.place(); return true;
     }
     if (this.phase === 'replay') { this.replayStep(dt); return true; }
@@ -735,7 +759,7 @@ export class Race {
   /** the engine's hum, the speed lines at the edges of the screen, and dust (or snow, or sand) from the wheels */
   private speedStep(me: Kart, dust: number) {
     const boosting = this.boostT > 0 || this.rocketT > 0, v = Math.min(1.4, me.v / MAX);
-    RaceAudio.engine(Math.min(1, v), boosting);
+    RaceAudio.engine(Math.min(1, v), boosting, this.tk.inTunnel(this.prevS)); // (louder, echoing, in the tunnel)
     this.speedLines(this.phase === 'go' ? Math.max(0, (v - 0.82) * 2.4) * 0.5 + (boosting ? 0.5 : 0) : 0);
     if (me.v > 6 && this.hop === 0 && Math.random() < (boosting ? 0.7 : 0.35)) {
       const bx = me.x - Math.sin(me.yaw) * 1.0, bz = me.z - Math.cos(me.yaw) * 1.0, side = (Math.random() < 0.5 ? -1 : 1) * 0.55;
@@ -825,15 +849,16 @@ export class Race {
     const pos = new THREE.Vector3(), look = new THREE.Vector3();
     let fov = C.base + 6 * v + (boosting ? 9 : 0), roll = 0, snap = false;
     if (this.phase === 'intro') {
-      // a sweep round the track from high up, then down behind your kart
-      const u = Math.min(1, this.introT / INTRO), k = smooth(Math.max(0, (u - 0.62) / 0.38));
-      const R = this.tk.half * 0.55 + this.tk.R; // (close and low enough to see the track through the haze)
-      behind(C.yaw, 6.2, 2.9, look); const aEnd = Math.atan2(look.z - this.cz, look.x - this.cx);
-      const a = aEnd - 2.4 * (1 - smooth(u)), h = 11 - 5 * u;
-      pos.set(this.cx + Math.cos(a) * R, this.y + h, this.cz + Math.sin(a) * R);
-      const lk = new THREE.Vector3(this.cx + (me.x - this.cx) * u * 0.6, this.y + 1, this.cz + (me.z - this.cz) * u * 0.6);
-      behind(C.yaw, 6.2, 2.9, look); pos.lerp(look, k);
-      look.set(me.x + Math.sin(C.yaw) * 5, ky + 1.2, me.z + Math.cos(C.yaw) * 5); lk.lerp(look, k); look.copy(lk);
+      // short shots round the start (the camera gliding past the karts), then down behind your kart
+      const shots = this.shots(), n = shots.length, t = this.introT, tk = this.tk;
+      if (t < n * SHOT) {
+        const i = Math.floor(t / SHOT), u = smooth((t - i * SHOT) / SHOT), sh = shots[i], a = tk.pointAt(sh.s + u * sh.ds, sh.lane), b = tk.pointAt(sh.look + u * sh.ds * 0.5, sh.lookLane);
+        pos.set(this.cx + a.x, this.y + sh.h - u * 0.6, this.cz + a.z); look.set(this.cx + b.x, this.y + 1.2, this.cz + b.z);
+      } else {
+        const k = smooth(Math.min(1, (t - n * SHOT) / SETTLE)), hi = new THREE.Vector3();
+        behind(C.yaw, 18, 8, hi); behind(C.yaw, 6.2, 2.9, pos); pos.lerp(hi, 1 - k);
+        look.set(me.x + Math.sin(C.yaw) * 5, ky + 1.2, me.z + Math.cos(C.yaw) * 5);
+      }
       fov = C.base; snap = true;
     } else if (this.phase === 'replay') {
       behind(me.yaw + Math.PI / 2, 6, 1.2, pos); look.set(me.x, ky + 0.6, me.z); fov = C.base - 6; snap = !C.init;
@@ -848,7 +873,7 @@ export class Race {
       const dist = 6.2 + 0.9 * v + (boosting ? 0.7 : 0);
       behind(C.yaw, dist, 2.9, pos);
       look.set(me.x + Math.sin(C.yaw) * 5, ky + 1.2, me.z + Math.cos(C.yaw) * 5);
-      roll = -this.steer * 0.05 * Math.min(1, v) + (this.driftSide ? -this.driftSide * 0.035 : 0);
+      roll = -this.steer * 0.05 * Math.min(1, v) + (this.driftSide ? -this.driftSide * 0.035 : 0) - this.tk.bankAt(this.prevS) * 0.1;
     }
     // not inside a hill or a wall: come in closer
     const dir = pos.clone().sub(look), len = dir.length(); dir.normalize();
@@ -876,6 +901,8 @@ export class Race {
       const up = (i === 0 ? this.hop : 0) + (k.lift ?? 0);
       k.obj.position.set(k.x, this.y + 0.02 + up + (k.v > 1 && !k.lift ? wob : 0), k.z); k.obj.rotation.y = k.yaw + (k.spin ? k.spin * 10 : 0) + (k.slide ?? 0);
       k.obj.rotation.x = i === 0 && this.hopT > 0 ? -0.18 * Math.cos(Math.PI * (1 - this.hopT / 0.95)) : 0;
+      // leaning into the banked bend
+      k.obj.rotation.z = k.lift ? 0 : this.tk.bankAt(i === 0 ? this.prevS : k.s) * 0.26;
       const wheels = k.obj.userData.wheels as THREE.Mesh[] | undefined; wheels?.forEach(w => (w.rotation.x += k.v * 0.05));
       if (i === 1) { const seat = g.ents.mo.seat; if (seat) { seat.pos.set(k.x, this.y - 0.15 + (k.lift ?? 0), k.z); seat.yaw = k.yaw; } }
     }
@@ -940,6 +967,16 @@ function numberTile(n: number) {
   x.fillText(String(n), 32, 36);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.8), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
   return m;
+}
+
+/** a balloon on a string */
+function balloonModel(color: number) {
+  const g = new THREE.Group();
+  const ball = new THREE.Mesh(kgeo('balloon', () => new THREE.SphereGeometry(0.45, 12, 10)), new THREE.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: 0.15 }));
+  ball.scale.y = 1.18; g.add(ball);
+  const str = new THREE.Mesh(kgeo('bstring', () => new THREE.BoxGeometry(0.02, 1.6, 0.02)), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  str.position.y = -1.3; g.add(str);
+  return g;
 }
 
 /** 1st, 2nd… / ke-1, ke-2… */

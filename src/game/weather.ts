@@ -53,6 +53,7 @@ export class Weather {
     // mist hangs from dawn until a couple of hours after sunrise, then lifts
     let mist = 0;
     if (this.kind === 'misty' && h > sc.fajr - 0.5 && h < sc.sunrise + 3) mist = Math.min(1, (h - (sc.fajr - 0.5)) / 0.5) * Math.min(1, (sc.sunrise + 3 - h) / 1.5);
+    if (g.race?.active) mist *= 0.2; // (the mist thins for a race, so you can see the track ahead)
     g.sky.mist += (mist - g.sky.mist) * Math.min(1, dt * 0.5);
     g.sky.windy = this.kind === 'windy';
     g.kites.wind = this.info.wind;

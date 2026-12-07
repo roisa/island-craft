@@ -5,6 +5,26 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Go-kart racing, part 2: the Grand Circuit
+
+- **A new, much bigger main track** (a 338 m lap, two laps a race) on new ground: a long start straight
+  under the gantry, a wide sweeper, a **tunnel through a grassy hill** (lanterns along its roof, the
+  engine echoes inside), the back straight with the **jump over a stream** (a glass bridge underneath, so
+  you see the water as you fly over), the **rainbow chicane**, a **banked bend** (a tall striped wall with
+  chevrons; the karts and the camera lean into it), a **waterfall** pouring off a stone cliff into a pool
+  beside the east straight, flags along the straights, and a bigger grandstand.
+- **The crowd** now comes to every race on the big circuit and cheers and waves as you go by.
+- **Balloons** on the start gantry of every track, bobbing in the wind.
+- **The flyover** is now a few shots round the start (the grid from the front under the gantry and its
+  balloons, a glide along the karts, then down behind your kart), so it always shows a loaded world.
+- **A misty morning** thins out while a race is on, so you can see the track ahead.
+- **Saved worlds:** the old track's spot is kept reserved (nothing else in a world moves); the Grand
+  Circuit is built on a new, bigger spot, and the map and the 🏁 button take you there.
+- Tested: unit tests (the lap closes up, stays on its ground and off the grandstand, never touches
+  itself; in every test world the track, the glass bridge over water and the tunnel's stone roof are
+  there); the desktop smoke test; screenshots of the tunnel (outside and in), the jump over the stream,
+  the banked bend, the waterfall, the home straight with its balloons and the flyover.
+
 ### Go-kart racing, part 1: a smooth chase camera, drifting, and a big finish
 
 - **Chase camera:** the race has its own camera. It follows a moment behind the kart's turns (small wobbles

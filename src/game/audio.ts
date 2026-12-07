@@ -425,13 +425,14 @@ export const RaceAudio = (() => {
         playing = true; beat = 0; fast = false; Music.quiet(true); tick();
       }
     },
-    /** every frame: speed 0–1, and whether a boost is on */
-    engine(v: number, boost: boolean) {
+    /** every frame: speed 0–1, whether a boost is on, and whether you're in the tunnel */
+    engine(v: number, boost: boolean, tunnel = false) {
       if (!eng || !ctx) return;
       const t = ctx.currentTime, f = 55 + v * 85 + (boost ? 28 : 0);
       eng.o1.frequency.setTargetAtTime(f, t, 0.08); eng.o2.frequency.setTargetAtTime(f / 2 + 0.5, t, 0.08);
-      eng.f.frequency.setTargetAtTime(380 + v * 520 + (boost ? 300 : 0), t, 0.1);
-      eng.g.gain.setTargetAtTime(0.018 + v * 0.02, t, 0.1);
+      eng.f.frequency.setTargetAtTime(380 + v * 520 + (boost ? 300 : 0) + (tunnel ? 500 : 0), t, 0.1);
+      eng.f.Q.setTargetAtTime(tunnel ? 6 : 0.7, t, 0.1); // (a hollow ring in the tunnel)
+      eng.g.gain.setTargetAtTime((0.018 + v * 0.02) * (tunnel ? 1.8 : 1), t, 0.1);
       // (no update for a moment, e.g. a card paused the race: the hum fades away)
       clearTimeout(idle); idle = window.setTimeout(() => { if (eng && ctx) eng.g.gain.setTargetAtTime(0, ctx.currentTime, 0.15); }, 300);
     },

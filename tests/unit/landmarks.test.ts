@@ -123,7 +123,11 @@ describe('the big race circuit', () => {
       expect(r, `seed ${seed}`).toBeTruthy();
       const m = new Map<string, number>(); for (const list of g.stamps.values()) for (const [x, y, z, id] of list) m.set(`${x},${y},${z}`, id);
       const y = r.at!.centre[1] - 1;
-      for (const s of [5, 40, 90, 140]) { const p = pointAt(s); expect(m.get(`${Math.floor(r.x + p.x)},${y},${Math.floor(r.z + p.z)}`), `seed ${seed} s ${s}`).toBe(B.BASALT); }
+      for (const s of [5, 40, 100, 210, 300]) { const p = pointAt(s); expect(m.get(`${Math.floor(r.x + p.x)},${y},${Math.floor(r.z + p.z)}`), `seed ${seed} s ${s}`).toBe(B.BASALT); }
+      // the glass bridge over the stream (the jump flies over it), with water underneath
+      const st = pointAt(TRACKS.main.stream!); expect(m.get(`${Math.floor(r.x + st.x)},${y},${Math.floor(r.z + st.z)}`)).toBe(B.GLASS); expect(m.get(`${Math.floor(r.x + st.x)},${y - 1},${Math.floor(r.z + st.z)}`)).toBe(B.WATER);
+      // the tunnel: a stone roof over the road
+      const tn = pointAt(TRACKS.main.tunnel!.s + 10); expect(m.get(`${Math.floor(r.x + tn.x)},${y + 6},${Math.floor(r.z + tn.z)}`)).toBe(B.STONE); expect(m.get(`${Math.floor(r.x + tn.x)},${y + 2},${Math.floor(r.z + tn.z)}`) ?? B.AIR).toBe(B.AIR);
       const b = pointAt(BOOSTS[0].s + 2); expect(m.get(`${Math.floor(r.x + b.x)},${y},${Math.floor(r.z + b.z)}`)).toBe(B.GOLD_TILE);
       // no other place inside the circuit
       for (const o of g.landmarks) if (o !== r) expect(Math.abs(o.x - r.x) < TRACK.half + TRACK.R + 8 && Math.abs(o.z - r.z) < TRACK.R + 8, `${o.id} inside the circuit, seed ${seed}`).toBe(false);

@@ -66,6 +66,14 @@ export class Track {
   readonly lanterns: number[];
   /** the desert's tumbleweeds: where they roll across */
   readonly weeds: number[];
+  /**
+   * The big circuit's sights: the tunnel through the hill, the stream the jump flies over (the middle of
+   * its glass bridge), the banked bend (karts lean into it) and the waterfall beside the east straight.
+   */
+  readonly tunnel: Span | null = null;
+  readonly stream: number | null = null;
+  readonly banks: Span[] = [];
+  readonly falls: number | null = null;
   private parts: Part[];
   /** the letters and the coin groups on a lap, spread out so only one thing happens at a time */
   private plan: { letters: number[]; coins: number[] };
@@ -86,14 +94,20 @@ export class Track {
     const on = (name: string, at: number) => { const p = this.part(name); return p.s + (at <= 1 ? at * p.len : at); };
     const W2 = W / 2;
     if (kind === 'main') {
-      this.boosts = [{ s: on('exit', 0.5), len: 5 }, { s: on('home', 3), len: 5 }];
-      this.boxRows = [on('start', 14), on('east', 0.5)];
-      this.ramps = [{ s: on('back', 0.5) - 1, len: 2 }];
+      // the Grand Circuit: a long start straight, a wide sweeper, the tunnel through the hill, the back straight
+      // with the jump over the stream, the rainbow chicane, the banked bend, the waterfall straight and the final bend
+      this.boosts = [{ s: on('back', 3), len: 5 }, { s: on('east', 0.6), len: 5 }, { s: on('home', 6), len: 5 }];
+      this.boxRows = [on('start', 16), on('back', 0.72), on('east', 0.22)];
+      const ramp = on('back', 0.4) - 1;
+      this.ramps = [{ s: ramp, len: 2 }];
+      this.stream = ramp + 8;
       this.patches = [];
-      // five rainbow arches through the chicane, and lanterns round the inside of the long sweeper
-      const c = this.part('chic1'), b = this.part('back');
-      this.arches = [0, 1, 2, 3, 4].map(i => c.s + 2 + (i * (b.s + b.len - 2 - c.s - 2)) / 4);
-      this.lanterns = [0, 1, 2, 3, 4, 5, 6].map(i => on('sweep', i / 6));
+      const c = this.part('chic1'), c3 = this.part('chic3');
+      this.arches = [0, 1, 2, 3, 4].map(i => c.s + 2 + (i * (c3.s + c3.len - 4 - c.s)) / 4);
+      this.lanterns = [0, 1, 2, 3, 4, 5, 6].map(i => on('turn1', i / 6));
+      const t = this.part('tunnel'); this.tunnel = { s: t.s, len: t.len };
+      const bk = this.part('banked'); this.banks = [{ s: bk.s, len: bk.len }];
+      this.falls = on('east', 0.45);
       this.weeds = [];
     } else if (kind === 'snow') {
       this.boosts = [{ s: on('back', 4), len: 5 }, { s: on('home', 8), len: 5 }];
@@ -142,7 +156,7 @@ export class Track {
     const blocked = (s: number, len: number) => {
       for (let d = 0; d <= len; d += 0.5) {
         const q = s + d;
-        if (q < 9 || q > L - 6) return true;
+        if (q < 9 || q > L - 10) return true;
         if (this.boxRows.some(b => gap(b, q) < 6)) return true;
         if (this.ramps.some(r => q > r.s - 4 && q < r.s + r.len + 4)) return true;
         if (this.patches.some(p => q > p.s - 1.5 && q < p.s + p.len + 1.5)) return true;
@@ -184,6 +198,14 @@ export class Track {
   private inSpan(list: Span[], s: number) { s = ((s % this.LAP) + this.LAP) % this.LAP; return list.some(b => s >= b.s && s <= b.s + b.len); }
   /** is this spot on a boost pad? (pads cover the middle of the track) */
   onBoost(s: number, lane: number) { return Math.abs(lane) <= 2.2 && this.inSpan(this.boosts, s); }
+  /** how far the track leans here, 0 (flat) … 1 (fully banked), easing in and out at the bend's ends */
+  bankAt(s: number): number {
+    s = ((s % this.LAP) + this.LAP) % this.LAP;
+    for (const b of this.banks) { const u = (s - b.s) / b.len; if (u >= -0.15 && u <= 1.15) return Math.min(1, Math.min(u + 0.15, 1.15 - u) / 0.3); }
+    return 0;
+  }
+  /** inside the tunnel? */
+  inTunnel(s: number) { return !!this.tunnel && this.inSpan([this.tunnel], s); }
   /** is this spot on a jump ramp? */
   onRamp(s: number, lane: number) { return Math.abs(lane) <= this.W / 2 && this.inSpan(this.ramps, s); }
   /** the ice or sand patch here, if any */
@@ -247,11 +269,12 @@ export class Track {
 /** the three tracks: the big circuit, the Snow track and the Desert track (each about 170–200 m a lap) */
 export const TRACKS: Record<TrackKind, Track> = {
   // the start straight, a sweeper into the hairpin, the rainbow chicane, a kink up into the long right-hander, and a kink before the line
-  main: new Track(26, 14, 9, 'main', [
-    { line: 24, name: 'start' }, { r: 12, deg: 60, name: 'turn1' }, { line: 8 }, { r: 10, deg: 120, name: 'hairpin' }, { line: 6, name: 'exit' },
-    { r: 14, deg: 35, name: 'chic1' }, { r: 14, deg: -70, name: 'chic2' }, { r: 14, deg: 35, name: 'chic3' }, { line: null, name: 'back' },
-    { r: 16, deg: -25, name: 'kink' }, { line: 2 }, { r: 10, deg: 115, name: 'sweep' }, { line: null, name: 'east' }, { r: 11, deg: 90, name: 'final' },
-    { line: 4 }, { r: 22, deg: -18 }, { r: 22, deg: 18 }, { line: 12, name: 'home' },
+  main: new Track(18, 41, 10, 'main', [
+    { line: 34, name: 'start' }, { r: 22, deg: 90, name: 'turn1' }, { line: 8 }, { line: 26, name: 'tunnel' }, { line: 4 },
+    { r: 18, deg: 90, name: 'nw' }, { line: null, name: 'back' },
+    { r: 16, deg: 30, name: 'chic1' }, { r: 16, deg: -60, name: 'chic2' }, { r: 16, deg: 30, name: 'chic3' }, { line: 6 },
+    { r: 20, deg: 90, name: 'banked' }, { line: null, name: 'east' }, { r: 16, deg: 90, name: 'final' },
+    { line: 4 }, { r: 30, deg: -15 }, { r: 30, deg: 15 }, { line: 16, name: 'home' },
   ]),
   // a left flick into an icy hairpin, the back straight with its jump, the esses, and a two-part final bend
   snow: new Track(16, 15, 9, 'snow', [
@@ -309,7 +332,7 @@ export function rollPower(place: number, of: number, r: number): PowerUp {
 
 // ---------- hijaiyah letters on the track ----------
 /** laps for each track: a race of about 45 seconds (fewer laps, so it doesn't feel like going round and round) */
-export const LAPS_FOR: Record<TrackKind, number> = { main: 3, snow: 4, desert: 3 };
+export const LAPS_FOR: Record<TrackKind, number> = { main: 2, snow: 4, desert: 3 }; // (the Grand Circuit's lap is twice as long)
 /**
  * The four letters for race number k: race 0 is ا ب ت ث, race 1 is ج ح خ د … and after ي it starts
  * again from ا. `n` is how many letters are open (28 with Full BabyMo Craft, 7 in the free part).
