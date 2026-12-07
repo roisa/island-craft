@@ -584,8 +584,8 @@ async function run(name) {
           res.popped = L.fly === -1 && !L.mesh.visible;
           res.read = R.read; res.set = R.set.slice(); res.said = window.__said; res.letters = R.letters.length;
           R.total = R.laps * R.tk.LAP - 1; const fin = R.tk.pointAt(1, 0); me.x = R.cx + fin.x; me.z = R.cz + fin.z; R.prevS = R.tk.progressOf(fin.x - 0.01, fin.z) - 1.5; // (a step and a half back: the next frame carries you over the line, whether the kart rolls on or not)
-          // over the line: slow motion (and the jump replay), the podium, then the finish card
-          for (let i = 0; i < 200 && R.phase !== 'done'; i++) { if (R.phase === 'finish' || R.phase === 'replay') res.slowmo = true; if (R.phase === 'podium') res.podium = !!R.podium && R.karts.filter(k => k.lift > 0).length === 3; if (G.ui.isOpen() && R.phase !== 'done') G.ui.closeAllModals(); await wait(100); } // (a card popping up would pause the race)
+          // over the line: slow motion (and the jump replay), the podium, then the finish card (each seen, then tapped past: on a slow machine the game's clock runs slow)
+          for (let i = 0; i < 200 && R.phase !== 'done'; i++) { if (R.phase === 'finish' || R.phase === 'replay') { if (res.slowmo) R.skip(); res.slowmo = true; } if (R.phase === 'podium') { if (res.podium) R.skip(); res.podium = !!R.podium && R.karts.filter(k => k.lift > 0).length === 3; } if (G.ui.isOpen() && R.phase !== 'done') G.ui.closeAllModals(); await wait(100); } // (a card popping up would pause the race)
           res.done = R.phase === 'done';
           res.dialog = (document.querySelector('.veil.on .who')?.textContent || '').slice(0, 40);
           return res;
@@ -1353,8 +1353,9 @@ async function run(name) {
         for (let i = 0; i < 60 && P.headInWater; i++) await calm(100);
         out.cameUp = !P.headInWater; for (let i = 0; i < 40 && S.air <= 4; i++) await calm(100); out.refilled = S.air > 4;
         // the shop: buttons with sums; buying the snorkel
-        P.pos.set(...lg.at.shop); P.vel.set(0, 0, 0); for (let i = 0; i < 20 && !/Dive Shop|Toko Selam/.test(document.querySelector('#bPlay')?.textContent || ''); i++) await calm(100);
+        P.pos.set(...lg.at.shop); P.vel.set(0, 0, 0); for (let i = 0; i < 60 && !/Dive Shop|Toko Selam/.test(document.querySelector('#bPlay')?.textContent || ''); i++) await calm(100); // (a slow machine takes a while to settle you at the counter)
         out.button = /Dive Shop|Toko Selam/.test(document.querySelector('#bPlay')?.textContent || '');
+        if (!out.button) out.shopAt = { d: Math.hypot(P.pos.x - lg.at.shop[0], P.pos.z - lg.at.shop[2]).toFixed(2), dy: (P.pos.y - lg.at.shop[1]).toFixed(2), playing: !!G.playing, race: !!G.race?.active, riding: !!G.fun.riding };
         G.stats.coins = 100; G.ui.closeAllModals(); S.shopModal();
         for (let i = 0; i < 30 && !document.querySelector('.veil.on .diveShop [data-buy="0"]'); i++) { G.ui.modals.filter(m => !m.veil.querySelector('.diveShop')).forEach(m => m.close()); await sleep(100); }
         out.shopRows = document.querySelector('.diveShop .shopList')?.textContent?.slice(0, 80);
