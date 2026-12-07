@@ -10,7 +10,7 @@ import { tr } from '../i18n';
 import type { Landmark } from '../world/landmarks';
 import { buildBlocky, type BlockyOpts } from './blocky';
 import { applyPrayerPose, type Rig } from './models';
-import { SFX, Speech } from './audio';
+import { SFX, Speech, RaceAudio } from './audio';
 import { getLang } from '../i18n';
 import { TRACKS, LAPS_FOR, letterSet, letterSpots, ranking, rollPower, POWER_ICON, POWER_NAME, type Track, type TrackKind, type PowerUp } from './track';
 import { LETTERS } from '../world/blocks';
@@ -41,7 +41,13 @@ interface Kart {
   rig?: Rig; done?: number;
   /** spinning round after a banana or a ⭐ bump (seconds left), and a turbo from a mystery box */
   spin?: number; boost?: number;
+  /** standing on the podium (metres up), and your kart's sideways slide in a drift */
+  lift?: number; slide?: number;
 }
+/** a moment of your best jump, for the replay at the end */
+interface JumpFrame { t: number; x: number; z: number; yaw: number; hop: number; hopT: number }
+/** the flyover before the countdown, and the finish: slow motion, the jump replay, the podium (seconds) */
+const INTRO = 4.5, SLOWMO = 1.8, PODIUM = 3.6;
 
 const DRIVERS: { name: string; color: number; look?: BlockyOpts }[] = [
   { name: 'Kak Dina', color: 0x2f6fde, look: { skin: '#E8B48A', shirt: 0x2f6fde, pants: 0x2a3550, hijab: 0x1f2a44, tunic: true, adult: true, lashes: true, backpack: null, emblem: null, hair: 0x2b2018, shoes: 0xf4f4f4 } },
@@ -86,7 +92,8 @@ export const TRACK_ID: Record<TrackKind, string> = { main: 'race_track', snow: '
 
 export class Race {
   active = false;
-  phase: 'count' | 'go' | 'done' = 'count';
+  /** intro: the camera flies over the track; finish: slow motion over the line; replay: your best jump; podium */
+  phase: 'intro' | 'count' | 'go' | 'finish' | 'replay' | 'podium' | 'done' = 'count';
   karts: Kart[] = [];
   private t = 0; private count = 0; private prevS = 0;
   /** metres driven since the start line (laps × LAP + this lap) */
@@ -335,12 +342,20 @@ export class Race {
   private rolling = 0; private rolled: PowerUp | null = null;
   private rocketT = 0; private starT = 0; private shieldT = 0; private magnetT = 0;
   /** in the air off the jump ramp (seconds left), and how high */
-  private hopT = 0; hop = 0;
+  private hopT = 0; hop = 0; private jumpT0 = 0;
   /** the way the kart is actually moving (it lags behind where it points on ice) */
   private dir = 0;
   private boxes: MysteryBox[] = []; private peels: Peel[] = []; private weeds: Tumbleweed[] = []; private extras: THREE.Object3D[] = [];
   private bubble: THREE.Mesh | null = null;
   private bannerT = 0; private lastPlace = 0; private placeAt = 0; private calloutAt = -9; private surfaceAt = -9;
+  /** the joystick, eased (so a little wobble doesn't jerk the kart), and the drift: seconds held, side, spark level */
+  private steer = 0; private drift = 0; private driftSide = 0; private driftLvl = 0;
+  /** the chase camera: its own heading (it follows the kart's turns a moment later), position, zoom, shake */
+  private cam = { yaw: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 0, base: 0, at: 0, init: false, shake: 0, roll: 0 };
+  private introT = 0; private finT = 0; private finalOrder: number[] | null = null; private finalTime = 0;
+  private jumpRec: JumpFrame[] = []; private jumpV = 0; private bestJump: JumpFrame[] | null = null; private bestJumpV = 0;
+  private podium: THREE.Group | null = null; private podiumAt = new THREE.Vector3(); private podiumYaw = 0; private fireAt = 0;
+  private static speedEl: HTMLElement | null = null;
   /** a mystery box: a glowing cube with a “?” on each side, turning and bobbing */
   private static boxMat: THREE.MeshLambertMaterial | null = null;
   private boxMesh() {
@@ -397,6 +412,7 @@ export class Race {
   /** use the power-up you're holding (the 🚀 button, Space or F) */
   useItem() {
     const g = this.g, it = this.item, me = this.karts[0];
+    if (this.skip()) return;
     if (!this.active || this.phase !== 'go' || !it || !me) return;
     this.item = null; g.ui.raceItem(null);
     const name = POWER_NAME[it];
@@ -429,7 +445,9 @@ export class Race {
     if (this.kind !== 'main' && !g.can(this.id)) return; // the Snow and Desert tracks: Full BabyMo Craft
     if (!g.leaveGames()) return; // (another game first stops; on a boat at sea, get to land first)
     this.grand = this.kind === 'main' && (grand || crowdTime(g.hour));
-    this.active = true; this.phase = 'count'; this.t = 0; this.count = 3; this.armed = false;
+    this.active = true; this.phase = 'intro'; this.introT = 0; this.t = 0; this.count = 3; this.armed = false;
+    this.steer = this.drift = this.driftSide = this.driftLvl = 0; this.cam.init = false; this.cam.shake = 0;
+    this.finT = 0; this.finalOrder = null; this.finalTime = 0; this.jumpRec = []; this.bestJump = null; this.bestJumpV = 0; this.clearPodium();
     this.clearParked();
     // the grid, just behind the start line: you and Baby Mo in front, the racers behind
     const grid = Race.GRID;
@@ -467,6 +485,16 @@ export class Race {
         : tr(`${this.laps} putaran. Bismillah!`, `${this.laps} laps. Bismillah!`) + where, 'idea', 3800);
     setTimeout(() => { if (this.active && this.phase !== 'done') g.ui.say(tr(`Huruf hari ini: ${abc}. Tabrak hurufnya untuk melesat! 🟩`, `Today’s letters: ${abc}. Drive through them to zoom! 🟩`), 'alright', 4500); }, 6500);
     g.stats.races = (g.stats.races || 0) + 1;
+    g.ui.raceCount(`${this.kind === 'snow' ? '❄️' : this.kind === 'desert' ? '🌵' : '🏁'} ${this.name}`);
+    RaceAudio.start();
+  }
+  /** a tap (or Space) during the flyover or the finish skips ahead; true if it did */
+  skip(): boolean {
+    if (!this.active) return false;
+    if (this.phase === 'intro') { this.introT = INTRO; return true; }
+    if (this.phase === 'finish' || this.phase === 'replay') { this.toPodium(); return true; }
+    if (this.phase === 'podium') { this.finT = PODIUM; return true; }
+    return false;
   }
 
   private stuckAt = 0; private stuckTotal = 0;
@@ -487,6 +515,26 @@ export class Race {
     const g = this.g, tk = this.tk;
     this.t += dt;
     for (const b of this.boxes) { b.mesh.rotation.y += dt * 1.6; b.mesh.rotation.x = Math.sin(this.t * 1.3 + b.lane) * 0.25; b.mesh.position.y = this.y + 1.1 + Math.sin(this.t * 2.4 + b.s) * 0.15; }
+    if (this.phase === 'intro') {
+      this.introT += dt;
+      if (this.introT > 1.8 && this.introT - dt <= 1.8) g.ui.raceCount(null); // (the track's name, then the view)
+      if (this.introT >= INTRO) { this.phase = 'count'; this.t = 0; this.count = 3; g.ui.raceCount(null); }
+      this.place(); return true;
+    }
+    if (this.phase === 'replay') { this.replayStep(dt); return true; }
+    if (this.phase === 'podium') {
+      this.finT += dt;
+      if (this.finT > 1.8 && this.finT - dt <= 1.8) g.ui.raceCount(null); // (then the podium can be seen)
+      if (this.t - this.fireAt > 0.9) { this.fireAt = this.t; g.fx.fireworks(this.podiumAt.x, this.podiumAt.y + 3, this.podiumAt.z); }
+      this.place();
+      if (this.finT >= PODIUM) this.finish(false);
+      return true;
+    }
+    if (this.phase === 'finish') {
+      // slow motion over the line: everyone rolls on at a third of the speed
+      this.finT += dt; dt *= 0.32;
+      if (this.finT >= SLOWMO) { if (this.bestJump && this.bestJump.length > 5) { this.phase = 'replay'; this.finT = 0; g.ui.raceCount(tr('⭐ Lompatan terbaikmu!', '⭐ Your best jump!')); } else this.toPodium(); return true; }
+    }
     if (this.phase === 'count') {
       const c = 3 - Math.floor(this.t);
       if (c !== this.count) { this.count = c; if (c > 0) SFX.pop(2); else { SFX.chime(); this.phase = 'go'; this.t = 0; this.stuckAt = 0; this.stuckTotal = this.total; this.bannerT = 0.8; g.goodWord('start', true); } }
@@ -495,6 +543,7 @@ export class Race {
     }
     if (this.bannerT > 0 && (this.bannerT -= dt) <= 0) g.ui.raceCount(null);
     if (this.phase === 'done') { this.place(); return true; }
+    const racing = this.phase === 'go';
     // timers
     this.rocketT = Math.max(0, this.rocketT - dt); this.starT = Math.max(0, this.starT - dt); this.magnetT = Math.max(0, this.magnetT - dt);
     if (this.shieldT > 0 && (this.shieldT -= dt) <= 0 && this.bubble) { this.bubble.parent?.remove(this.bubble); SFX.pop(0); }
@@ -510,8 +559,15 @@ export class Race {
     if (tk.onBoost(sNow, laneNow) && this.boostT < 0.9) { if (this.boostT <= 0) { SFX.pop(6); g.fx.sparkle(me.x, this.y + 0.6, me.z, 8, 0xffd84a, 1.5); } this.boostT = 1.3; }
     this.boostT = Math.max(0, this.boostT - dt);
     // the jump ramp: up you go!
-    if (this.hopT <= 0 && tk.onRamp(sNow, laneNow) && me.v > 5) { this.hopT = 0.95; SFX.jump(); g.fx.sparkle(me.x, this.y + 0.4, me.z, 10, 0xffd23f, 2); }
-    if (this.hopT > 0) { this.hopT = Math.max(0, this.hopT - dt); this.hop = Math.sin(Math.PI * (1 - this.hopT / 0.95)) * 1.7; if (this.hopT === 0) { this.hop = 0; SFX.pop(2); } }
+    if (this.hopT <= 0 && tk.onRamp(sNow, laneNow) && me.v > 5) { this.hopT = 0.95; SFX.jump(); g.fx.sparkle(me.x, this.y + 0.4, me.z, 10, 0xffd23f, 2); this.jumpRec = []; this.jumpV = me.v; this.jumpT0 = this.t; }
+    if (this.hopT > 0) {
+      this.hopT = Math.max(0, this.hopT - dt); this.hop = Math.sin(Math.PI * (1 - this.hopT / 0.95)) * 1.7;
+      this.jumpRec.push({ t: this.t - this.jumpT0, x: me.x, z: me.z, yaw: me.yaw, hop: this.hop, hopT: this.hopT });
+      if (this.hopT === 0) {
+        this.hop = 0; SFX.pop(2); this.cam.shake = 0.35; g.fx.sparkle(me.x, this.y + 0.2, me.z, 8, 0xe8e2d0, 1.6);
+        if (racing && this.jumpV >= this.bestJumpV) { this.bestJumpV = this.jumpV; this.bestJump = this.jumpRec; }
+      }
+    }
     // the track's own surprises: ice on the Snow track, soft sand on the Desert track (not while flying or with ⭐ / 🫧)
     const patch = this.hop > 0.2 ? null : tk.patchAt(sNow, laneNow);
     const onIce = !!patch && this.kind === 'snow' && !safe, onSand = !!patch && this.kind === 'desert' && !safe;
@@ -520,7 +576,9 @@ export class Race {
     const top = (kind === 'track' || kind === 'kerb' ? MAX : OFF) * speedy;
     const want = ax.fz > 0.4 ? 0 : top;
     me.v += (want - me.v) * Math.min(1, dt * (want < me.v ? 3 : this.rocketT > 0 ? 4 : 1.4));
-    me.yaw -= ax.fx * 1.8 * dt * Math.min(1, me.v / 5 + 0.3);
+    // the joystick eased a little, so a wobble turns the kart smoothly instead of jerking it
+    this.steer += ((racing ? ax.fx : 0) - this.steer) * Math.min(1, dt * 7);
+    me.yaw -= this.steer * 1.6 * dt * Math.min(1, me.v / 5 + 0.3);
     // the helper: turn gently towards the track's direction just ahead (it can't grip on ice)
     const ahead = tk.pointAt(sNow + 4);
     let dy = Math.atan2(this.cx + ahead.x - me.x, this.cz + ahead.z - me.z) - me.yaw;
@@ -530,6 +588,7 @@ export class Race {
     const offTrack = kind !== 'track' && kind !== 'kerb';
     const help = offTrack || Math.abs(dy) > 0.9 ? 3 : Math.abs(ax.fx) > 0.2 ? 1.2 : 2.2;
     me.yaw += dy * Math.min(1, dt * help * (onIce ? 0.35 : 1));
+    if (racing) this.driftStep(dt, me, !offTrack && !onIce && !onSand && this.hop === 0);
     // where the kart actually goes: right where it points, except on ice, where it slides on a while
     let dd = me.yaw - this.dir; while (dd > Math.PI) dd -= Math.PI * 2; while (dd < -Math.PI) dd += Math.PI * 2;
     this.dir += dd * Math.min(1, dt * (onIce ? 1.4 : 14));
@@ -538,6 +597,7 @@ export class Race {
     if (this.hop < 0.6 && (nk === 'wall' || g.world.solidAt(Math.floor(nx), Math.floor(this.y + 0.2), Math.floor(nz)))) {
       if (safe) { me.v *= 0.8; me.yaw += dy * 0.5; this.dir = me.yaw; SFX.pop(4); }
       else { if (me.v > 6) g.goodWord('bumped'); me.v *= 0.3; me.yaw += dy * 0.5; this.dir = me.yaw; SFX.pop(1); }
+      this.cam.shake = Math.max(this.cam.shake, 0.3);
     }
     else { me.x = nx; me.z = nz; }
     // laps: follow your progress round the line
@@ -547,10 +607,11 @@ export class Race {
     this.total += d; this.prevS = s;
     // stuck against a step in the grass? Baby Mo puts you back on the track
     if (this.total > this.stuckTotal + 1.5 || ax.fz > 0.4) { this.stuckTotal = this.total; this.stuckAt = this.t; } // braking on purpose isn't stuck
-    else if (this.t - this.stuckAt > 2.2) this.unstick(s);
+    else if (this.t - this.stuckAt > 2.2 && racing) this.unstick(s);
     if (this.lap > lapBefore && this.total >= 0) {
       this.bannerT = 1.6; SFX.quest();
       g.ui.raceCount(this.lap === this.laps ? tr('PUTARAN TERAKHIR!', 'FINAL LAP!') : `${tr('PUTARAN', 'LAP')} ${this.lap}`);
+      if (this.lap === this.laps) { RaceAudio.hurry(true); RaceAudio.cheer(); this.bannerT = 2.2; g.ui.say(tr('Putaran terakhir! Ayo, ayo, ayo! 🏁', 'Final lap! Go, go, go! 🏁'), 'idea', 2600); }
     }
     /** how far you drove this frame: added to every pick-up's reach, so nothing is skipped on a slow phone */
     const reach = Math.abs(me.v) * dt;
@@ -633,7 +694,176 @@ export class Race {
     // moving up a place: a cheer (not while a sum is being shown)
     if (place !== this.lastPlace) { if (this.lastPlace && place < this.lastPlace && !this.sum && this.t - this.calloutAt > 4 && this.t > 3) { this.calloutAt = this.t; SFX.pop(6); this.tell(`⬆️ ${nthPlace(place)}!`, 0); } this.lastPlace = place; this.placeAt = this.t; }
     g.ui.raceHud({ lap: this.lap, laps: this.laps, place, of: this.karts.length, coins: this.got });
-    if (this.total >= this.laps * tk.LAP) this.finish(false);
+    // the feel of speed: the engine, the speed lines, the dust from the wheels
+    this.speedStep(me, onIce || this.kind === 'snow' ? 0xf2f9ff : onSand || this.kind === 'desert' ? 0xe3c98f : offTrack ? 0x9cc46a : 0xd8d2c2);
+    if (racing && this.total >= this.laps * tk.LAP) this.crossLine();
+    return true;
+  }
+
+  // ---------- the feel of the race: drifting, speed, the finish, the podium and the chase camera ----------
+  /**
+   * Drifting: hold a turn round a bend at speed and sparks fly from the back wheels, blue, then orange,
+   * then pink; let go (or straighten up) for a burst of speed. Nothing goes wrong if you never do it.
+   */
+  private driftStep(dt: number, me: Kart, grip: boolean) {
+    const g = this.g, side = Math.sign(this.steer);
+    const holding = grip && me.v > 8 && Math.abs(this.steer) > 0.55 && (!this.driftSide || side === this.driftSide);
+    if (holding) {
+      if (!this.driftSide) this.driftSide = side;
+      this.drift += dt;
+      me.yaw -= this.steer * 0.45 * dt; // (a drift turns a little tighter)
+      const lvl = this.drift > 2.4 ? 3 : this.drift > 1.4 ? 2 : this.drift > 0.6 ? 1 : 0;
+      if (lvl > this.driftLvl) {
+        this.driftLvl = lvl; SFX.pop(3 + lvl * 2);
+        if (lvl === 1 && !g.stats.raceDrift) { g.stats.raceDrift = 1; this.tell(tr('✨ Drift! Tahan beloknya… lalu lepas!', '✨ A drift! Hold the turn… then let go!'), 2); }
+      }
+      if (lvl && Math.random() < 0.8) {
+        const c = [0x56b6ff, 0xffa23a, 0xff6fd8][lvl - 1], bx = me.x - Math.sin(me.yaw) * 0.9, bz = me.z - Math.cos(me.yaw) * 0.9, rx = Math.cos(me.yaw) * 0.55, rz = -Math.sin(me.yaw) * 0.55;
+        g.fx.sparkle(bx + rx, this.y + 0.15, bz + rz, 1, c, 1.3); g.fx.sparkle(bx - rx, this.y + 0.15, bz - rz, 1, c, 1.3);
+      }
+    } else if (this.driftSide) {
+      if (this.driftLvl) {
+        this.boostT = Math.max(this.boostT, [0, 0.7, 1.1, 1.6][this.driftLvl]); SFX.pop(7);
+        g.fx.sparkle(me.x - Math.sin(me.yaw), this.y + 0.4, me.z - Math.cos(me.yaw), 10, [0x56b6ff, 0xffa23a, 0xff6fd8][this.driftLvl - 1], 2.2);
+        if (this.driftLvl >= 2 && this.t - this.calloutAt > 3) { this.calloutAt = this.t; this.tell(this.driftLvl === 3 ? tr('🌈 Super drift!', '🌈 Super drift!') : tr('🔥 Drift turbo!', '🔥 Drift boost!'), 0); }
+      }
+      this.drift = 0; this.driftSide = 0; this.driftLvl = 0;
+    }
+    // the kart's body swings out a little while it drifts
+    me.slide = (me.slide ?? 0) + ((this.driftSide ? -this.driftSide * (this.driftLvl ? 0.42 : 0.22) : 0) - (me.slide ?? 0)) * Math.min(1, dt * 8);
+  }
+  /** the engine's hum, the speed lines at the edges of the screen, and dust (or snow, or sand) from the wheels */
+  private speedStep(me: Kart, dust: number) {
+    const boosting = this.boostT > 0 || this.rocketT > 0, v = Math.min(1.4, me.v / MAX);
+    RaceAudio.engine(Math.min(1, v), boosting);
+    this.speedLines(this.phase === 'go' ? Math.max(0, (v - 0.82) * 2.4) * 0.5 + (boosting ? 0.5 : 0) : 0);
+    if (me.v > 6 && this.hop === 0 && Math.random() < (boosting ? 0.7 : 0.35)) {
+      const bx = me.x - Math.sin(me.yaw) * 1.0, bz = me.z - Math.cos(me.yaw) * 1.0, side = (Math.random() < 0.5 ? -1 : 1) * 0.55;
+      this.g.fx.sparkle(bx + Math.cos(me.yaw) * side, this.y + 0.15, bz - Math.sin(me.yaw) * side, 1, dust, 0.7);
+    }
+  }
+  /** the speed lines: streaks round the edge of the screen (0 = none) */
+  private speedLines(o: number) {
+    let el = Race.speedEl;
+    if (!el) { if (!o || typeof document === 'undefined') return; el = Race.speedEl = document.createElement('div'); el.id = 'raceSpeed'; document.body.appendChild(el); }
+    el.style.opacity = String(Math.min(0.85, o));
+  }
+  /** over the line: remember the order and the time, then slow motion */
+  private crossLine() {
+    const g = this.g;
+    this.finalOrder = this.order(); this.finalTime = this.t;
+    this.phase = 'finish'; this.finT = 0; this.bannerT = 0;
+    const place = this.finalOrder.indexOf(0) + 1;
+    g.ui.raceCount(place === 1 ? tr('🏁 MENANG!', '🏁 YOU WIN!') : '🏁 FINISH!');
+    SFX.quest(); RaceAudio.cheer(); RaceAudio.hurry(false);
+    g.fx.sparkle(this.karts[0].x, this.y + 1.2, this.karts[0].z, 24, 0xffffff, 3);
+  }
+  /** the replay of your best jump: played back at half speed, seen from the side */
+  private replayStep(dt: number) {
+    const f = this.bestJump!, me = this.karts[0];
+    this.finT += dt;
+    for (const k of this.karts.slice(1)) k.obj.visible = false; // (just you, flying)
+    if (this.finT > 1.3 && this.finT - dt <= 1.3) this.g.ui.raceCount(null);
+    const rt = this.finT * 0.5, last = f[f.length - 1];
+    let fr = f[0]; for (const x of f) { if (x.t > rt) break; fr = x; }
+    me.x = fr.x; me.z = fr.z; me.yaw = fr.yaw; this.hop = fr.hop; this.hopT = fr.hopT;
+    this.place();
+    if (rt > last.t + 0.35) this.toPodium();
+  }
+  /** the podium beside the finish line: the first three on their steps, everyone else behind, fireworks */
+  private toPodium() {
+    const g = this.g, tk = this.tk, order = this.finalOrder ?? this.order();
+    this.phase = 'podium'; this.finT = 0; this.fireAt = this.t - 1;
+    this.hop = 0; this.hopT = 0; this.speedLines(0);
+    const P = tk.pointAt(9, 0), x = this.cx + P.x, z = this.cz + P.z, fx = Math.sin(P.yaw), fz = Math.cos(P.yaw), rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
+    this.podiumAt.set(x, this.y, z); this.podiumYaw = P.yaw;
+    this.clearPodium();
+    const grp = this.podium = new THREE.Group();
+    const STEP = [[0, 1.0, 0xffd54a], [-2.5, 0.65, 0xdfe4ec], [2.5, 0.4, 0xdc9a5e]] as const;
+    STEP.forEach(([off, h, col], i) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(2.4, h, 2.4), new THREE.MeshLambertMaterial({ color: col, emissive: col, emissiveIntensity: 0.18 }));
+      m.position.set(x + rx * off, this.y + h / 2, z + rz * off); m.rotation.y = P.yaw; grp.add(m);
+      const n = numberTile(i + 1); n.position.set(x + rx * off - fx * 1.21, this.y + h / 2, z + rz * off - fz * 1.21); n.rotation.y = P.yaw + Math.PI; n.scale.setScalar(Math.min(1, h / 0.75)); grp.add(n);
+    });
+    g.scene.add(grp);
+    order.forEach((ki, place) => {
+      const k = this.karts[ki]; if (!k) return;
+      k.spin = 0; k.slide = 0; k.v = 0; k.yaw = P.yaw + Math.PI; k.obj.visible = true; // (facing the camera, back down the track)
+      if (place < 3) { const [off, h] = STEP[place]; k.x = x + rx * off; k.z = z + rz * off; k.lift = h; }
+      else { const off = (place - 4) * 2.6; k.x = x + rx * off + fx * 4; k.z = z + rz * off + fz * 4; k.lift = 0; }
+    });
+    const place = order.indexOf(0) + 1;
+    g.ui.raceCount(place === 1 ? tr('🏆 JUARA 1!', '🏆 1st PLACE!') : `🏁 ${nthPlace(place).toUpperCase()}!`);
+    RaceAudio.stop(); SFX.fanfare(); RaceAudio.cheer(); g.ui.confetti(place === 1 ? 90 : 45); g.ents.mo.celebrate = 3.5;
+    this.place();
+  }
+  private clearPodium() {
+    if (!this.podium) return;
+    this.g.scene.remove(this.podium);
+    this.podium.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } });
+    this.podium = null;
+    for (const k of this.karts) k.lift = 0;
+  }
+
+  /**
+   * The race camera (instead of the walking camera). Before the start it flies round the track and drops in
+   * behind your kart; while racing it follows a moment behind the kart's turns, a little higher and further
+   * back, leaning into bends and widening with speed; over the line it swings round in slow motion; then the
+   * jump replay from the side, and the podium.
+   */
+  camera(cam: THREE.PerspectiveCamera): boolean {
+    if (!this.active || !this.karts.length || (this.phase === 'done' && !this.podium)) return false; // (the podium stays in view behind the finish card)
+    const C = this.cam, me = this.karts[0], now = performance.now() / 1000;
+    const dt = C.at ? Math.min(0.1, Math.max(0, now - C.at)) : 0; C.at = now;
+    if (!C.base) C.base = cam.fov;
+    const ky = this.y + this.hop + (me.lift ?? 0), v = Math.min(1.3, me.v / MAX), boosting = this.boostT > 0 || this.rocketT > 0;
+    // the camera's heading eases after the way the kart is moving
+    let dy = this.dir - C.yaw; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
+    if (!C.init) { C.yaw = this.dir; dy = 0; }
+    C.yaw += dy * (1 - Math.exp(-dt * 3.6));
+    const behind = (yaw: number, dist: number, h: number, out: THREE.Vector3) => out.set(me.x - Math.sin(yaw) * dist, ky + h, me.z - Math.cos(yaw) * dist);
+    const pos = new THREE.Vector3(), look = new THREE.Vector3();
+    let fov = C.base + 6 * v + (boosting ? 9 : 0), roll = 0, snap = false;
+    if (this.phase === 'intro') {
+      // a sweep round the track from high up, then down behind your kart
+      const u = Math.min(1, this.introT / INTRO), k = smooth(Math.max(0, (u - 0.62) / 0.38));
+      const R = this.tk.half * 0.55 + this.tk.R; // (close and low enough to see the track through the haze)
+      behind(C.yaw, 6.2, 2.9, look); const aEnd = Math.atan2(look.z - this.cz, look.x - this.cx);
+      const a = aEnd - 2.4 * (1 - smooth(u)), h = 11 - 5 * u;
+      pos.set(this.cx + Math.cos(a) * R, this.y + h, this.cz + Math.sin(a) * R);
+      const lk = new THREE.Vector3(this.cx + (me.x - this.cx) * u * 0.6, this.y + 1, this.cz + (me.z - this.cz) * u * 0.6);
+      behind(C.yaw, 6.2, 2.9, look); pos.lerp(look, k);
+      look.set(me.x + Math.sin(C.yaw) * 5, ky + 1.2, me.z + Math.cos(C.yaw) * 5); lk.lerp(look, k); look.copy(lk);
+      fov = C.base; snap = true;
+    } else if (this.phase === 'replay') {
+      behind(me.yaw + Math.PI / 2, 6, 1.2, pos); look.set(me.x, ky + 0.6, me.z); fov = C.base - 6; snap = !C.init;
+    } else if (this.phase === 'podium' || this.phase === 'done') {
+      const P = this.podiumAt, fy = this.podiumYaw;
+      pos.set(P.x - Math.sin(fy) * 9, P.y + 3.4, P.z - Math.cos(fy) * 9); look.set(P.x, P.y + 1.3, P.z); fov = C.base - 4;
+    } else if (this.phase === 'finish') {
+      // slow motion: swing round to the front of the kart
+      const sw = smooth(Math.min(1, this.finT / SLOWMO)) * 2.3;
+      behind(C.yaw + sw, 5.6 - sw * 0.5, 2.3, pos); look.set(me.x, ky + 0.8, me.z); fov = C.base + 2;
+    } else {
+      const dist = 6.2 + 0.9 * v + (boosting ? 0.7 : 0);
+      behind(C.yaw, dist, 2.9, pos);
+      look.set(me.x + Math.sin(C.yaw) * 5, ky + 1.2, me.z + Math.cos(C.yaw) * 5);
+      roll = -this.steer * 0.05 * Math.min(1, v) + (this.driftSide ? -this.driftSide * 0.035 : 0);
+    }
+    // not inside a hill or a wall: come in closer
+    const dir = pos.clone().sub(look), len = dir.length(); dir.normalize();
+    for (let s = 1; s < len; s += 0.4) {
+      const q = look.clone().addScaledVector(dir, s);
+      if (this.g.world.solidAt(Math.floor(q.x), Math.floor(q.y), Math.floor(q.z))) { pos.copy(look).addScaledVector(dir, Math.max(1, s - 0.5)); break; }
+    }
+    if (!C.init || snap) { C.pos.copy(pos); C.look.copy(look); C.fov = fov; C.init = true; }
+    else { const k = 1 - Math.exp(-dt * 9); C.pos.lerp(pos, k); C.look.lerp(look, k); }
+    C.fov += (fov - C.fov) * (1 - Math.exp(-dt * 4)); C.roll += (roll - C.roll) * (1 - Math.exp(-dt * 6));
+    C.shake = Math.max(0, C.shake - dt * 1.4);
+    const sh = C.shake * C.shake;
+    cam.position.copy(C.pos).add(new THREE.Vector3((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh));
+    cam.up.set(0, 1, 0); cam.lookAt(C.look); cam.rotateZ(C.roll);
+    if (Math.abs(cam.fov - C.fov) > 0.05) { cam.fov = C.fov; cam.updateProjectionMatrix(); }
     return true;
   }
 
@@ -643,29 +873,30 @@ export class Race {
   private place() {
     const g = this.g, wob = Math.sin(performance.now() / 90) * 0.02;
     for (const [i, k] of this.karts.entries()) {
-      const up = i === 0 ? this.hop : 0;
-      k.obj.position.set(k.x, this.y + 0.02 + up + (k.v > 1 ? wob : 0), k.z); k.obj.rotation.y = k.yaw + (k.spin ? k.spin * 10 : 0);
+      const up = (i === 0 ? this.hop : 0) + (k.lift ?? 0);
+      k.obj.position.set(k.x, this.y + 0.02 + up + (k.v > 1 && !k.lift ? wob : 0), k.z); k.obj.rotation.y = k.yaw + (k.spin ? k.spin * 10 : 0) + (k.slide ?? 0);
       k.obj.rotation.x = i === 0 && this.hopT > 0 ? -0.18 * Math.cos(Math.PI * (1 - this.hopT / 0.95)) : 0;
       const wheels = k.obj.userData.wheels as THREE.Mesh[] | undefined; wheels?.forEach(w => (w.rotation.x += k.v * 0.05));
-      if (i === 1) { const seat = g.ents.mo.seat; if (seat) { seat.pos.set(k.x, this.y - 0.15, k.z); seat.yaw = k.yaw; } }
+      if (i === 1) { const seat = g.ents.mo.seat; if (seat) { seat.pos.set(k.x, this.y - 0.15 + (k.lift ?? 0), k.z); seat.yaw = k.yaw; } }
     }
     // ⭐: your kart flashes through the colours of the rainbow
     const me = this.karts[0], body = me?.obj.userData.body as THREE.MeshLambertMaterial | undefined;
     if (body) { if (this.starT > 0) { body.emissive.setHSL((this.t * 1.5) % 1, 1, 0.45); } else body.emissive.setRGB(0, 0, 0); }
     const p = g.player;
-    p.pos.set(me.x, this.y + 0.05 + this.hop, me.z); p.vel.set(0, 0, 0); p.visY = p.pos.y; p.onGround = true; p.speed = 0;
+    p.pos.set(me.x, this.y + 0.05 + this.hop + (me.lift ?? 0), me.z); p.vel.set(0, 0, 0); p.visY = p.pos.y; p.onGround = true; p.speed = 0;
     p.yaw = me.yaw + Math.PI; // the camera looks the way you drive
   }
 
   private finish(quit: boolean) {
-    const g = this.g, order = this.order(), place = order.indexOf(0) + 1, time = this.t, st0 = g.stats;
+    const g = this.g, order = this.finalOrder ?? this.order(), place = order.indexOf(0) + 1, time = this.finalOrder ? this.finalTime : this.t, st0 = g.stats;
     this.phase = 'done';
     g.ui.raceHud(null); g.ui.raceCount(null); g.ui.raceItem(null);
+    RaceAudio.stop(); this.speedLines(0);
     if (quit) this.sum = null; else this.flushSum(); // (leaving: no sum read out as you go)
     let ended = false;
     const end = () => {
       if (ended) return; ended = true;
-      this.clearCoins(); this.clearTrack(); this.clearLetters();
+      this.clearCoins(); this.clearTrack(); this.clearLetters(); this.clearPodium();
       for (const k of this.karts) dropKart(g.scene, k.obj, k.rig);
       this.karts = []; this.active = false;
       g.ents.mo.seat = null;
@@ -699,6 +930,16 @@ export class Race {
     });
     g.checkQuests(); g.saveSoon();
   }
+}
+
+const smooth = (x: number) => x * x * (3 - 2 * x);
+/** a number on the front of a podium step */
+function numberTile(n: number) {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d')!; x.fillStyle = '#ffffff'; x.font = '900 52px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(String(n), 32, 36);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.8), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+  return m;
 }
 
 /** 1st, 2nd… / ke-1, ke-2… */

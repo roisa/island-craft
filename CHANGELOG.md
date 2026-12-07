@@ -5,6 +5,30 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Go-kart racing, part 1: a smooth chase camera, drifting, and a big finish
+
+- **Chase camera:** the race has its own camera. It follows a moment behind the kart's turns (small wobbles
+  no longer swing the screen), sits a little higher and further back, leans into bends, widens with speed
+  and on a boost, and shakes gently on a landing or a bump. It moves in closer rather than go inside a hill.
+- **Calmer steering:** the joystick is eased, so the kart turns smoothly instead of jerking.
+- **Speed you can feel:** a soft engine hum that rises with speed, speed lines round the edge of the
+  screen at top speed and on a boost, and dust (or snow, or sand) from the wheels.
+- **Drifting:** hold a turn round a bend at speed and sparks fly from the back wheels (blue, then orange,
+  then pink); let go for a drift boost. Baby Mo explains it the first time. Nothing goes wrong without it.
+- **Race music:** bouncy race music (the calm music rests meanwhile), faster on the final lap, with a
+  crowd cheer, a "Final lap! Go, go, go!" from Baby Mo, and a cheer at the line.
+- **Flyover:** before the countdown the camera sweeps round the track and drops in behind your kart
+  (a tap or Space skips it).
+- **The finish:** slow motion over the line as the camera swings round to the front, then a replay of
+  your best jump from the side, then a podium (gold, silver and bronze steps, the first three on them,
+  everyone else behind), fireworks and confetti; the finish card comes up over the podium. A tap skips.
+- **Also:** lines with ﷺ (the bird's nest hadith, the du'a before sleeping, the deed hadiths…) were taken
+  for Arabic and read by the device; they are now Indonesian/English lines on the voice list, with ﷺ said
+  in words.
+- Tested: unit tests; the desktop smoke test (the flyover, and on the Snow and Desert tracks the slow
+  motion and the podium before the finish card); screenshots of the flyover, the chase camera, a drift,
+  a boost, the finish, the jump replay and the podium.
+
 ### A living island: wind, waves, footprints and the sounds of the day
 
 - **Wind:** grass, flowers and crops bend in rolling gusts and the leaves rustle; more on a windy day and in

@@ -548,3 +548,14 @@ body.acting #dzikir { top: auto; bottom: calc(22px + var(--safe-b)); }
 .seaBook .sc b { display: block; font-size: 14px; }
 .seaBook .sc small { display: block; font-size: 12px; line-height: 1.25; }
 .seaVerse { font-size: 13px; font-style: italic; margin: 4px 0 8px; }
+
+/* go-kart race: speed lines round the edge of the screen (at top speed and on a boost) */
+#raceSpeed {
+  position: fixed; inset: -4%; pointer-events: none; z-index: 4; opacity: 0; transition: opacity .25s;
+  background: repeating-conic-gradient(from 0deg at 50% 52%, rgba(255,255,255,.75) 0deg .5deg, transparent .5deg 6.5deg);
+  -webkit-mask-image: radial-gradient(ellipse 62% 58% at 50% 52%, transparent 55%, #000 100%);
+  mask-image: radial-gradient(ellipse 62% 58% at 50% 52%, transparent 55%, #000 100%);
+  animation: raceSpeed .16s linear infinite;
+}
+@keyframes raceSpeed { from { transform: scale(1) rotate(0deg); } to { transform: scale(1.05) rotate(1.2deg); } }
+body:not(.racing) #raceSpeed { display: none; }

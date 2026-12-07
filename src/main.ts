@@ -1515,7 +1515,7 @@ export class Game {
     const ax = inp.axis();
     // while riding only the ✋ Use button gets you off; a tap on the world (looking around) doesn't
     if (this.fun.riding) { inp.tapAt = null; if (inp.takeUse()) this.fun.dismount(); }
-    if (this.race?.active) { inp.tapAt = null; if (inp.takeUse()) this.race.quit(); }
+    if (this.race?.active) { const tap = !!inp.tapAt; inp.tapAt = null; const use = inp.takeUse(); if ((tap || use) && this.race.skip()) { /* (a tap skips the flyover or the finish) */ } else if (use) this.race.quit(); }
     // tennis: ✋ or a tap anywhere on the world swings the racket
     if (this.tennis?.active) { const tap = !!inp.tapAt; inp.tapAt = null; if (inp.takeUse() || tap) this.tennis.swing(); }
     const act = this.playing;
@@ -2733,6 +2733,7 @@ export class Game {
     if (!this.baseFov) this.baseFov = this.camera.fov;
     if (this.prayScene) { this.prayCamera(); return; }
     if (this.playing?.camera?.(this.camera)) return;
+    if (this.race?.active && this.race.camera(this.camera)) return; // (the race's own chase camera)
     if (this.camera.fov !== this.baseFov) { this.camera.fov = this.baseFov; this.camera.updateProjectionMatrix(); }
     document.body.classList.toggle('praying-together', this.prayingTogether);
     if (this.prayingTogether && this.prayingPose) {

@@ -22,7 +22,7 @@ function tone(freq: number, dur: number, type: OscillatorType = 'sine', peak = 0
   o.connect(g); g.connect(dest ?? c.destination);
   o.start(t0); o.stop(t0 + dur + 0.05);
 }
-function noise(dur: number, peak: number, freq = 900, delay = 0, type: BiquadFilterType = 'lowpass', q = 0.7) {
+function noise(dur: number, peak: number, freq = 900, delay = 0, type: BiquadFilterType = 'lowpass', q = 0.7, dest?: AudioNode) {
   const c = actx(); if (!c) return;
   const n = Math.max(1, Math.round(c.sampleRate * dur));
   const buf = c.createBuffer(1, n, c.sampleRate);
@@ -31,7 +31,7 @@ function noise(dur: number, peak: number, freq = 900, delay = 0, type: BiquadFil
   const s = c.createBufferSource(); s.buffer = buf;
   const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
   const g = c.createGain(); g.gain.value = peak;
-  s.connect(f); f.connect(g); g.connect(c.destination);
+  s.connect(f); f.connect(g); g.connect(dest ?? c.destination);
   s.start(c.currentTime + delay);
 }
 
@@ -256,7 +256,7 @@ export function haptic(p: number | number[]) { try { navigator.vibrate?.(p); } c
 
 // ---- calm generative music (pentatonic, different mood at night) --------------
 export const Music = (() => {
-  let master: GainNode | null = null, timer = 0, night = false, running = false;
+  let master: GainNode | null = null, timer = 0, night = false, running = false, quiet = false;
   const DAY = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33];
   const NIGHT = [220.0, 261.63, 293.66, 329.63, 392.0, 440.0];
   function ensure() {
@@ -285,16 +285,22 @@ export const Music = (() => {
       }
     },
     setNight(v: boolean) { night = v; },
+    /** silent while the race music plays (back when the race ends) */
+    quiet(on: boolean) {
+      quiet = on;
+      if (!master || !ctx || !running) return;
+      master.gain.setTargetAtTime(on ? 0 : 0.5, ctx.currentTime, on ? 0.3 : 1.2);
+    },
     /** softer while Baby Mo speaks, so his voice is clear (back up when he's done) */
     hush(on: boolean) {
-      if (!master || !ctx || !running) return;
+      if (!master || !ctx || !running || quiet) return;
       master.gain.setTargetAtTime(on ? 0.15 : 0.5, ctx.currentTime, on ? 0.15 : 0.8);
     },
     /** quieter for a while (the adhan) */
     duck(secs: number) {
       if (!master || !ctx || !running) return;
       master.gain.setTargetAtTime(0.04, ctx.currentTime, 0.3);
-      setTimeout(() => { if (running && master && ctx) master.gain.setTargetAtTime(0.5, ctx.currentTime, 1.5); }, secs * 1000);
+      setTimeout(() => { if (running && master && ctx && !quiet) master.gain.setTargetAtTime(0.5, ctx.currentTime, 1.5); }, secs * 1000);
     },
   };
 })();
@@ -385,6 +391,66 @@ export function adhan(): number {
   Music.duck(secs + 1);
   return secs;
 }
+
+// ---- the go-kart race: a soft engine hum that follows your speed, and bouncy race music --------
+// (synthesized like everything else; the calm music rests while it plays, and the final lap is faster)
+export const RaceAudio = (() => {
+  let eng: { o1: OscillatorNode; o2: OscillatorNode; f: BiquadFilterNode; g: GainNode } | null = null;
+  let bus: GainNode | null = null, timer = 0, beat = 0, fast = false, playing = false, idle = 0;
+  const BASS = [130.81, 130.81, 196.0, 130.81, 174.61, 174.61, 196.0, 220.0]; // C C G C F F G A (one per bar)
+  const TUNE = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 783.99];
+  function tick() {
+    if (!playing || !bus || !ctx) return;
+    const b = beat++, bar = Math.floor(b / 8) % 8, s = b % 8;
+    if (s === 0 || s === 4) tone(62, 0.16, 'sine', 0.22, 0, bus); // kick
+    if (s === 2 || s === 6) noise(0.09, 0.08, 1800, 0, 'bandpass', 0.9, bus); // clap
+    noise(0.03, s % 2 ? 0.035 : 0.02, 7000, 0, 'highpass', 0.7, bus); // hi-hat
+    if (s % 2 === 0) tone(BASS[bar] / 2, 0.2, 'triangle', 0.09, 0, bus);
+    if (s === 0 || s === 3 || s === 6 || (fast && s === 7)) tone(TUNE[(bar + s) % 8], 0.16, 'square', 0.022, 0, bus);
+    timer = window.setTimeout(tick, (60 / (fast ? 156 : 132) / 2) * 1000);
+  }
+  return {
+    start() {
+      const c = actx(); if (!c) return;
+      this.stop();
+      if (audioState.sfx) {
+        const o1 = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+        o1.type = 'sawtooth'; o2.type = 'square'; o1.frequency.value = 60; o2.frequency.value = 30.5;
+        f.type = 'lowpass'; f.frequency.value = 420; g.gain.value = 0;
+        o1.connect(f); o2.connect(f); f.connect(g); g.connect(c.destination); o1.start(); o2.start();
+        eng = { o1, o2, f, g };
+      }
+      if (audioState.music) {
+        bus = c.createGain(); bus.gain.value = 0.55; bus.connect(c.destination);
+        playing = true; beat = 0; fast = false; Music.quiet(true); tick();
+      }
+    },
+    /** every frame: speed 0–1, and whether a boost is on */
+    engine(v: number, boost: boolean) {
+      if (!eng || !ctx) return;
+      const t = ctx.currentTime, f = 55 + v * 85 + (boost ? 28 : 0);
+      eng.o1.frequency.setTargetAtTime(f, t, 0.08); eng.o2.frequency.setTargetAtTime(f / 2 + 0.5, t, 0.08);
+      eng.f.frequency.setTargetAtTime(380 + v * 520 + (boost ? 300 : 0), t, 0.1);
+      eng.g.gain.setTargetAtTime(0.018 + v * 0.02, t, 0.1);
+      // (no update for a moment, e.g. a card paused the race: the hum fades away)
+      clearTimeout(idle); idle = window.setTimeout(() => { if (eng && ctx) eng.g.gain.setTargetAtTime(0, ctx.currentTime, 0.15); }, 300);
+    },
+    /** the final lap: faster music */
+    hurry(on: boolean) { fast = on; },
+    stop() {
+      playing = false; clearTimeout(timer); clearTimeout(idle);
+      if (eng && ctx) { const e = eng, t = ctx.currentTime; e.g.gain.setTargetAtTime(0, t, 0.1); setTimeout(() => { try { e.o1.stop(); e.o2.stop(); e.g.disconnect(); } catch { /* gone */ } }, 500); }
+      eng = null;
+      if (bus && ctx) { const b = bus; b.gain.setTargetAtTime(0, ctx.currentTime, 0.2); setTimeout(() => b.disconnect(), 800); }
+      bus = null; Music.quiet(false);
+    },
+    /** a crowd cheering (a swell of noise, like many voices) */
+    cheer() {
+      if (!audioState.sfx) return;
+      for (let i = 0; i < 3; i++) noise(1.4 - i * 0.3, 0.07, 900 + i * 600, i * 0.12, 'bandpass', 0.6);
+    },
+  };
+})();
 
 // ---- speech ------------------------------------------------------------------
 // ---------- Baby Mo's recorded voice ----------

@@ -498,6 +498,9 @@ async function run(name) {
       for (let i = 0; i < 60; i++) { const pend = await g(() => __game.world.update(__game.player.pos.x, __game.player.pos.z, 40)); if (pend === 0) break; await p.waitForTimeout(200); }
       await p.waitForFunction(() => !document.querySelector('#bRace').classList.contains('hidden') || (__game.ui.closeAllModals(), false), null, { timeout: 10000, polling: 300 });
       await g(() => document.querySelector('#bRace').click());
+      // first the camera flies over the track (a tap skips it), then the countdown
+      const intro = await g(() => ({ phase: __game.race.phase, cam: __game.race.camera(__game.camera) }));
+      if (intro.phase !== 'intro' || !intro.cam) throw new Error('no flyover: ' + JSON.stringify(intro));
       await p.waitForFunction(() => __game.race.phase === 'go' || (__game.ui.closeAllModals(), false), null, { timeout: 30000, polling: 200 });
       // after GO the kart drives by itself: it gets round the track
       await p.waitForFunction(() => __game.race.total > 25 || (__game.ui.closeAllModals(), false), null, { timeout: 45000, polling: 300 });
@@ -576,14 +579,15 @@ async function run(name) {
           res.popped = L.fly === -1 && !L.mesh.visible;
           res.read = R.read; res.set = R.set.slice(); res.said = window.__said; res.letters = R.letters.length;
           R.total = R.laps * R.tk.LAP - 1; const fin = R.tk.pointAt(1, 0); me.x = R.cx + fin.x; me.z = R.cz + fin.z; R.prevS = R.tk.progressOf(fin.x - 0.01, fin.z) - 1.5; // (a step and a half back: the next frame carries you over the line, whether the kart rolls on or not)
-          for (let i = 0; i < 40 && R.phase !== 'done'; i++) { if (G.ui.isOpen() && R.phase !== 'done') G.ui.closeAllModals(); await wait(100); } // (a card popping up would pause the race)
+          // over the line: slow motion (and the jump replay), the podium, then the finish card
+          for (let i = 0; i < 200 && R.phase !== 'done'; i++) { if (R.phase === 'finish' || R.phase === 'replay') res.slowmo = true; if (R.phase === 'podium') res.podium = !!R.podium && R.karts.filter(k => k.lift > 0).length === 3; if (G.ui.isOpen() && R.phase !== 'done') G.ui.closeAllModals(); await wait(100); } // (a card popping up would pause the race)
           res.done = R.phase === 'done';
           res.dialog = (document.querySelector('.veil.on .who')?.textContent || '').slice(0, 40);
           return res;
         }, kind);
         await g(() => { const G = __game; G.ui.closeAllModals(); });
         const after = await g(k => { const R = __game.races.find(r => r.kind === k); return { active: R.active, boxes: R.boxes.length, item: R.item }; }, kind);
-        if (!r.race || !r.item || !r.btn || !r.spun || !r.patch || !r.done || after.active || after.boxes || r.read < 1 || !r.flew || !r.popped || r.letters !== 4 || r.set.length !== 4) throw new Error(JSON.stringify({ kind, r, after }));
+        if (!r.race || !r.item || !r.btn || !r.spun || !r.patch || !r.done || !r.slowmo || !r.podium || after.active || after.boxes || r.read < 1 || !r.flew || !r.popped || r.letters !== 4 || r.set.length !== 4) throw new Error(JSON.stringify({ kind, r, after }));
         out[kind] = { ...r, ...after };
       }
       // the next race brings the next four letters
