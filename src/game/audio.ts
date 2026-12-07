@@ -396,7 +396,7 @@ import CLIPS from './voice-manifest.json';
 import GAME_CLIPS from './voice-manifest.game.json'; // (clips made for the game itself: tools/voice/cloudshell.sh)
 import REC_CLIPS from './voice-manifest.rec.json'; // (real-voice recordings from the recording page, rekam/: they win)
 import FIX_CLIPS from './voice-manifest.fix.json'; // (the app's letter clips with their silence cut; "" = a broken near-silent clip)
-import { voiceKey, trKey, spellings, mergeClips, sentences } from './voicekey';
+import { voiceKey, trKey, spellings, mergeClips, sentences, spoken } from './voicekey';
 const CLIP = mergeClips(GAME_CLIPS as Record<string, string>, CLIPS as Record<string, string>, FIX_CLIPS as Record<string, string>, REC_CLIPS as Record<string, string>);
 /** the clip for a line said in `lang` (Arabic text finds the Arabic clip), or for an Arabic word's Latin name */
 export function clipFor(text: string, lang: string, latin?: string): string | null {
@@ -495,7 +495,7 @@ export const Speech = {
   /** one sentence in the device's voice, then `done` (also when there's no voice for it, or it fails) */
   ttsPart(text: string, lang: 'id' | 'en', force: boolean, done: () => void) {
     const v = 'speechSynthesis' in window ? (lang === 'id' ? this.id : this.voices.find(x => /^en/i.test(x.lang)) || null) : null;
-    const clean = text.replace(/<[^>]+>/g, ' ').replace(/[^\p{L}\p{N}\s,.!?'’-]/gu, '').replace(/\s+/g, ' ').trim();
+    const clean = spoken(text, lang).replace(/<[^>]+>/g, ' ').replace(/[^\p{L}\p{N}\s,.!?'’‘-]/gu, '').replace(/\s+/g, ' ').trim();
     if ((!v && !force) || !clean || !('speechSynthesis' in window)) { done(); return; }
     let over = false; const end = () => { if (!over) { over = true; done(); } };
     const u = new SpeechSynthesisUtterance(clean);
@@ -509,7 +509,7 @@ export const Speech = {
     const v = lang === 'id' ? this.id : this.voices.find(x => /^en/i.test(x.lang)) || null;
     if (!v && !force) return;
     this.stop();
-    const clean = text.replace(/<[^>]+>/g, ' ').replace(/[^\p{L}\p{N}\s,.!?'’-]/gu, '').replace(/\s+/g, ' ').trim();
+    const clean = spoken(text, lang).replace(/<[^>]+>/g, ' ').replace(/[^\p{L}\p{N}\s,.!?'’‘-]/gu, '').replace(/\s+/g, ' ').trim();
     if (!clean) return;
     this.mark(prio, clean);
     const u = new SpeechSynthesisUtterance(clean);

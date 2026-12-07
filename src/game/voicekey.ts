@@ -26,9 +26,20 @@ export function trKey(t: string): string {
   try { s = s.normalize('NFD'); } catch { /* old engines */ }
   return 'tr|' + s.replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 }
+/** ﷺ and ﷻ: honorifics written inside Indonesian and English lines (they don't make the line Arabic) */
+const HONOR = /[\uFDFA\uFDFB]/g;
+/**
+ * The words to say for a line in Indonesian or English: ﷺ read out as “shallallahu ‘alaihi wasallam” /
+ * “peace be upon him”, ﷻ as “subhanahu wa ta‘ala” (for the voice generator and the device's voice).
+ */
+export function spoken(text: string, lang: string): string {
+  if (lang === 'ar' || !/[\uFDFA\uFDFB]/.test(text)) return text;
+  const pbuh = lang === 'id' ? ' shallallahu ‘alaihi wasallam' : ', peace be upon him,', swt = lang === 'id' ? ' subhanahu wa ta‘ala' : ', glorified and exalted is He,';
+  return text.replace(/\s*\uFDFA/g, pbuh).replace(/\s*\uFDFB/g, swt).replace(/,(\s*[.!?,;:…])/g, '$1').replace(/,(\s*)$/, '$1');
+}
 /** the key for a line said in `lang` (Arabic text is always "ar") */
 export function voiceKey(text: string, lang: 'en' | 'id' | string): string {
-  const l = AR.test(String(text || '')) ? 'ar' : lang;
+  const l = AR.test(String(text || '').replace(HONOR, '')) ? 'ar' : lang;
   return l + '|' + normText(text, l);
 }
 

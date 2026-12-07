@@ -92,3 +92,15 @@ describe("Baby Mo's guidance on the recording page, played sentence by sentence"
     for (const r of mo) expect(M[r.ks[0]]).toBeUndefined();
   });
 });
+
+describe('ﷺ inside an Indonesian or English line', () => {
+  it('keeps the line in its own language (so its clip is found), and says ﷺ in words', async () => {
+    const { voiceKey, spoken } = await import('../../src/game/voicekey');
+    expect(voiceKey('The Prophet ﷺ taught us not to take baby birds from their mother.', 'en')).toBe('en|the prophet ﷺ taught us not to take baby birds from their mother');
+    expect(voiceKey('Rasulullah ﷺ menjawab: “Air.”', 'id').startsWith('id|')).toBe(true);
+    expect(voiceKey('بِسْمِ اللّٰهِ', 'en').startsWith('ar|')).toBe(true);
+    expect(spoken('The Prophet ﷺ taught us.', 'en')).toBe('The Prophet, peace be upon him, taught us.');
+    expect(spoken('Kata Nabi ﷺ.', 'id')).toBe('Kata Nabi shallallahu ‘alaihi wasallam.');
+    expect(spoken('Allah ﷻ loves you!', 'en')).toBe('Allah, glorified and exalted is He, loves you!');
+  });
+});

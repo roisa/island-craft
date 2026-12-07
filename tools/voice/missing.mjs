@@ -3,7 +3,7 @@
 //   npx vite-node tools/voice/missing.mjs > tools/voice/missing.tsv
 // tools/voice/cloudshell.sh makes the clips (same voice as the Baby Mo app) into public/voice/game-*.mp3
 // and src/game/voice-manifest.game.json (the ayat too, until a reciter's recording replaces them).
-import { voiceKey, spellings } from '../../src/game/voicekey';
+import { voiceKey, spellings, spoken } from '../../src/game/voicekey';
 import { lessons, WORDS, SURAHS } from '../../src/game/iqro';
 import { DUAS } from '../../src/content';
 import { LETTERS } from '../../src/world/blocks';
@@ -29,7 +29,7 @@ for (const s of SURAHS) s.ayat.forEach((a, i) => want(`ayah ${s.name} ${i + 1}`,
 for (const [id, d] of Object.entries(DUAS)) want(`dua ${id}`, d.ar, d.lat ?? '');
 // Baby Mo's guidance in Indonesian and English (made with the app's id-ID / en-US voice; a recording wins)
 const REC = (() => { try { return JSON.parse(fs.readFileSync(new URL('../../src/game/voice-manifest.rec.json', import.meta.url), 'utf8')); } catch { return {}; } })();
-for (const L of moLines(k => has(k) || REC[k])) rows.set(L.k, ['mo-' + L.lang, L.t, '', L.k]);
+for (const L of moLines(k => has(k) || REC[k])) rows.set(L.k, ['mo-' + L.lang, spoken(L.t, L.lang), '', L.k]); // (the key keeps ﷺ; the voice says it in words)
 console.log('kind\tarabic\tlatin\tkey');
 for (const r of rows.values()) console.log(r.join('\t'));
 console.error(`${rows.size} lines without a clip`);
