@@ -5,6 +5,13 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Fix: you sit in your kart in first-person view too
+
+- With the camera set to first person, your kart raced empty (your character is hidden in first person so it
+  doesn't block the view), while the held item floated in front of the kart. A race always has its chase
+  camera behind your kart, so now you're shown in it and the hand is hidden. Tested: desktop smoke (first
+  person in a race: you're there, no hand), and a screenshot on the Desert track.
+
 ### Go-kart racing, part 3: the Snow and Desert tracks' big moments
 
 - **Snow track:** an **ice tunnel** over the home straight (clear ice walls and roof with lanterns set in

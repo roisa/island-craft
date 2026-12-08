@@ -508,10 +508,12 @@ async function run(name) {
       // after GO the kart drives by itself: it gets round the track
       await p.waitForFunction(() => __game.race.total > 25 || (__game.ui.closeAllModals(), false), null, { timeout: 45000, polling: 300 });
       const mid = await g(() => ({ karts: __game.race.karts.length, hud: document.querySelector('#raceHud').innerText.replace(/\s+/g, ' '), moSeat: !!__game.ents.mo.seat }));
+      // in first person too, you sit in your kart (the race's camera is always behind it), and no hand floats in front of it
+      mid.fp = await g(async () => { const G = __game, cam = G.settings.cam; G.settings.cam = 'first'; await new Promise(r => setTimeout(r, 300)); const out = { me: G.avatar.root.visible, hand: G.viewModel.visible }; G.settings.cam = cam; return out; });
       await g(() => document.querySelector('#raceX').click());
       const after = await g(() => ({ active: __game.race.active, karts: __game.race.karts.length, moSeat: !!__game.ents.mo.seat, hud: document.querySelector('#raceHud').classList.contains('hidden') }));
       await g(() => { const G = __game; G.ui.closeAllModals(); G.player.pos.set(0.5, 47, 3.5); });
-      if (mid.karts !== 6 || !mid.moSeat || !/Lap|Putaran/.test(mid.hud) || after.active || after.karts || after.moSeat || !after.hud) throw new Error(JSON.stringify({ mid, after }));
+      if (mid.karts !== 6 || !mid.moSeat || !mid.fp.me || mid.fp.hand || !/Lap|Putaran/.test(mid.hud) || after.active || after.karts || after.moSeat || !after.hud) throw new Error(JSON.stringify({ mid, after }));
       return { mid, after };
     });
     await step('waterfall camp: go there from the map, the campfire grills like a furnace, a stream to fish in', async () => {

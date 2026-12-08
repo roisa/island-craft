@@ -2763,7 +2763,7 @@ export class Game {
   }
   private updateAvatar(dt: number, t: number) {
     const a = this.avatar; if (!a) return;
-    a.root.visible = this.settings.cam === 'third';
+    a.root.visible = this.settings.cam === 'third' || !!this.race?.active; // (a race always has its chase camera behind your kart, so you're in it even in first person)
     const p = this.player;
     a.root.position.set(p.pos.x, p.visY, p.pos.z);
     a.root.rotation.y = p.yaw + Math.PI;
@@ -2817,7 +2817,7 @@ export class Game {
         this.heldFP.rotation.set(0.25, -0.55, 0.05);
       }
     }
-    const fp = this.settings.cam === 'first';
+    const fp = this.settings.cam === 'first' && !this.race?.active;
     this.viewModel.visible = fp && !this.paused;
     const swing = this.mineAnim > 0 ? Math.sin(t * 22) * 0.35 : 0;
     const bob = Math.sin(t * 9) * 0.02 * Math.min(1, this.player.speed / 4) + sw * 0;
