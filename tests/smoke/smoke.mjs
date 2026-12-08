@@ -1038,7 +1038,8 @@ async function run(name) {
         G.ui.closeAllModals(); G.stats.play = { day: 'yesterday', sec: 9999 };
         G.ui.lockScreen(true); const locked = G.ui.locked;
         G.dayKey = 'Mon Jan 01 2001'; G.checkNewDay(); await wait(50);
-        return { locked, after: G.ui.locked, paused: G.paused, sec: G.stats.play.sec, day: G.stats.play.day === new Date().toDateString() };
+        // (still paused only by a pop-up that came up meanwhile, like a place found once the last game ended, is fine: not by the lock)
+        return { locked, after: G.ui.locked, paused: G.paused && !G.ui.isOpen(), sec: G.stats.play.sec, day: G.stats.play.day === new Date().toDateString(), modal: (document.querySelector('.veil.on')?.textContent || '').trim().slice(0, 60) };
       });
       if (!r.locked || r.after || r.paused || r.sec > 1 || !r.day) throw new Error(JSON.stringify(r));
       return r;
