@@ -77,3 +77,13 @@ export function mergeClips(game: Record<string, string>, app: Record<string, str
 export function sentences(text: string, lang: string): string[] {
   return String(text ?? '').replace(/<[^>]+>/g, ' ').split(/(?<=[.!?\u2026])\s+/).map(x => x.trim()).filter(x => normText(x, lang).length > 1);
 }
+
+/**
+ * Pieces of the lines with a number or a letter in them ("6 plus 1 makes 7!", "Today's letters: Ra, Zai, Sin,
+ * Syin."): each piece has its own clip, so the whole line plays in Baby Mo's voice, piece by piece (audio.ts
+ * talk). The letters' names use the Arabic letter clips. [Indonesian, English]
+ */
+export const VOICE_PIECES: [string, string][] = [
+  ['tambah', 'plus'], ['sama dengan', 'makes'], ['Huruf hari ini', 'Today’s letters'], ['putaran', 'laps'],
+  ...Array.from({ length: 201 }, (_, n): [string, string] => [String(n), String(n)]),
+];

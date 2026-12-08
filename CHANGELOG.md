@@ -5,6 +5,15 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Baby Mo's voice for lines with a number or a letter in them
+
+- Lines that change each time ("6 plus 1 makes 7!", "Today’s letters: Ra, Zai, Sin, Syin.", "3 laps.") were
+  read by the device voice. They now play piece by piece in Baby Mo's voice: "6", "plus", "1", "makes", "7";
+  the letters' names use his Arabic letter clips. The pieces (the numbers 0–200 and a few words, in Indonesian
+  and English) are on the Cloud Shell list to make; a line with a piece still missing is read by the device as
+  before. Tested: a unit test (the letters find their clips, a piece without one leaves the whole line to the
+  device, the pieces are on the list) and the desktop smoke test.
+
 ### Fix: you sit in your kart in first-person view too
 
 - With the camera set to first person, your kart raced empty (your character is hidden in first person so it

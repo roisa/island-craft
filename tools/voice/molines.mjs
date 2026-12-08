@@ -16,7 +16,7 @@
 //    (Speech.talk, ui.speak), the lost animals' lines, the wudu/sholat picture guides, landmark and star facts,
 //    the deed hadiths, the bedtime stories, the tennis score calls and the keepy-uppy count (1-20).
 import fs from 'fs';
-import { voiceKey, sentences } from '../../src/game/voicekey';
+import { voiceKey, sentences, VOICE_PIECES } from '../../src/game/voicekey';
 import { playLines } from '../../src/game/playtime';
 import * as EN from '../../src/game/english';
 import { hourWords } from '../../src/game/clock';
@@ -165,6 +165,9 @@ export function moLines(skip = () => false) {
   // the big races, at their times ("The big race is at 4 in the afternoon!")
   const rt = fs.readFileSync('src/game/race.ts', 'utf8').match(/RACE_TIMES\s*=\s*\[([^\]]*)\]/);
   for (const h of (rt ? rt[1].split(',').map(Number) : [])) { const [a, b] = hourWords(h); add(`Balapan besar ${a}!`, `The big race is at ${b}!`, G, true); }
+  // the pieces of the lines with a number or a letter in them ("6 plus 1 makes 7!"), each its own clip
+  // (pushed as they are: a one-digit number is shorter than a sentence)
+  for (const [idT, enT] of VOICE_PIECES) for (const [lang, t] of [['id', idT], ['en', enT]]) { const k = voiceKey(t, lang); if (!seen.has(k) && !skip(k)) { seen.add(k); out.push({ lang, t, k, g: G }); } }
   // the play time, for every minute count the game says
   for (const [idT, enT] of playLines()) add(idT, enT, G);
   return out;

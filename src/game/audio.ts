@@ -463,7 +463,8 @@ import CLIPS from './voice-manifest.json';
 import GAME_CLIPS from './voice-manifest.game.json'; // (clips made for the game itself: tools/voice/cloudshell.sh)
 import REC_CLIPS from './voice-manifest.rec.json'; // (real-voice recordings from the recording page, rekam/: they win)
 import FIX_CLIPS from './voice-manifest.fix.json'; // (the app's letter clips with their silence cut; "" = a broken near-silent clip)
-import { voiceKey, trKey, spellings, mergeClips, sentences, spoken } from './voicekey';
+import { voiceKey, trKey, spellings, mergeClips, sentences, spoken, normText } from './voicekey';
+import { LETTERS } from '../world/blocks';
 const CLIP = mergeClips(GAME_CLIPS as Record<string, string>, CLIPS as Record<string, string>, FIX_CLIPS as Record<string, string>, REC_CLIPS as Record<string, string>);
 /** the clip for a line said in `lang` (Arabic text finds the Arabic clip), or for an Arabic word's Latin name */
 export function clipFor(text: string, lang: string, latin?: string): string | null {
@@ -471,6 +472,29 @@ export function clipFor(text: string, lang: string, latin?: string): string | nu
   for (const t of spellings(text)) if ((f = CLIP[voiceKey(t, lang)])) break;
   f ??= latin ? CLIP[trKey(latin)] : undefined;
   return f ? 'voice/' + f : null;
+}
+/** a letter's name, written the way the lines write it (Ra, Ḥa…), to its Arabic name (its clip says it properly) */
+const LETTER_AR = new Map<string, string>();
+for (const L of LETTERS) { const k = L.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); if (!LETTER_AR.has(L.name.toLowerCase())) LETTER_AR.set(L.name.toLowerCase(), L.ar); if (!LETTER_AR.has(k)) LETTER_AR.set(k, L.ar); }
+/**
+ * A sentence with no clip of its own, made of pieces that have one ("6 plus 1 makes 7!": "6", "plus", "1",
+ * "makes", "7"; "Today's letters: Ra, Zai.": "Today's letters", then the letters' Arabic names): the clips in
+ * order, the longest piece first, or null when a piece has none (then the device reads the sentence).
+ */
+export function pieceClips(text: string, lang: string): string[] | null {
+  const words = text.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean), out: string[] = [];
+  for (let i = 0; i < words.length;) {
+    let n = Math.min(5, words.length - i), u: string | null = null;
+    for (; n >= 1 && !u; n--) {
+      const chunk = words.slice(i, i + n).join(' ');
+      u = clipFor(chunk, lang);
+      if (!u && n === 1) { const ar = LETTER_AR.get(chunk.replace(/[^\p{L}]/gu, '').toLowerCase()); if (ar) u = clipFor(ar, 'ar'); }
+    }
+    if (u) { out.push(u); i += n + 1; continue; }
+    if (normText(words[i]!, lang).length) return null; // (a piece without a clip)
+    i++; // (an emoji or a lone mark)
+  }
+  return out.length ? out : null;
 }
 let player: HTMLAudioElement | null = null, clipN = 0;
 /**
@@ -536,7 +560,7 @@ export const Speech = {
   talk(text: string, lang: 'id' | 'en', force = false, prio = 0) {
     // (the automatic tests can list every sentence Baby Mo says that has no clip: window.__missLog = new Set())
     const ml = (window as unknown as { __missLog?: Set<string> }).__missLog;
-    if (ml && !clipFor(text.replace(/<[^>]+>/g, ' '), lang)) for (const x of sentences(text, lang)) if (!clipFor(x, lang)) ml.add(lang + '\t' + x);
+    if (ml && !clipFor(text.replace(/<[^>]+>/g, ' '), lang)) for (const x of sentences(text, lang)) if (!clipFor(x, lang) && !pieceClips(x, lang)) ml.add(lang + '\t' + x);
     if (this.busy(prio)) return;   // never talk over a letter or du'a
     // a line with Baby Mo's recorded voice plays that (even on a device with no voice in this language)
     const url = clipFor(text.replace(/<[^>]+>/g, ' '), lang);
@@ -545,15 +569,18 @@ export const Speech = {
     // sentence has its recording; otherwise the device reads the line as before
     // a sentence without a clip (one with a name or a number that changes) is read by the device in its place, so the
     // rest is still Baby Mo's voice
-    const parts = sentences(text, lang), urls = parts.map(x => clipFor(x, lang));
-    if (parts.length > 1 && urls.some(Boolean)) {
+    // (a sentence with a number or a letter in it plays piece by piece: "6 plus 1 makes 7!")
+    const parts = sentences(text, lang), urls = parts.map(x => { const u = clipFor(x, lang); return u ? [u] : pieceClips(x, lang); });
+    if (urls.some(Boolean)) {
       this.stop(); this.mark(prio, text);
       const seq = this.seq;
-      const next = (k: number) => {
+      const next = (k: number, j = 0) => {
         if (k >= urls.length || seq !== this.seq) return;
-        const u = urls[k];
-        if (u) { (window as unknown as { __clip?: string }).__clip = u; playClip(u, () => this.talkTts(parts.slice(k).join(' '), lang, force, prio), () => next(k + 1)); }
-        else this.ttsPart(parts[k]!, lang, force, () => { if (seq === this.seq) next(k + 1); });
+        const us = urls[k];
+        if (!us) { this.ttsPart(parts[k]!, lang, force, () => { if (seq === this.seq) next(k + 1); }); return; }
+        if (j >= us.length) { next(k + 1); return; }
+        (window as unknown as { __clip?: string }).__clip = us[j];
+        playClip(us[j]!, () => this.talkTts(parts.slice(k).join(' '), lang, force, prio), () => next(k, j + 1));
       };
       next(0); return;
     }

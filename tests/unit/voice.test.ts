@@ -104,3 +104,18 @@ describe('ﷺ inside an Indonesian or English line', () => {
     expect(spoken('Allah ﷻ loves you!', 'en')).toBe('Allah, glorified and exalted is He, loves you!');
   });
 });
+
+import { pieceClips } from '../../src/game/audio';
+import { VOICE_PIECES } from '../../src/game/voicekey';
+describe('lines with a number or a letter in them, piece by piece', () => {
+  it('says the letters of the day with their Arabic clips, and every piece is on the list to make', () => {
+    // (the letters' names find the Arabic letter clips, whatever accents the name is written with)
+    const letters = pieceClips('Alif, Ba, Ra, Ḥa.', 'en');
+    expect(letters).toHaveLength(4);
+    expect(letters!.every(u => u.startsWith('voice/'))).toBe(true);
+    // a piece without a clip: the device reads the sentence (never half of it)
+    expect(pieceClips('Alif and Zebedee', 'en')).toBeNull();
+    for (const n of [0, 7, 42, 200]) expect(VOICE_PIECES.some(([a, b]) => a === String(n) && b === String(n))).toBe(true);
+    expect(VOICE_PIECES.some(([a, b]) => a === 'sama dengan' && b === 'makes')).toBe(true);
+  });
+});
