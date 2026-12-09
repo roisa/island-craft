@@ -10,7 +10,7 @@ import { tr } from '../i18n';
 import type { Landmark } from '../world/landmarks';
 import { buildBlocky, type BlockyOpts } from './blocky';
 import { applyPrayerPose, buildAnimal, type Rig } from './models';
-import { SFX, Speech, RaceAudio } from './audio';
+import { SFX, Speech, RaceAudio, prefetchSums } from './audio';
 import { getLang } from '../i18n';
 import { TRACKS, LAPS_FOR, letterSet, letterSpots, ranking, rollPower, POWER_ICON, POWER_NAME, type Track, type TrackKind, type PowerUp } from './track';
 import { LETTERS } from '../world/blocks';
@@ -226,7 +226,8 @@ export class Race {
     const s = this.sum; if (!s) return; this.sum = null;
     const line = addLine(s.before, s.add);
     this.tell(line.show, 1);
-    if (say && this.t - this.letterAt > 2) Speech.talk(getLang() === 'en' ? line.say[1] : line.say[0], getLang(), true, 1);
+    // (it waits for a line being said, and nothing cuts it off: see Speech.talk)
+    if (say && this.t - this.letterAt > 2) Speech.talk(getLang() === 'en' ? line.say[1] : line.say[0], getLang(), true, 1, true);
   }
   /** where you are on the track: laps done and metres into this one */
   get lap() { return Math.min(this.laps, Math.floor(Math.max(0, this.total) / this.tk.LAP) + 1); }
@@ -320,7 +321,7 @@ export class Race {
     this.boostT = Math.max(this.boostT, 1.6); this.letterZoom = 1.6;
     g.fx.sparkle(at.x, at.y, at.z, 16, 0x3ccf7e, 2.4);
     if (this.sum) this.flushSum(false); // (the coins' sum is shown, but the letter is the one said aloud)
-    playLetter(i, L.ar, L.name); this.letterAt = this.t;
+    Speech.queue(() => playLetter(i, L.ar, L.name)); this.letterAt = this.t; // (a sum being said finishes first; then the letter goes before anything else waiting)
     this.tell(`${L.g}  ${L.name}`, 2);
   }
   private letterZoom = 0; private letterAt = -9;
@@ -499,6 +500,7 @@ export class Race {
     // the grid, just behind the start line: you and Baby Mo in front, the racers behind
     const grid = Race.GRID;
     this.got = 0; this.sum = null; this.boostT = 0; this.layCoins(1);
+    prefetchSums(getLang()); // (the sums' pieces are ready before the first coin)
     this.rocketT = this.starT = this.shieldT = this.magnetT = this.hopT = this.hop = 0; this.bannerT = 0; this.lastPlace = 0; this.calloutAt = -9;
     this.layTrack();
     this.set = letterSet(g.stats.raceAbc ?? 0, g.full ? LETTERS.length : FREE_LETTERS);
@@ -959,7 +961,7 @@ export class Race {
 
   private finish(quit: boolean) {
     const g = this.g, order = this.finalOrder ?? this.order(), place = order.indexOf(0) + 1, time = this.finalOrder ? this.finalTime : this.t, st0 = g.stats;
-    this.phase = 'done';
+    this.phase = 'done'; Speech.clearWaiting();
     g.ui.raceHud(null); g.ui.raceCount(null); g.ui.raceItem(null);
     RaceAudio.stop(); this.speedLines(0);
     if (quit) this.sum = null; else this.flushSum(); // (leaving: no sum read out as you go)

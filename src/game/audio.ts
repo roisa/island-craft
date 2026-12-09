@@ -498,6 +498,23 @@ export function pieceClips(text: string, lang: string): string[] | null {
 }
 let player: HTMLAudioElement | null = null, clipN = 0;
 /**
+ * Fetch clips ahead, so a line played piece by piece doesn't wait for each piece to download (on the web each
+ * took about half a second: "six … plus … one"). The browser keeps them; a clip already asked for isn't again.
+ */
+const fetched = new Map<string, string>(); // (clip -> its bytes in memory, ready to play at once; '' while on its way)
+export function prefetchClips(urls: (string | null | undefined)[]) {
+  if (typeof fetch === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) return;
+  for (const u of urls) if (u && !fetched.has(u)) {
+    fetched.set(u, '');
+    fetch(u).then(r => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status))))).then(b => { fetched.set(u, URL.createObjectURL(b)); }).catch(() => fetched.delete(u));
+  }
+}
+/** the pieces of the sums a game can say (the numbers up to `max`, "plus", "makes"…), fetched ahead */
+export function prefetchSums(lang: string, max = 80) {
+  const words = lang === 'id' ? ['tambah', 'sama dengan', 'koin'] : ['plus', 'makes', 'coins'];
+  prefetchClips([...words, ...Array.from({ length: max + 1 }, (_, n) => String(n))].map(t => clipFor(t, lang)));
+}
+/**
  * play a clip (one at a time); `fail` runs if it can't be played (then the device reads the line).
  * Only for the clip playing now: an older line cut off by a newer one is just dropped (its "aborted" error
  * must not make the device read the old line over the new clip).
@@ -514,7 +531,7 @@ function playClip(url: string, fail: () => void, ended?: () => void) {
   a.onended = () => { a.onended = null; Music.hush(false); if (ended && n === clipN) ended(); };
   a.onpause = () => Music.hush(false);
   a.onplaying = () => Music.hush(true);
-  a.src = url;
+  a.src = fetched.get(url) || url; // (a clip fetched ahead plays from memory, with no wait)
   a.play().catch(no);
 }
 function stopClip() { clipN++; if (player && !player.paused) { player.pause(); } } // (a stopped clip never falls back to the device voice)
@@ -534,10 +551,42 @@ export const Speech = {
   },
   /** priority of what is speaking now: 0 Baby Mo chatter, 1 dialogs & 🔊 buttons, 2 letters / du'a */
   prio: -1, until: 0,
-  busy(p: number) { return this.prio > p && performance.now() < this.until && (clipPlaying() || (('speechSynthesis' in window) && speechSynthesis.speaking)); },
+  busy(p: number) { return this.prio > p && performance.now() < this.until && (this.inSeq || clipPlaying() || (('speechSynthesis' in window) && speechSynthesis.speaking)); },
+  /** a line made of clips one after another is playing (between two clips nothing is playing, but it isn't over) */
+  inSeq: false,
+  /**
+   * The lines that came while another was being said (a remark during a sum, the next sum, a letter): they wait
+   * their turn and are said when it ends, the most important first (a letter, then a sum, then a remark), unless
+   * they've gone stale by then. A few at most: the least important one goes.
+   */
+  pending: [] as { fn: () => void; at: number; prio: number }[],
+  wait(fn: () => void, prio: number) {
+    this.pending.push({ fn, at: performance.now(), prio });
+    if (this.pending.length > 3) { this.pending.sort((a, b) => b.prio - a.prio || a.at - b.at); this.pending.pop(); }
+  },
+  /** forget the lines waiting their turn (the game they belong to is over) */
+  clearWaiting() { this.pending = []; },
+  /** say it now, or when the line being said ends if it matters as much as `prio` (so a sum is never cut in half) */
+  queue(fn: () => void, prio = 1) {
+    if (this.speaking() && this.prio >= prio) this.wait(fn, 2);
+    else fn();
+  },
+  /** something is being said right now (a clip, a line of clips, or the device's voice) */
+  speaking() { return performance.now() < this.until && (this.inSeq || clipPlaying() || (('speechSynthesis' in window) && speechSynthesis.speaking)); },
+  /** the line ended: the one waiting goes next */
+  done(seq: number) {
+    if (seq !== this.seq) return;
+    this.inSeq = false; this.until = 0;
+    const now = performance.now();
+    this.pending = this.pending.filter(p => now - p.at < 5000);
+    if (!this.pending.length) return;
+    this.pending.sort((a, b) => b.prio - a.prio || a.at - b.at);
+    const p = this.pending.shift()!;
+    setTimeout(p.fn, 120); // (a breath between the two)
+  },
   mark(p: number, text: string) { this.prio = p; this.until = performance.now() + 900 + text.length * 90; },
   /** stop speech; with a level, only stop what is at or below that level */
-  stop(level = 9) { if (this.prio > level && performance.now() < this.until) return; this.seq++; this.prio = -1; stopClip(); try { speechSynthesis.cancel(); } catch { /* ignore */ } },
+  stop(level = 9) { if (this.prio > level && performance.now() < this.until) return; this.seq++; this.prio = -1; this.inSeq = false; stopClip(); try { speechSynthesis.cancel(); } catch { /* ignore */ } },
   /** Speak Arabic text if an Arabic voice exists, otherwise the Latin reading. */
   say(ar: string, latin: string) {
     (window as unknown as { __said?: string }).__said = ar; // (what was last read out: the automatic tests listen too)
@@ -545,7 +594,7 @@ export const Speech = {
     this.mark(2, latin);
     // Baby Mo's recorded Arabic (correct on every device); the device's voice only when there's no clip
     const url = clipFor(ar, 'ar', latin);
-    if (url) { (window as unknown as { __clip?: string }).__clip = url; playClip(url, () => this.sayTts(ar, latin)); return; }
+    if (url) { const seq = this.seq; this.until = performance.now() + 15000; (window as unknown as { __clip?: string }).__clip = url; playClip(url, () => this.sayTts(ar, latin), () => this.done(seq)); return; }
     this.sayTts(ar, latin);
   },
   sayTts(ar: string, latin: string) {
@@ -557,14 +606,16 @@ export const Speech = {
     try { speechSynthesis.speak(u); } catch { /* ignore */ }
   },
   /** Speech in the UI language (Baby Mo talking). Uses a matching device voice; `force` tries any voice. */
-  talk(text: string, lang: 'id' | 'en', force = false, prio = 0) {
+  talk(text: string, lang: 'id' | 'en', force = false, prio = 0, wait = false) {
     // (the automatic tests can list every sentence Baby Mo says that has no clip: window.__missLog = new Set())
     const ml = (window as unknown as { __missLog?: Set<string> }).__missLog;
     if (ml && !clipFor(text.replace(/<[^>]+>/g, ' '), lang)) for (const x of sentences(text, lang)) if (!clipFor(x, lang) && !pieceClips(x, lang)) ml.add(lang + '\t' + x);
-    if (this.busy(prio)) return;   // never talk over a letter or du'a
+    // never talk over a letter or du'a, or cut a line of the same weight in half: this one waits its turn
+    // (`wait`: not even over a line of the same weight, like the race's sums one after another)
+    if (this.busy(prio) || (wait && this.prio >= prio && this.speaking())) { this.wait(() => this.talk(text, lang, force, prio, wait), prio); return; }
     // a line with Baby Mo's recorded voice plays that (even on a device with no voice in this language)
     const url = clipFor(text.replace(/<[^>]+>/g, ' '), lang);
-    if (url) { this.stop(); this.mark(prio, text); (window as unknown as { __clip?: string }).__clip = url; playClip(url, () => this.talkTts(text, lang, force, prio)); return; }
+    if (url) { this.stop(); this.mark(prio, text); this.until = performance.now() + 15000; const seq = this.seq; (window as unknown as { __clip?: string }).__clip = url; playClip(url, () => this.talkTts(text, lang, force, prio), () => this.done(seq)); return; }
     // recorded sentence by sentence (the recording page's "Mo's guidance"): played one after another, when every
     // sentence has its recording; otherwise the device reads the line as before
     // a sentence without a clip (one with a name or a number that changes) is read by the device in its place, so the
@@ -574,8 +625,11 @@ export const Speech = {
     if (urls.some(Boolean)) {
       this.stop(); this.mark(prio, text);
       const seq = this.seq;
+      this.inSeq = true; this.until = performance.now() + 30000; // (until its last clip ends)
+      prefetchClips(urls.flat()); // (the next pieces download while the first plays)
       const next = (k: number, j = 0) => {
-        if (k >= urls.length || seq !== this.seq) return;
+        if (seq !== this.seq) return;
+        if (k >= urls.length) { this.done(seq); return; }
         const us = urls[k];
         if (!us) { this.ttsPart(parts[k]!, lang, force, () => { if (seq === this.seq) next(k + 1); }); return; }
         if (j >= us.length) { next(k + 1); return; }
@@ -609,6 +663,7 @@ export const Speech = {
     const u = new SpeechSynthesisUtterance(clean);
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = lang === 'id' ? 'id-ID' : 'en-US';
     u.rate = 0.95; u.pitch = 1.25;
+    const seq = this.seq; u.onend = () => this.done(seq);
     try { speechSynthesis.speak(u); } catch { /* ignore */ }
   },
 };

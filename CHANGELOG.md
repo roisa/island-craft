@@ -5,6 +5,18 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Race sums are said all the way through, naturally
+
+- A sum ("6 plus 1 makes 7!") was cut off by whatever came next (a letter, Mo's remark, the next sum), and its
+  pieces came out slowly ("six … plus … one"). Now:
+  - the pieces have the silence around them cut (they had up to 0.7 s each): `tools/voice/trim-pieces.mjs`;
+  - a line made of pieces can't be cut in half: what comes meanwhile waits its turn and is said after it, the
+    most important first (a letter, then a sum, then a remark), or dropped if it has gone stale (5 s);
+  - the sums' pieces are fetched when a race starts, and each piece plays from memory (on the web each piece
+    waited about half a second to download).
+- Tested: in a browser, a sum with a remark, a letter and a second sum all arriving within a second: the sum
+  plays whole, then the letter, the remark and the next sum; unit tests and the desktop smoke test.
+
 ### Baby Mo's voice for lines with a number or a letter in them
 
 - Lines that change each time ("6 plus 1 makes 7!", "Today’s letters: Ra, Zai, Sin, Syin.", "3 laps.") were
