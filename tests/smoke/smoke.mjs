@@ -1403,7 +1403,9 @@ async function run(name) {
       await p.waitForTimeout(400);
       const up = await g(() => __game.player.vel.y >= 0 && __game.player.flying);
       const off = await g(() => { const G = __game; G.settings.outfit.cape = 'c_none'; return true; });
-      await p.waitForFunction(() => !__game.player.flying, null, { timeout: 3000, polling: 100 });
+      // (a card popping up meanwhile, like a place found, pauses the game: close it, as the other waits do)
+      try { await p.waitForFunction(() => !__game.player.flying || (__game.ui.closeAllModals(), false), null, { timeout: 5000, polling: 100 }); }
+      catch { throw new Error('still flying: ' + JSON.stringify(await g(() => ({ flying: __game.player.flying, paused: __game.paused, open: __game.ui.isOpen(), card: (document.querySelector('.veil.on')?.textContent || '').trim().slice(0, 60), locked: __game.ui.locked })))); }
       await g(() => { const G = __game; G.settings.outfit.cape = window.__capeBefore ?? 'c_none'; G.inv.creative = G.settings.mode === 'creative'; });
       return { ...r, up, off };
     });
