@@ -213,6 +213,10 @@ async function run(name) {
       return r;
     });
     await step("Ibra's ideas: toy sword shoos a beetle, cooking game, power hat", async () => {
+      // beetles never come within 40 m of the village (a safe place): stand outside it first, where the ground is loaded
+      await g(() => { const G = __game; G.ui.closeAllModals(); G.player.pos.set(52.5, 60, 0.5); G.player.vel.set(0, 0, 0); });
+      for (let i = 0; i < 60; i++) { const pend = await g(() => __game.world.update(__game.player.pos.x, __game.player.pos.z, 40)); if (pend === 0) break; await p.waitForTimeout(200); }
+      await g(() => { const G = __game, w = G.world; let y = 100; while (y > 1 && !w.get(52, y, 0)) y--; G.player.pos.set(52.5, y + 1, 0.5); });
       const r = await g(() => {
         const G = __game; G.ui.modals.slice().forEach(m => m.close());
         G.inv.slots[2] = { id: 242, n: 1 }; G.inv.sel = 2; // a toy stone sword
