@@ -186,6 +186,72 @@ footer a:hover{text-decoration:underline}
   @keyframes bob{50%{transform:translateY(-4px) rotate(-2deg)}}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.tile .pic img{transition:none}}
+
+/* new ribbon + floating letters (hero) */
+.newPill{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;background:var(--glass-strong);border:1px solid var(--glass-edge);font:800 .88rem var(--round);text-decoration:none;color:var(--ink)}
+.newPill b{background:linear-gradient(180deg,#ff8a3d,#ff5e3a);color:#fff;border-radius:999px;padding:4px 10px;font:900 .72rem var(--round);letter-spacing:.08em}
+.floaty{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.floaty span{position:absolute;width:62px;height:62px;border-radius:18px;display:grid;place-items:center;font:700 2.2rem/1 "Amiri","Geeza Pro",serif;color:#5a3b00;
+  background:linear-gradient(180deg,#fff7d6,#ffd54a);box-shadow:0 0 0 3px rgba(255,255,255,.7),0 0 26px 6px rgba(255,214,74,.75),0 10px 20px -6px rgba(0,0,0,.35)}
+@media (max-width:860px){.floaty{display:none}}
+
+/* kids' corner */
+.kids{display:grid;grid-template-columns:1fr 1.3fr 1.1fr;gap:16px;margin-top:36px}
+.kid{padding:24px;display:flex;flex-direction:column;gap:14px;min-width:0;position:relative;overflow:hidden}
+.kid h3{font-size:1.25rem}
+.kid .hint{color:var(--ink-2);font-size:.95rem}
+.mo{display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:space-between;background:linear-gradient(180deg,rgba(255,207,74,.28),var(--glass))}
+.mo button.moBtn{border:0;background:none;padding:0;cursor:pointer;border-radius:50%;flex:none}
+.mo img{width:180px;height:180px;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(0,0,0,.2));transition:transform .25s}
+.mo button.moBtn:active img{transform:scale(.94)}
+.bubble{position:relative;background:var(--glass-strong);border:1px solid var(--glass-edge);border-radius:20px;padding:12px 16px;font:800 1.05rem/1.3 var(--round);min-height:3.2em;display:grid;place-items:center}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-9px;width:16px;height:16px;background:inherit;border-right:1px solid var(--glass-edge);border-bottom:1px solid var(--glass-edge);transform:translateX(-50%) rotate(45deg)}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.lt{aspect-ratio:1;border:0;border-radius:18px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:linear-gradient(180deg,#fff7d6,#ffe08a);box-shadow:0 6px 0 #e9b83a,0 10px 18px -8px rgba(0,0,0,.35);color:#5a3b00;transition:transform .12s,box-shadow .12s}
+.lt .g{font:700 clamp(1.7rem,3.4vw,2.3rem)/1 "Amiri","Geeza Pro",serif}
+.lt small{font:800 .72rem var(--round);opacity:.75}
+.lt:active,.lt.on{transform:translateY(4px);box-shadow:0 2px 0 #e9b83a,0 4px 10px -6px rgba(0,0,0,.35)}
+.lt.on{background:linear-gradient(180deg,#d9fff0,#7fe3b8);box-shadow:0 2px 0 #1fa972;color:#05452e}
+.lt.more{background:var(--glass-strong);box-shadow:0 6px 0 rgba(120,140,140,.35);color:var(--ink);font:800 .85rem var(--round);border:1px solid var(--glass-edge)}
+.sum{font:900 clamp(2.4rem,5vw,3.2rem)/1 var(--round);text-align:center;letter-spacing:.02em;padding:14px 0 4px}
+.sum .q{display:inline-block;min-width:1.2em;color:var(--leaf-deep)}
+.answers{display:flex;justify-content:center;gap:12px}
+.ans{width:72px;height:72px;border-radius:50%;border:0;cursor:pointer;font:900 1.9rem var(--round);color:#fff;
+  background:linear-gradient(180deg,#5bb8ff,#2f86e8);box-shadow:0 6px 0 #1f63b3,0 10px 18px -8px rgba(0,0,0,.35);transition:transform .12s}
+.ans:active{transform:translateY(4px)}
+.ans.right{background:linear-gradient(180deg,#46d99a,#1fa972);box-shadow:0 6px 0 #0d7a52}
+.ans.wrong{animation:wig .4s;opacity:.45}
+@keyframes wig{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.score{display:flex;justify-content:center;gap:4px;min-height:1.6em;font-size:1.2rem}
+.star{position:absolute;pointer-events:none;font-size:1.6rem;animation:pop 1s ease-out forwards}
+@keyframes pop{to{transform:translate(var(--dx),var(--dy)) scale(1.4) rotate(40deg);opacity:0}}
+.sound{display:flex;justify-content:center;margin-top:14px;color:var(--ink-2);font-weight:600;font-size:.95rem}
+@media (max-width:960px){.kids{grid-template-columns:1fr 1fr}.mo{grid-column:span 2;flex-direction:row;text-align:left}.mo img{width:130px;height:130px}}
+@media (max-width:620px){.kids{grid-template-columns:minmax(0,1fr)}.mo{grid-column:auto;flex-direction:column;text-align:center}.mo img{width:150px;height:150px}}
+
+/* learning path */
+.path{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:36px;counter-reset:st}
+.step{padding:22px;display:flex;flex-direction:column;gap:10px;min-width:0;position:relative}
+.step .n{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:900 1.1rem var(--round);color:#fff;background:linear-gradient(180deg,#2fc78a,var(--leaf))}
+.step p{color:var(--ink-2);font-size:.98rem}
+.step .free{align-self:flex-start;font:800 .72rem var(--round);padding:4px 10px;border-radius:999px;background:rgba(255,207,74,.35);color:#7a5200}
+.tips{margin-top:16px;padding:22px 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tips>div{display:flex;gap:12px;align-items:flex-start}
+.tips .e{font-size:1.6rem;line-height:1}
+.tips b{font:800 1.02rem var(--round);display:block}
+.tips p{color:var(--ink-2);font-size:.95rem}
+@media (max-width:860px){.path{grid-template-columns:1fr 1fr}.tips{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){.path{grid-template-columns:minmax(0,1fr)}}
+
+@media (prefers-reduced-motion:no-preference){
+  .floaty span{animation:drift 9s ease-in-out infinite}
+  @keyframes drift{50%{transform:translateY(-18px) rotate(6deg)}}
+  .mo img{animation:bob 3.5s ease-in-out infinite}
+  .mo img.talk{animation:talk .35s ease-in-out infinite}
+  @keyframes talk{50%{transform:translateY(-6px) rotate(3deg)}}
+}
+@media (prefers-reduced-motion:reduce){.star{display:none}.ans.wrong{animation:none}}
 </style>
 </head>
 <body>
@@ -206,11 +272,13 @@ footer a:hover{text-decoration:underline}
 <section class="wrap hero">
   <div class="stage">
     <img src="img/hero.webp" alt="" fetchpriority="high">
+    <div class="floaty" aria-hidden="true"><span style="left:52%;top:10%">ب</span><span style="left:58%;top:8%;animation-delay:-3s">ت</span><span style="left:86%;top:20%;animation-delay:-5s">ج</span><span style="left:74%;top:6%;animation-delay:-1.5s">ا</span><span style="left:93%;top:52%;animation-delay:-6.5s">خ</span></div>
     <div class="heroCard glass">
       <div class="appRow">
         <img src="img/icon.png" alt="BabyMo Craft app icon">
         <div><b>BabyMo Craft</b><small lang="en">Islamic learning island · for kids</small><small lang="id">Pulau belajar Islami · untuk anak</small></div>
       </div>
+      <a class="newPill" href="#learn"><b lang="en">NEW</b><b lang="id">BARU</b><span lang="en">🏁 Go-kart Grand Circuit: drift, jump &amp; the podium</span><span lang="id">🏁 Sirkuit Raya gokart: drift, lompat &amp; podium</span></a>
       <h1 lang="en">Learn <em>Iqro, Islam &amp; English</em> by playing.</h1>
       <h1 lang="id">Belajar <em>Iqro, Islam &amp; Inggris</em> sambil bermain.</h1>
       <p class="lead" lang="en">A cozy island adventure with Baby Mo. Children find the hijaiyah letters, read up to short surahs, pray with the village, and pick up English and maths along the way.</p>
@@ -233,6 +301,36 @@ footer a:hover{text-decoration:underline}
     <div class="stat"><b>12</b><span lang="en">fun places to play</span><span lang="id">tempat bermain seru</span></div>
     <div class="stat"><b>0</b><span lang="en">ads or subscriptions</span><span lang="id">iklan atau langganan</span></div>
   </div>
+</section>
+
+
+<section class="wrap" id="play">
+  <div class="center">
+    <p class="eyebrow" lang="en">Kids, try it here!</p><p class="eyebrow" lang="id">Adik-adik, coba di sini!</p>
+    <h2 lang="en">Say salam to Baby Mo.</h2><h2 lang="id">Ucapkan salam ke Baby Mo.</h2>
+    <p class="lead" style="margin-top:12px" lang="en">A little taste of the island, with Baby Mo’s real voice from the game. Tap, listen and play.</p>
+    <p class="lead" style="margin-top:12px" lang="id">Sedikit rasa dari pulau, dengan suara asli Baby Mo dari game. Ketuk, dengarkan, dan bermain.</p>
+  </div>
+  <div class="kids">
+    <div class="kid glass mo">
+      <div class="bubble" id="moSay"><span lang="en">Tap me! 👋</span><span lang="id">Ketuk aku! 👋</span></div>
+      <button class="moBtn" id="moBtn" aria-label="Baby Mo says hello"><img id="moImg" src="../img/baby-mo-ok.webp" alt="Baby Mo waving"></button>
+      <p class="hint" lang="en">Baby Mo is your friend on the island.</p><p class="hint" lang="id">Baby Mo temanmu di pulau.</p>
+    </div>
+    <div class="kid glass">
+      <h3 lang="en">🔤 Tap a letter, hear it</h3><h3 lang="id">🔤 Ketuk huruf, dengarkan</h3>
+      <div class="pad" id="pad" dir="rtl"></div>
+      <p class="hint" lang="en">In the game each letter waits in a glowing shrine. Find all 28!</p><p class="hint" lang="id">Di game, setiap huruf menunggu di tugu bercahaya. Temukan ke-28 huruf!</p>
+    </div>
+    <div class="kid glass">
+      <h3 lang="en">🏁 Race maths</h3><h3 lang="id">🏁 Hitung ala balapan</h3>
+      <p class="hint" lang="en">Count the coins like in the kart race. Which one is right?</p><p class="hint" lang="id">Hitung koin seperti di balap gokart. Mana yang benar?</p>
+      <div class="sum" aria-live="polite"><span id="sa">2</span> + <span id="sb">3</span> = <span class="q" id="sq">?</span></div>
+      <div class="answers" id="answers"></div>
+      <div class="score" id="score" aria-label="Stars"></div>
+    </div>
+  </div>
+  <p class="sound"><span lang="en">🔊 Turn the sound on</span><span lang="id">🔊 Nyalakan suara</span></p>
 </section>
 
 <section class="wrap" id="learn">
@@ -273,8 +371,8 @@ footer a:hover{text-decoration:underline}
       <div class="pic"><img data-shot="card-05-race" src="img/en-card-05-race.webp" alt="A kart race on the snow track with hijaiyah letter boxes on balloons" loading="lazy"></div>
       <div class="txt"><span class="tag" lang="en">Maths</span><span class="tag" lang="id">Berhitung</span>
         <h3 lang="en">Maths that moves</h3><h3 lang="id">Berhitung sambil bergerak</h3>
-        <p lang="en">Race on the green, snow and desert tracks: drive through the hijaiyah letters for a turbo, open mystery boxes, and Baby Mo adds up your coins: “2 + 3 makes 5!”</p>
-        <p lang="id">Balapan di lintasan hijau, salju, dan gurun: tabrak huruf hijaiyah untuk turbo, buka kotak misteri, dan Baby Mo menjumlahkan koinmu: “2 + 3 = 5!”</p></div>
+        <p lang="en">Go-kart racing on the Grand Circuit, through an ice tunnel on the snow track and a red rock canyon in the desert. Drift for a boost, catch hijaiyah letters for a turbo, climb the podium, and Baby Mo adds up your coins: “2 plus 3 makes 5!”</p>
+        <p lang="id">Balap gokart di Sirkuit Raya, lewat terowongan es di sirkuit salju dan ngarai batu merah di gurun. Drift untuk dorongan cepat, tangkap huruf hijaiyah untuk turbo, naik podium, dan Baby Mo menjumlahkan koinmu: “2 tambah 3 sama dengan 5!”</p></div>
     </article>
     <article class="tile glass t-f">
       <div class="pic"><img data-shot="card-08-horse" src="img/en-card-08-horse.webp" alt="Riding a horse over a jump" loading="lazy"></div>
@@ -283,6 +381,30 @@ footer a:hover{text-decoration:underline}
         <p lang="en">Play football with Baby Mo at the Mini Stadium, ride horses over jumps, skate on the ice rink, try archery, tennis and basketball, fly kites, fish, cook, build houses and a masjid, and unlock 10 hero suits.</p>
         <p lang="id">Main sepak bola bersama Baby Mo di Stadion Mini, berkuda melompati rintangan, seluncur di arena es, memanah, tenis, basket, main layangan, memancing, memasak, membangun rumah dan masjid, serta buka 10 kostum pahlawan.</p></div>
     </article>
+  </div>
+</section>
+
+
+<section class="wrap" id="path">
+  <p class="eyebrow" lang="en">For parents · how children grow</p><p class="eyebrow" lang="id">Untuk orang tua · tahapan belajar</p>
+  <h2 lang="en">A learning path that grows with your child.</h2><h2 lang="id">Jalur belajar yang tumbuh bersama anak.</h2>
+  <p class="lead" style="margin-top:12px" lang="en">Children follow the golden compass at their own pace. Every step is read aloud, so they can play before they can read.</p>
+  <p class="lead" style="margin-top:12px" lang="id">Anak mengikuti kompas emas sesuai kecepatannya sendiri. Setiap langkah dibacakan, jadi bisa dimainkan sebelum lancar membaca.</p>
+  <div class="path">
+    <div class="step glass"><span class="n">1</span><h3 lang="en">Meet the letters</h3><h3 lang="id">Kenal huruf</h3>
+      <p lang="en">Find the hijaiyah letters around the island and hear them with fathah, kasrah and dhammah.</p><p lang="id">Temukan huruf hijaiyah di seluruh pulau dan dengarkan dengan fathah, kasrah, dan dhammah.</p>
+      <span class="free" lang="en">First 7 free</span><span class="free" lang="id">7 pertama gratis</span></div>
+    <div class="step glass"><span class="n">2</span><h3 lang="en">Read with Iqro</h3><h3 lang="id">Membaca dengan Iqro</h3>
+      <p lang="en">Vowel marks, tanwin and long vowels, then reading words syllable by syllable.</p><p lang="id">Harakat, tanwin, dan mad (bacaan panjang), lalu membaca kata per suku kata.</p></div>
+    <div class="step glass"><span class="n">3</span><h3 lang="en">Short surahs &amp; prayer</h3><h3 lang="id">Surat pendek &amp; sholat</h3>
+      <p lang="en">Six short surahs with meaning, and wudu and prayer with the village at real prayer times.</p><p lang="id">Enam surat pendek beserta artinya, serta wudhu dan sholat bersama warga di waktu sholat sungguhan.</p></div>
+    <div class="step glass"><span class="n">4</span><h3 lang="en">Dad’s exam &amp; certificate</h3><h3 lang="id">Ujian Ayah &amp; sertifikat</h3>
+      <p lang="en">Dad listens to your child’s reading in a friendly Iqro exam, then a certificate to celebrate together.</p><p lang="id">Ayah menguji bacaan anak lewat ujian Iqro yang ramah, lalu sertifikat untuk dirayakan bersama.</p></div>
+  </div>
+  <div class="tips glass">
+    <div><span class="e">🤝</span><div><b lang="en">Play the first 10 minutes together</b><b lang="id">Main 10 menit pertama bersama</b><p lang="en">Say Bismillah, meet Baby Mo and find the first letter side by side.</p><p lang="id">Ucapkan Bismillah, kenalan dengan Baby Mo, dan temukan huruf pertama berdua.</p></div></div>
+    <div><span class="e">⏳</span><div><b lang="en">Set a daily limit</b><b lang="id">Atur batas harian</b><p lang="en">In For parents. Baby Mo winds down gently with the three Quls when time is up.</p><p lang="id">Di Untuk orang tua. Baby Mo mengajak berhenti dengan lembut dan membaca tiga Qul.</p></div></div>
+    <div><span class="e">📊</span><div><b lang="en">Look at the report together</b><b lang="id">Lihat laporan bersama</b><p lang="en">Letters found, Iqro lessons, surahs and prayers: a great moment to praise them.</p><p lang="id">Huruf yang ditemukan, pelajaran Iqro, surat, dan sholat: saat yang tepat untuk memuji anak.</p></div></div>
   </div>
 </section>
 
@@ -438,6 +560,75 @@ footer a:hover{text-decoration:underline}
   function step(d){var s=rail.querySelector('.shot');rail.scrollBy({left:d*(s?s.offsetWidth+18:400),behavior:'smooth'})}
   document.getElementById('prev').addEventListener('click',function(){step(-1)});
   document.getElementById('next').addEventListener('click',function(){step(1)});
+})();
+</script>
+
+<script>
+// Kids' corner: Baby Mo's real voice clips from the game (../voice/), one at a time, in a queue.
+(function(){
+  var D={"L":[["ا","Alif","fix-hijaiyah-nfddf097a"],["ب","Ba","fix-hijaiyah-n76c0ac48"],["ت","Ta","fix-hijaiyah-nc76a0eef"],["ث","Tsa","fix-hijaiyah-nca90c917"],["ج","Jim","fix-hijaiyah-n13c9ccc9"],["ح","Ḥa","fix-hijaiyah-n5c366638"],["خ","Kha","fix-hijaiyah-n42caf841"],["د","Dal","fix-hijaiyah-na679fba2"],["ذ","Dzal","fix-hijaiyah-n61f1315e"],["ر","Ra","fix-hijaiyah-n56c906c7"],["ز","Zai","fix-hijaiyah-n5463e58c"],["س","Sin","fix-hijaiyah-nbbeceabf"],["ش","Syin","fix-hijaiyah-n81a5af38"],["ص","Shad","fix-hijaiyah-n6c6589e0"],["ض","Dhad","fix-hijaiyah-nffddaefa"],["ط","Tha","fix-hijaiyah-n83a4591e"],["ظ","Zha","fix-hijaiyah-n5e7a7991"],["ع","Ain","fix-hijaiyah-n51e37582"],["غ","Ghain","fix-hijaiyah-nab126af9"],["ف","Fa","fix-hijaiyah-n9cb389b4"],["ق","Qaf","fix-hijaiyah-nada55116"],["ك","Kaf","fix-hijaiyah-n9df47433"],["ل","Lam","fix-hijaiyah-n2d379987"],["م","Mim","fix-hijaiyah-na3ebb01c"],["ن","Nun","fix-hijaiyah-na4647fa3"],["و","Wau","fix-hijaiyah-n41a7badb"],["ه","Ha","fix-hijaiyah-n35a49a7d"],["ي","Ya","fix-hijaiyah-nb371622b"]],"n":{"en":["game-964cf6cf","game-b5f8511a","game-d4fa5632","game-1f0e53f9","game-732ad8e8","game-eaf0f357","game-8b3b822d","game-cdb2ae6d","game-79f63399","game-b3491fcf","game-18742ce1"],"id":["game-1cd91a32","app-lines-69cffe9c","app-lines-687567fa","app-lines-5e1bde83","game-b9eb20f6","game-1a9fd02c","game-7a25dd5f","game-2b6e9f9f","game-e16df599","game-f4d0dfa8","game-7347b8d3"]},"w":{"hi":"lines-09954fac","hiEn":"lines-fbd3e21e","me":"game-515be010","meEn":"game-90828a1c","play":"game-16c32a41","playEn":"game-244d07c0","plus":"game-f6608cdb","plusEn":"game-7f5e007d","eq":"game-08052eea","eqEn":"game-843d8e76","good":"app-lines-7cee703a","goodEn":"game-8e2437bf"}}, V='../voice/', root=document.documentElement;
+  function L(){return root.dataset.lang==='id'?'id':'en'}
+  var au=new Audio(), q=[], busy=false, after=null;
+  au.addEventListener('ended',next); au.addEventListener('error',next);
+  function next(){ if(q.length){busy=true;au.src=V+q.shift()+'.mp3';var p=au.play();if(p&&p.catch)p.catch(function(){q=[];done()})} else done() }
+  function done(){ busy=false; var f=after; after=null; if(f)f() }
+  function say(list,then){ q=list.slice(); after=then||null; au.pause(); next() }
+
+  // Baby Mo
+  var moImg=document.getElementById('moImg'), moSay=document.getElementById('moSay');
+  document.getElementById('moBtn').addEventListener('click',function(){
+    var id=L()==='id';
+    moSay.textContent=id?'Assalamu’alaikum! Aku Baby Mo. Ayo main bersamaku! 🌙':'Assalamu’alaikum! I’m Baby Mo. Come and play with me! 🌙';
+    moImg.src='../img/baby-mo-pose-01.webp'; moImg.classList.add('talk');
+    say(id?[D.w.hi,D.w.me,D.w.play]:[D.w.hiEn,D.w.meEn,D.w.playEn],function(){moImg.classList.remove('talk');moImg.src='../img/baby-mo-ok.webp'});
+  });
+
+  // letters: 7 at a time, then the next 7
+  var pad=document.getElementById('pad'), page=0;
+  function drawPad(){
+    pad.innerHTML='';
+    D.L.slice(page*7,page*7+7).forEach(function(x){
+      var b=document.createElement('button'); b.className='lt'; b.setAttribute('aria-label',x[1]);
+      b.innerHTML='<span class="g">'+x[0]+'</span><small dir="ltr">'+x[1]+'</small>';
+      b.addEventListener('click',function(){ pad.querySelectorAll('.on').forEach(function(o){o.classList.remove('on')}); b.classList.add('on'); say([x[2]],function(){b.classList.remove('on')}) });
+      pad.appendChild(b);
+    });
+    var m=document.createElement('button'); m.className='lt more'; m.dir='ltr';
+    m.innerHTML=root.dataset.lang==='id'?'Huruf<br>lain ↻':'More<br>letters ↻';
+    m.addEventListener('click',function(){page=(page+1)%4;drawPad()});
+    pad.appendChild(m);
+  }
+  drawPad();
+  document.querySelectorAll('.seg button').forEach(function(b){b.addEventListener('click',drawPad)});
+
+  // race maths: a + b with answers up to 10
+  var sa=document.getElementById('sa'), sb=document.getElementById('sb'), sq=document.getElementById('sq'), box=document.getElementById('answers'), score=document.getElementById('score'), a, b, stars=0, locked=false;
+  function rnd(n){return Math.floor(Math.random()*n)}
+  function newSum(){
+    a=1+rnd(5); b=1+rnd(5); var r=a+b, opts=[r];
+    while(opts.length<3){var o=Math.max(1,Math.min(10,r+(rnd(2)?1:-1)*(1+rnd(3))));if(opts.indexOf(o)<0)opts.push(o)}
+    opts.sort(function(){return Math.random()-.5});
+    sa.textContent=a; sb.textContent=b; sq.textContent='?'; box.innerHTML=''; locked=false;
+    opts.forEach(function(o){
+      var btn=document.createElement('button'); btn.className='ans'; btn.textContent=o;
+      btn.addEventListener('click',function(){ if(locked||btn.classList.contains('wrong'))return;
+        if(o===r){ locked=true; btn.classList.add('right'); sq.textContent=r; burst(btn);
+          stars=Math.min(stars+1,5); score.textContent='⭐'.repeat(stars);
+          var id=L()==='id';
+          say(id?[D.n.id[a],D.w.plus,D.n.id[b],D.w.eq,D.n.id[r],D.w.good]:[D.n.en[a],D.w.plusEn,D.n.en[b],D.w.eqEn,D.n.en[r],D.w.goodEn],function(){setTimeout(newSum,500)});
+        } else { btn.classList.add('wrong') }
+      });
+      box.appendChild(btn);
+    });
+  }
+  function burst(el){
+    var card=el.closest('.kid'), r=el.getBoundingClientRect(), c=card.getBoundingClientRect();
+    for(var i=0;i<8;i++){var s=document.createElement('span');s.className='star';s.textContent=i%2?'⭐':'✨';
+      s.style.left=(r.left-c.left+r.width/2-12)+'px';s.style.top=(r.top-c.top+r.height/2-12)+'px';
+      var ang=i/8*Math.PI*2;s.style.setProperty('--dx',Math.cos(ang)*70+'px');s.style.setProperty('--dy',Math.sin(ang)*70+'px');
+      card.appendChild(s);setTimeout(function(x){return function(){x.remove()}}(s),1000)}
+  }
+  newSum();
 })();
 </script>
 </body>

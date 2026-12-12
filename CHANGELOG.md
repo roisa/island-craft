@@ -5,6 +5,21 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Marketing page: a kids' corner, a learning path for parents, the new racing
+
+- `landing/index.html` (babymo.id/island-craft/mocraft/):
+  - Kids' corner ("Say salam to Baby Mo"), with Baby Mo's real voice clips from the game (`../voice/`):
+    - tap Baby Mo and he says salam;
+    - tap any of the 28 hijaiyah letters to hear it, 7 at a time;
+    - race maths: pick the right answer and Baby Mo says the whole sum ("2 plus 3 makes 5, great job!"), with
+      stars.
+  - A "NEW: Go-kart Grand Circuit" ribbon and glowing letter badges floating over the hero picture; the maths card
+    describes the Grand Circuit, ice tunnel, canyon, drifting and the podium.
+  - For parents: a 4-step learning path (letters, Iqro, surahs and prayer, Dad's exam and certificate) and three
+    tips (play the first 10 minutes together, set a daily limit, look at the report together).
+- Tested in Chromium at desktop, iPhone and iPad sizes in both languages: every clip plays in order, a new sum comes
+  after each right answer, no page errors, no sideways scrolling.
+
 ### Older iPads stay drawn: light graphics as a safety net
 
 - On an iPad 8 (3 GB) the game ran out of graphics memory: the world stopped being drawn (only sky, buttons still
