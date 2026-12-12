@@ -32,6 +32,7 @@ import { guessLook, toCss, type Look } from './game/photo';
 import { shareFile } from './native';
 import { store } from './store';
 import { LOCKED, APP_STORE_URL } from './game/unlock';
+import { clearGfxTrouble } from './gfxsafe';
 import { isNativeApp, isInstalled, isIOS, canPrompt, promptInstall, canFullscreen, toggleFullscreen, hintDismissed, dismissHint, onInstallChange } from './install';
 import type { T2 } from './i18n';
 import { ic, tile, COLORS as C } from './icons';
@@ -1785,6 +1786,7 @@ export class UI {
       <button class="btn wide" id="pOk">${tr('Selesai', 'Done')}</button>`, undefined, { now: true }); // a grown-up just passed the check: show it now, ahead of any queued pop-up
     const tog = (id: string, k: 'protectVillage' | 'lowGfx' | 'reminders') => ($('#' + id, el).onclick = e => { s[k] = !s[k]; (e.currentTarget as HTMLElement).classList.toggle('on', s[k]); g.applySettings(); });
     tog('pProt', 'protectVillage'); tog('pLow', 'lowGfx'); tog('pRem', 'reminders');
+    $('#pLow', el).addEventListener('click', () => { if (!s.lowGfx) clearGfxTrouble(); });
     $('#pPray', el).onclick = e => { s.prayPause = s.prayPause === false; (e.currentTarget as HTMLElement).classList.toggle('on', s.prayPause !== false); if (!s.prayPause) g.stats.prayHold = undefined; g.saveSoon(); };
     $('#pBug', el).onclick = e => { s.beetles = s.beetles === false; (e.currentTarget as HTMLElement).classList.toggle('on', s.beetles !== false); g.saveSoon(); };
     $<HTMLSelectElement>('#pEid', el).onchange = e => { s.eid = (e.target as HTMLSelectElement).value as 'auto' | 'on' | 'off'; g.eid.refresh(); g.saveSoon(); };

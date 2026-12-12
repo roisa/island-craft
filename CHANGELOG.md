@@ -5,6 +5,21 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Older iPads stay drawn: light graphics as a safety net
+
+- On an iPad 8 (3 GB) the game ran out of graphics memory: the world stopped being drawn (only sky, buttons still
+  working) near the fruit trees, and opening the kart race ended in "Oops, the game couldn't start". Safari doesn't
+  tell a page how much memory a device has, so the automatic light-graphics choice missed older iPads.
+- `src/gfxsafe.ts`:
+  - older iPads (768×1024, 810×1080, 834×1112 points: iPad 5–9, mini 5, Air 3, Pro 10.5) and iPhones up to the
+    8 Plus start in light graphics; existing saves on those devices move over once (a grown-up can turn it off);
+  - when the 3D view is lost or the game fails to start, light graphics comes on by itself next time, with a short
+    note, and stays on until a grown-up turns it off in For parents.
+- The "couldn't start" screen now shows the error text in small print, so a photo of it tells us the cause.
+- Tested: unit tests for the device list and the remembered problem (`tests/unit/gfxsafe.test.ts`); in the browser,
+  an iPad 8-sized screen starts in light graphics, and a larger iPad switches to it after its 3D view is lost and
+  the page reloads; game tests on all four profiles.
+
 ### Race sums are said all the way through, naturally
 
 - A sum ("6 plus 1 makes 7!") was cut off by whatever came next (a letter, Mo's remark, the next sum), and its

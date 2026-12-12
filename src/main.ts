@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { tr, t2, getLang, setLang } from './i18n';
 import { playLine } from './game/playtime';
 import { showFatal } from './fatal';
+import { olderDevice, thisDevice, hadGfxTrouble, markGfxTrouble } from './gfxsafe';
 import { buildTextureArray } from './world/atlas';
 import { initMesherTables, WorldUniforms } from './world/mesher';
 import { Generator, Biome, BIOME_INFO, SEA, VILLAGE_Y, H, CS } from './world/gen';
@@ -91,7 +92,7 @@ export interface Settings {
   mode: 'adventure' | 'creative'; avatar: 'boy' | 'girl'; reminders: boolean; method: MethodId;
   /** at a real prayer time the game pauses until the child has prayed (a parent can turn it off) */
   prayPause?: boolean;
-  protectVillage: boolean; outfit?: Outfit; playLimit: number; lowGfx: boolean; adhan?: boolean; outfitV2?: boolean; outfitV3?: boolean; limitV2?: boolean; clockV2?: boolean; clockV3?: boolean; methodV2?: boolean;
+  protectVillage: boolean; outfit?: Outfit; playLimit: number; lowGfx: boolean; gfxV2?: boolean; adhan?: boolean; outfitV2?: boolean; outfitV3?: boolean; limitV2?: boolean; clockV2?: boolean; clockV3?: boolean; methodV2?: boolean;
   /** minutes of play between water breaks (0 = off) */
   water: number;
   /** naughty beetles at dusk (parents can turn them off) */
@@ -133,8 +134,8 @@ export class Game {
   settings: Settings = {
     sfx: true, music: true, moVoice: true, cam: 'third', dist: isTouch ? 4 : 6, dayMinutes: 24, sens: 1,
     mode: 'adventure', avatar: 'boy', reminders: true, method: 'auto', protectVillage: true, playLimit: 60, water: 20,
-    // older/low-memory phones start in light graphics mode
-    lowGfx: ((navigator as any).deviceMemory ?? 4) <= 3 || (navigator.hardwareConcurrency ?? 8) <= 4,
+    // older/low-memory phones and iPads start in light graphics mode
+    lowGfx: olderDevice(thisDevice()),
   };
   kid!: Kid;
   fun!: Fun;
@@ -305,6 +306,8 @@ export class Game {
   /** the Ramadan iftar picnic: when everyone walks on to the masjid (real ms), -1 when not */
   private picnicToMasjid = -1;
   /** last thing placed, so a mis-tap can be undone for a few seconds */
+  /** light graphics came on by itself after a graphics problem: tell the grown-ups once */
+  private gfxNote = false;
   undo: { cells: [number, number, number, number][]; refund: [number, number][]; until: number } | null = null;
 
   constructor() {
@@ -313,7 +316,7 @@ export class Game {
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, isTouch ? 1.5 : 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     // iOS can take the 3D view away under memory pressure: save, then offer a fresh start
-    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (this.running) void this.save(); showFatal('gl'); });
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); markGfxTrouble(); this.settings.lowGfx = true; if (this.running) void this.save(); showFatal('gl'); });
     this.input = new Input(canvas);
     this.fx = new FX(this.scene);
     this.ui = new UI(this);
@@ -385,6 +388,10 @@ export class Game {
     // the method now follows the place's country by default (as in the Baby Mo app): the old default (Kemenag) becomes
     // automatic, which is still Kemenag in Indonesia; a method a grown-up chose elsewhere is kept
     if (!this.settings.methodV2) { const m = this.settings.method as string; this.settings.method = m === 'kemenag' ? 'auto' : m === 'ummalqura' ? 'umm' : this.settings.method; this.settings.methodV2 = true; }
+    // older iPads/phones Safari can't tell apart by memory move to light graphics once (a grown-up can turn it off);
+    // after the 3D view was lost or the game failed to start, light graphics stays on until a grown-up turns it off
+    if (!this.settings.gfxV2) { if (olderDevice(thisDevice())) this.settings.lowGfx = true; this.settings.gfxV2 = true; }
+    if (hadGfxTrouble() && !this.settings.lowGfx) { this.settings.lowGfx = true; this.gfxNote = true; }
     setLang(meta?.lang ?? getLang());
     this.ui.labels();
     this.ui.showStart(meta ?? null, fresh => { this.start(fresh ? null : meta).catch(e => showFatal('start', e)); });
@@ -403,6 +410,7 @@ export class Game {
       if (oldMeta) await Save.put('previous', { meta: oldMeta, edits: oldEdits, at: Date.now() });
       await Save.del('meta'); await Save.del('edits');
     }
+    if (this.gfxNote) setTimeout(() => this.ui.toast(tr('🍃 Grafik ringan dinyalakan supaya pulau tetap lancar (bisa diubah di Untuk orang tua).', '🍃 Light graphics is on to keep the island running smoothly (change it in For parents).'), 5000), 2500);
     if (Save.memoryOnly) setTimeout(() => this.ui.toast(tr('⚠️ Penyimpanan tidak tersedia: progres hilang saat aplikasi ditutup.', '⚠️ Storage isn’t available: progress will be lost when the app closes.'), 6000), 4000);
     this.seed = meta?.seed ?? Math.floor(Math.random() * 1e9);
     if (meta) {

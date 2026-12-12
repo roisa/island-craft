@@ -662,6 +662,7 @@ h3 > .tile .ic { width: 15px; height: 15px; }
 .saveWarn svg { flex: none; width: 20px; height: 20px; }
 /* the "try again" screen (the game could not start, or the 3D view was lost) */
 #fatal { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 16px; background: linear-gradient(#bfe6ff, #fff4dc); }
+#fatal .fatalWhy { margin: 12px 0 0; font-size: 11px; opacity: .55; word-break: break-word; }
 #fatal .fatalBox { max-width: 380px; text-align: center; background: rgba(255,255,255,.86); border-radius: 28px; padding: 24px 22px; box-shadow: 0 12px 40px rgba(0,0,0,.12); }
 #fatal img { width: 110px; height: auto; }
 #fatal h2 { margin: 8px 0 6px; font-size: 22px; }
