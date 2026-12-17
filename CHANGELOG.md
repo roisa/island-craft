@@ -5,6 +5,12 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Marketing page: iOS-style icons
+
+- The hero badges (No ads, No data collected, Rated 4+, Indonesian & English) and the grown-ups list now use
+  SF Symbols-style line glyphs on gradient rounded squares, like iOS Settings, instead of emoji. Drawn as one inline
+  SVG sprite, so no extra files. Checked at phone width with screenshots.
+
 ### Missions that explain themselves (from the mission-flow audit)
 
 - 🕷️ The Spider Warrior is now first in the hero-suits row with a pulsing FREE tag, and a new early quest

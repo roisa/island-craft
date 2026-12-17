@@ -98,6 +98,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ctas{display:flex;flex-wrap:wrap;gap:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--glass-strong);border:1px solid var(--glass-edge);font:700 .85rem var(--text)}
+/* iOS Settings-style icon: white SF-like glyph on a soft gradient squircle */
+.sf{display:inline-grid;place-items:center;flex:0 0 auto;width:22px;height:22px;border-radius:7px;background:linear-gradient(180deg,var(--a),var(--b));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 3px rgba(0,0,0,.25)}
+.sf svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.chip{padding:5px 12px 5px 6px;gap:8px}
+.row .ic.sf{width:38px;height:38px;border-radius:10px}
+.row .ic.sf svg{width:22px;height:22px;stroke-width:2}
 @media (min-width:861px){.stage{background:linear-gradient(160deg,var(--sky2),var(--leaf))}.stage>img{left:auto;right:0;width:72%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)}.heroCard{max-width:540px}}
 @media (max-width:560px){.stage{border-radius:30px;min-height:0;padding-top:180px}.heroCard{margin:10px;padding:20px}}
 
@@ -285,6 +291,16 @@ footer a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
+<!-- iOS-style glyphs (drawn like SF Symbols: 24 grid, round 2px strokes), used on gradient rounded squares -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="g-noads" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></symbol>
+  <symbol id="g-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></symbol>
+  <symbol id="g-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.6"/></symbol>
+  <symbol id="g-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></symbol>
+  <symbol id="g-timer" viewBox="0 0 24 24"><path d="M7 3h10M7 21h10"/><path d="M8 3v3.5L12 12l4-5.5V3M8 21v-3.5L12 12l4 5.5V21"/></symbol>
+  <symbol id="g-chart" viewBox="0 0 24 24"><path d="M5 20V13M12 20V5M19 20v-9"/><path d="M3 21h18"/></symbol>
+  <symbol id="g-lockshield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><rect x="9" y="11.5" width="6" height="5" rx="1"/><path d="M10.3 11.5V10a1.7 1.7 0 0 1 3.4 0v1.5"/></symbol>
+</svg>
 
 <div class="wrap nav">
   <div class="bar glass">
@@ -318,10 +334,10 @@ footer a:hover{text-decoration:underline}
         <a class="btn store" href="https://apps.apple.com/app/babymo-craft/id6833815711" target="_blank" rel="noopener"><svg class="apl" viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.2 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.7 4.8 2 5.8 1.1 7.4c-1.9 3.3-.5 8.1 1.3 10.8.9 1.3 2 2.7 3.4 2.7 1.4-.1 1.9-.9 3.5-.9s2.1.9 3.5.9c1.5 0 2.4-1.3 3.3-2.6 1-1.5 1.5-3 1.5-3-.1 0-2.8-1.1-2.9-4.2ZM11.7 3c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.2 1.1.1 2.3-.6 3-1.5Z"/></svg><span class="st"><small lang="en">Download on the</small><small lang="id">Unduh di</small><b>App Store</b></span></a>
       </div>
       <div class="chips">
-        <span class="chip">🚫 <span lang="en">No ads</span><span lang="id">Tanpa iklan</span></span>
-        <span class="chip">🔒 <span lang="en">No data collected</span><span lang="id">Tidak mengumpulkan data</span></span>
-        <span class="chip">👨‍👩‍👦 <span lang="en">Rated 4+</span><span lang="id">Usia 4+</span></span>
-        <span class="chip">🇮🇩 🇬🇧 <span lang="en">Indonesian &amp; English</span><span lang="id">Indonesia &amp; Inggris</span></span>
+        <span class="chip"><span class="sf" style="--a:#ff7a6b;--b:#ff3b30"><svg><use href="#g-noads"/></svg></span><span lang="en">No ads</span><span lang="id">Tanpa iklan</span></span>
+        <span class="chip"><span class="sf" style="--a:#6ea8ff;--b:#007aff"><svg><use href="#g-lock"/></svg></span><span lang="en">No data collected</span><span lang="id">Tidak mengumpulkan data</span></span>
+        <span class="chip"><span class="sf" style="--a:#5fe08a;--b:#34c759"><svg><use href="#g-shield"/></svg></span><span lang="en">Rated 4+</span><span lang="id">Usia 4+</span></span>
+        <span class="chip"><span class="sf" style="--a:#a98bff;--b:#5856d6"><svg><use href="#g-globe"/></svg></span><span lang="en">Indonesian &amp; English</span><span lang="id">Indonesia &amp; Inggris</span></span>
       </div>
     </div>
   </div>
@@ -487,11 +503,11 @@ footer a:hover{text-decoration:underline}
   <h2 lang="en">Safe by design. Calm by default.</h2><h2 lang="id">Aman sejak awal. Tenang secara bawaan.</h2>
   <div class="trust">
     <div class="list glass rv">
-      <div class="row"><span class="ic" style="background:#ff6b5e">🚫</span><div><b lang="en">No ads, no subscriptions</b><b lang="id">Tanpa iklan, tanpa langganan</b><p lang="en">Free to try. One payment opens everything, and only a grown-up can make it.</p><p lang="id">Gratis untuk dicoba. Sekali bayar membuka semuanya, dan hanya orang tua yang bisa melakukannya.</p></div></div>
-      <div class="row"><span class="ic" style="background:#5e8bff">🔒</span><div><b lang="en">No data collected</b><b lang="id">Tidak mengumpulkan data</b><p lang="en">No account, no chat, no tracking. Progress stays on the device.</p><p lang="id">Tanpa akun, tanpa chat, tanpa pelacakan. Progres tersimpan di perangkat.</p></div></div>
-      <div class="row"><span class="ic" style="background:#ffb340">⏳</span><div><b lang="en">Daily play-time limit</b><b lang="id">Batas waktu main harian</b><p lang="en">A gentle bedtime wind-down instead of a sudden stop.</p><p lang="id">Pengantar tidur yang lembut, bukan berhenti tiba-tiba.</p></div></div>
-      <div class="row"><span class="ic" style="background:#2fc78a">📊</span><div><b lang="en">Learning report</b><b lang="id">Laporan belajar</b><p lang="en">See letters found, Iqro lessons, surahs learned and prayers joined.</p><p lang="id">Lihat huruf yang ditemukan, pelajaran Iqro, surat yang dihafal, dan sholat yang diikuti.</p></div></div>
-      <div class="row"><span class="ic" style="background:#9b6bff">🔐</span><div><b lang="en">Grown-up check</b><b lang="id">Khusus orang tua</b><p lang="en">Settings sit behind a small sum only grown-ups can answer.</p><p lang="id">Pengaturan dilindungi soal hitungan yang hanya bisa dijawab orang dewasa.</p></div></div>
+      <div class="row"><span class="ic sf" style="--a:#ff7a6b;--b:#ff3b30"><svg><use href="#g-noads"/></svg></span><div><b lang="en">No ads, no subscriptions</b><b lang="id">Tanpa iklan, tanpa langganan</b><p lang="en">Free to try. One payment opens everything, and only a grown-up can make it.</p><p lang="id">Gratis untuk dicoba. Sekali bayar membuka semuanya, dan hanya orang tua yang bisa melakukannya.</p></div></div>
+      <div class="row"><span class="ic sf" style="--a:#6ea8ff;--b:#007aff"><svg><use href="#g-lock"/></svg></span><div><b lang="en">No data collected</b><b lang="id">Tidak mengumpulkan data</b><p lang="en">No account, no chat, no tracking. Progress stays on the device.</p><p lang="id">Tanpa akun, tanpa chat, tanpa pelacakan. Progres tersimpan di perangkat.</p></div></div>
+      <div class="row"><span class="ic sf" style="--a:#ffc24d;--b:#ff9500"><svg><use href="#g-timer"/></svg></span><div><b lang="en">Daily play-time limit</b><b lang="id">Batas waktu main harian</b><p lang="en">A gentle bedtime wind-down instead of a sudden stop.</p><p lang="id">Pengantar tidur yang lembut, bukan berhenti tiba-tiba.</p></div></div>
+      <div class="row"><span class="ic sf" style="--a:#5fe08a;--b:#34c759"><svg><use href="#g-chart"/></svg></span><div><b lang="en">Learning report</b><b lang="id">Laporan belajar</b><p lang="en">See letters found, Iqro lessons, surahs learned and prayers joined.</p><p lang="id">Lihat huruf yang ditemukan, pelajaran Iqro, surat yang dihafal, dan sholat yang diikuti.</p></div></div>
+      <div class="row"><span class="ic sf" style="--a:#a98bff;--b:#5856d6"><svg><use href="#g-lockshield"/></svg></span><div><b lang="en">Grown-up check</b><b lang="id">Khusus orang tua</b><p lang="en">Settings sit behind a small sum only grown-ups can answer.</p><p lang="id">Pengaturan dilindungi soal hitungan yang hanya bisa dijawab orang dewasa.</p></div></div>
     </div>
     <div class="quote glass rv">
       <span class="arab">رَبِّ زِدْنِي عِلْمًا</span>
