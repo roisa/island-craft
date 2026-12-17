@@ -28,8 +28,10 @@ for (const d of Object.values(DZIKIR)) want('phrase', d.ar, d.say);
 for (const s of SURAHS) s.ayat.forEach((a, i) => want(`ayah ${s.name} ${i + 1}`, a.ar, a.lat));
 for (const [id, d] of Object.entries(DUAS)) want(`dua ${id}`, d.ar, d.lat ?? '');
 // Baby Mo's guidance in Indonesian and English (made with the app's id-ID / en-US voice; a recording wins)
+// the text the voice is made from: symbols and emoji left out, as the device voice does (☰ → 👕 aren't said)
+const sayable = t => t.replace(/<[^>]+>/g, ' ').replace(/[^\p{L}\p{N}\s,.!?'’‘()-]/gu, '').replace(/\s+/g, ' ').replace(/\s+([,.!?)])/g, '$1').replace(/^[\s,.]+/, '').trim();
 const REC = (() => { try { return JSON.parse(fs.readFileSync(new URL('../../src/game/voice-manifest.rec.json', import.meta.url), 'utf8')); } catch { return {}; } })();
-for (const L of moLines(k => has(k) || REC[k])) rows.set(L.k, ['mo-' + L.lang, spoken(L.t, L.lang), '', L.k]); // (the key keeps ﷺ; the voice says it in words)
+for (const L of moLines(k => has(k) || REC[k])) rows.set(L.k, ['mo-' + L.lang, sayable(spoken(L.t, L.lang)), '', L.k]); // (the key keeps ﷺ; the voice says it in words)
 console.log('kind\tarabic\tlatin\tkey');
 for (const r of rows.values()) console.log(r.join('\t'));
 console.error(`${rows.size} lines without a clip`);

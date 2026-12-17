@@ -5,6 +5,16 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Quests in Baby Mo's voice, and the guide arrow on from the start
+
+- The quest card's 🔊 reads the quest with clips when they exist: every quest title and description (both languages)
+  is now on the voice list (`tools/voice/molines.mjs`), with the other new lines from the mission fixes. 249 lines are
+  waiting in `tools/voice/missing.tsv` for the next Cloud Shell run. Until then the device voice reads them.
+- The text the cloud voice is made from leaves out symbols and emoji (☰ → 👕 ✨), as the device voice does, so a clip
+  never says "right arrow". The clip keys don't change.
+- The glass guide arrow to the mission is on by default (it was off unless turned on in Settings). A player who
+  turned it off keeps it off. The smoke check now tests on by default, off, and on again.
+
 ### Marketing page: iOS-style icons
 
 - The hero badges (No ads, No data collected, Rated 4+, Indonesian & English) and the grown-ups list now use

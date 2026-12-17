@@ -128,6 +128,12 @@ export function moLines(skip = () => false) {
       }
     // the bedtime stories: every page and its lesson
     if (f.endsWith('src/content.ts')) { const a = src.indexOf('export const STORIES'); for (const m of src.slice(a).matchAll(ARR)) add(m[1], m[2], 'Cerita · Stories'); }
+    // the quests, as the quest card's 🔊 reads them: the title (a sentence of its own), then the description
+    if (f.endsWith('src/content.ts')) {
+      const a = src.indexOf('export const QUESTS'), q = src.slice(a, src.indexOf('\n];', a));
+      for (const m of q.matchAll(new RegExp('title:\\s*\\[\\s*' + STR + '\\s*,\\s*' + STR + '\\s*\\]', 'g'))) add(m[1].replace(/[.!?…]*$/, '.'), m[2].replace(/[.!?…]*$/, '.'), 'Misi · Quests', true);
+      for (const m of q.matchAll(new RegExp('desc:\\s*\\[\\s*' + STR + '\\s*,\\s*' + STR + '\\s*\\]', 'g'))) add(m[1], m[2], 'Misi · Quests');
+    }
     // tennis score calls ('Fifteen, love!', 'Deuce!')
     if (f.endsWith('game/tennis.ts')) {
       for (const m of src.matchAll(new RegExp('\\bcall:\\s*' + STR, 'g'))) add(null, m[1], G, true);
