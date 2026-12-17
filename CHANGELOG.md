@@ -5,6 +5,20 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### A kids' how-to guide, and tanwin you can hear straight away
+
+- New page `landing/guide.html` (babymo.id/island-craft/mocraft/guide.html), linked from the marketing page's top
+  bar and footer: pick a picture ("Spider web power", "Fly like a hero", power hats, letters, chopping and crafting,
+  kart racing, praying together, coins, swimming), then go step by step. A little game screen shows the real button
+  to tap, glowing, with a pointing finger. Both languages; `guide.html#spider` opens one topic. Every step was
+  checked against the code (the Spider Warrior is free from the start but sits at the end of the hero-suits row,
+  under "0/28 letters"; the Hero Cape opens at Level 4 and ⬆️ twice flies).
+- Tanwin and long-vowel syllables (ban, bin, bun, baa …) seemed silent on the iPad: their clips started with up to
+  0.9 s of silence, and with the device's own start-up delay a child heard nothing, tapped again (which starts it
+  over) and gave up. `tools/voice/trim-syllables.mjs` cuts the silence before and after every syllable clip to
+  0.05 s (163 of 249 clips, 85.7 s cut). The "laa" clip was almost silent (-43 dB): it's marked broken, so the next
+  Cloud Shell voice run records it (`tools/voice/missing.tsv`).
+
 ### Marketing page: App Store first, and more movement
 
 - The "Try it free in your browser" buttons are gone (hero and the closing card), as is the footer's Play link;

@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* moved to babymo.id: the old address forwards to the same page there */if(location.hostname==="roisa.github.io")location.replace("https://babymo.id"+location.pathname+location.search+location.hash)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BabyMo Craft Guide — How do I…?</title>
+<meta name="description" content="A picture guide for kids: how to get the Spider Warrior web, how to fly with the Hero Cape, power hats, letters, crafting, racing, prayer, coins and diving in BabyMo Craft.">
+<meta name="theme-color" content="#8fd3ec">
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* The guide: pick a big picture card ("How do I fly?"), then go step by step. Each step shows the real game button
+   to tap (drawn like the game's own buttons), with a pointing finger. Same look and language choice as the
+   marketing page (index.html). */
+:root{
+  --sky1:#bfeeff; --sky2:#8fd3ec; --leaf:#1fa972; --leaf-deep:#0d7a52; --gold:#ffcf4a; --ink:#0f2a24; --ink-2:#3f5a53; --page:#eaf7f7;
+  --glass:rgba(255,255,255,.62); --glass-strong:rgba(255,255,255,.85); --glass-edge:rgba(255,255,255,.8);
+  --shadow:0 18px 50px -18px rgba(13,74,62,.35); --accent:#0a84ff;
+  --round:"ui-rounded","SF Pro Rounded","Nunito",system-ui,sans-serif;
+  --text:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --sky1:#0b1730; --sky2:#132a4a; --leaf:#3ad79a; --leaf-deep:#7ff0c4; --gold:#ffd86b; --ink:#eef7ff; --ink-2:#a9bdd3; --page:#08111f;
+  --glass:rgba(22,36,60,.6); --glass-strong:rgba(30,48,78,.9); --glass-edge:rgba(255,255,255,.14); --shadow:0 18px 50px -18px rgba(0,0,0,.6); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --sky1:#0b1730; --sky2:#132a4a; --leaf:#3ad79a; --leaf-deep:#7ff0c4; --gold:#ffd86b; --ink:#eef7ff; --ink-2:#a9bdd3; --page:#08111f;
+  --glass:rgba(22,36,60,.6); --glass-strong:rgba(30,48,78,.9); --glass-edge:rgba(255,255,255,.14); --shadow:0 18px 50px -18px rgba(0,0,0,.6); color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--page);color:var(--ink);font:400 17px/1.55 var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  background-image:radial-gradient(1200px 700px at 85% -10%,var(--sky1),transparent 60%),radial-gradient(900px 600px at -10% 20%,var(--sky2),transparent 60%);background-attachment:fixed}
+[data-lang="en"] [lang="id"],[data-lang="id"] [lang="en"]{display:none!important}
+img{max-width:100%;display:block}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--round);font-weight:900;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0}
+.glass{background:var(--glass);border:1px solid var(--glass-edge);border-radius:28px;box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.55);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%)}
+button{font:inherit;color:inherit}
+
+/* nav */
+.nav{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:20;margin-top:12px}
+.nav .bar{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 12px;border-radius:999px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:900 1.1rem var(--round)}
+.brand img{width:34px;height:34px;border-radius:9px}
+.spacer{flex:1}
+.seg{display:flex;padding:3px;border-radius:999px;background:rgba(120,140,140,.16)}
+.seg button{border:0;background:transparent;font:700 .85rem var(--text);padding:6px 12px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--glass-strong);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 22px;font:800 1rem var(--round);text-decoration:none;cursor:pointer;transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.btn.primary{background:linear-gradient(180deg,#2fc78a,var(--leaf));color:#fff;box-shadow:0 10px 24px -10px rgba(31,169,114,.8)}
+.btn.soft{background:var(--glass-strong);border:1px solid var(--glass-edge)}
+.btn.small{padding:8px 16px;font-size:.92rem}
+.btn:focus-visible,.seg button:focus-visible,.topic:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (max-width:520px){.nav .back{display:none}}
+
+/* header */
+.head{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;padding:28px 0 8px}
+.head img{width:120px;height:120px;object-fit:contain;filter:drop-shadow(0 12px 16px rgba(0,0,0,.2))}
+.head h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.05}
+.head p{color:var(--ink-2);font-size:1.1rem;margin-top:8px;max-width:56ch}
+@media (max-width:560px){.head{grid-template-columns:1fr;justify-items:center;text-align:center}.head img{width:96px;height:96px}}
+
+/* topic picker */
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:24px 0}
+.topic{border:1px solid var(--glass-edge);background:var(--glass);border-radius:24px;padding:16px 12px 14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
+  box-shadow:0 10px 26px -16px rgba(13,74,62,.5);transition:transform .2s cubic-bezier(.3,1.5,.5,1),background .2s;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.topic .e{font-size:2.6rem;line-height:1.1}
+.topic b{font:900 1.02rem/1.2 var(--round)}
+.topic small{font:800 .68rem var(--round);letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px}
+.topic small.free{background:rgba(31,169,114,.16);color:var(--leaf-deep)}
+.topic small.full{background:rgba(255,207,74,.35);color:#7a5200}
+.topic:hover{transform:translateY(-3px)}
+.topic[aria-pressed="true"]{background:linear-gradient(180deg,#fff6cf,#ffe28a);border-color:#f5c542;color:#3b2a00;transform:translateY(-3px) scale(1.03)}
+.topic[aria-pressed="true"] small{background:rgba(255,255,255,.7)}
+
+/* the step player */
+.player{padding:22px;display:grid;grid-template-columns:1fr 1.1fr;gap:22px;align-items:center;scroll-margin-top:90px}
+.player h2{font-size:clamp(1.6rem,3.6vw,2.2rem);display:flex;align-items:center;gap:10px}
+.player .what{color:var(--ink-2);margin-top:6px}
+.dots{display:flex;gap:6px;margin:16px 0 10px;flex-wrap:wrap}
+.dots i{width:10px;height:10px;border-radius:50%;background:rgba(120,140,140,.3);transition:all .25s}
+.dots i.on{width:28px;border-radius:999px;background:var(--leaf)}
+.stepN{font:900 .8rem var(--round);letter-spacing:.1em;text-transform:uppercase;color:var(--leaf-deep)}
+.stepT{font:800 clamp(1.25rem,2.6vw,1.55rem)/1.3 var(--round);margin-top:4px;min-height:3.9em}
+.tip{margin-top:12px;padding:10px 14px;border-radius:16px;background:rgba(255,207,74,.22);font-weight:600;font-size:.95rem}
+.ctrl{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.ctrl .btn{min-width:120px}
+.ctrl .btn[disabled]{opacity:.35;cursor:default}
+
+/* the game-like screen the steps point at */
+.screen{position:relative;aspect-ratio:4/3;border-radius:26px;overflow:hidden;background:linear-gradient(180deg,#9fdcf5 0%,#c9efff 55%,#7dcf73 55%,#5fb85a 100%);
+  box-shadow:inset 0 0 0 8px #0c0f12,0 20px 40px -18px rgba(0,0,0,.5)}
+.screen .scene{position:absolute;inset:8px;display:grid;place-items:center;font-size:clamp(3.4rem,9vw,5.2rem);text-shadow:0 8px 14px rgba(0,0,0,.25)}
+.screen .scene span{display:inline-block}
+.mock{position:absolute;display:flex;align-items:center;justify-content:center;gap:4px;background:rgba(255,255,255,.92);color:#1d3a33;border-radius:999px;
+  box-shadow:0 4px 12px rgba(0,0,0,.18);font:900 .8rem var(--round);white-space:nowrap;transition:transform .3s}
+.mock.round{width:58px;height:58px;flex-direction:column;font-size:1.3rem;line-height:1}
+.mock.round small{font:900 .52rem var(--round);letter-spacing:.04em}
+.mock.pill{height:34px;padding:0 12px}
+.mock.tab{height:34px;padding:0 12px;border-radius:12px}
+.mock.tile{width:64px;height:64px;border-radius:16px;flex-direction:column;font-size:1.7rem;line-height:1}
+.mock.tile small{font:800 .5rem var(--round)}
+.mock.lock{opacity:.55}
+.mock.hot{transform:scale(1.12);box-shadow:0 0 0 4px #ffcf4a,0 0 24px 6px rgba(255,207,74,.8)}
+.mock.dim{opacity:.35}
+.panel{position:absolute;left:12%;right:12%;top:14%;bottom:14%;border-radius:18px;background:rgba(255,255,255,.95);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.finger{position:absolute;font-size:2.2rem;pointer-events:none;transform:translate(-30%,10%);transition:left .45s cubic-bezier(.3,1.3,.5,1),top .45s cubic-bezier(.3,1.3,.5,1);z-index:5;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+.bubbleMo{position:absolute;left:10px;bottom:10px;display:flex;align-items:flex-end;gap:6px;z-index:4;max-width:78%}
+.bubbleMo img{width:58px;height:58px;object-fit:contain}
+.bubbleMo span{background:#fff;color:#1d3a33;border-radius:14px 14px 14px 4px;padding:6px 10px;font:800 .78rem/1.25 var(--round);box-shadow:0 4px 12px rgba(0,0,0,.18)}
+@media (max-width:820px){.player{grid-template-columns:minmax(0,1fr)}.screen{order:-1}}
+@media (max-width:520px){.mock.tile{width:50px;height:50px;font-size:1.35rem;border-radius:13px}.mock.round{width:50px;height:50px;font-size:1.1rem}}
+
+/* quick answers */
+.faq{margin:28px 0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+details{padding:0 20px;border-radius:22px}
+summary{cursor:pointer;list-style:none;padding:16px 0;font:800 1.05rem var(--round);display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.4rem;line-height:1;color:var(--leaf-deep)}
+details[open] summary::after{content:"–"}
+details p{padding-bottom:16px;color:var(--ink-2)}
+@media (max-width:720px){.faq{grid-template-columns:minmax(0,1fr)}}
+.sec{font:900 clamp(1.5rem,3.4vw,2rem) var(--round);margin-top:40px}
+footer{padding-block:28px 48px;color:var(--ink-2);font-size:.92rem;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+footer nav{display:flex;gap:18px}
+footer a{text-decoration:none;font-weight:600}
+
+@media (prefers-reduced-motion:no-preference){
+  .head img{animation:bob 3.4s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-6px) rotate(-2deg)}}
+  .finger{animation:tap 1.1s ease-in-out infinite}
+  @keyframes tap{50%{margin-top:8px;margin-left:4px}}
+  .stepT.swap{animation:rise .35s ease-out}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}}
+  .scene span{animation:float 2.6s ease-in-out infinite}
+  .scene span:nth-child(2){animation-delay:-1.3s}
+  @keyframes float{50%{transform:translateY(-8px)}}
+  .mock.hot{animation:pulse 1.2s ease-in-out infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 7px #ffcf4a,0 0 34px 10px rgba(255,207,74,.7)}}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap nav">
+  <div class="bar glass">
+    <a class="brand" href="./"><img src="img/icon.png" alt="">BabyMo Craft</a>
+    <div class="spacer"></div>
+    <div class="seg" role="group" aria-label="Language">
+      <button data-set="en" aria-pressed="true">EN</button>
+      <button data-set="id" aria-pressed="false">ID</button>
+    </div>
+    <a class="btn soft small back" href="./"><span lang="en">← About the game</span><span lang="id">← Tentang game</span></a>
+  </div>
+</div>
+
+<main class="wrap">
+  <header class="head">
+    <img src="../img/baby-mo-idea.webp" alt="Baby Mo with an idea">
+    <div>
+      <h1 lang="en">How do I…? Baby Mo shows you!</h1><h1 lang="id">Bagaimana caranya…? Baby Mo tunjukkan!</h1>
+      <p lang="en">Pick a picture, then tap <b>Next</b>. The glowing button is the one to tap in the game.</p>
+      <p lang="id">Pilih gambar, lalu ketuk <b>Lanjut</b>. Tombol yang bersinar adalah tombol yang diketuk di game.</p>
+    </div>
+  </header>
+
+  <div class="topics" id="topics" role="group" aria-label="Topics"></div>
+
+  <section class="player glass" id="player" aria-live="polite">
+    <div>
+      <h2 id="pTitle"></h2>
+      <p class="what" id="pWhat"></p>
+      <div class="dots" id="dots"></div>
+      <p class="stepN" id="pN"></p>
+      <p class="stepT" id="pStep"></p>
+      <p class="tip" id="pTip" hidden></p>
+      <div class="ctrl">
+        <button class="btn soft" id="prev"><span lang="en">◀ Back</span><span lang="id">◀ Kembali</span></button>
+        <button class="btn primary" id="next"><span lang="en">Next ▶</span><span lang="id">Lanjut ▶</span></button>
+      </div>
+    </div>
+    <div class="screen" id="screen" aria-hidden="true"></div>
+  </section>
+
+  <h2 class="sec" lang="en">Quick answers for grown-ups</h2><h2 class="sec" lang="id">Jawaban singkat untuk orang tua</h2>
+  <div class="faq">
+    <details class="glass"><summary><span lang="en">The Spider Warrior row says 0/28 letters. Is it locked?</span><span lang="id">Baris Pendekar Laba-laba bertulisan 0/28 huruf. Apakah terkunci?</span></summary>
+      <p lang="en">No. The Spider Warrior is free from the start; it just sits at the end of the hero suits row. Only the 10 other hero suits wait for all 28 letters.</p>
+      <p lang="id">Tidak. Pendekar Laba-laba gratis sejak awal; letaknya di ujung baris kostum pahlawan. Hanya 10 kostum pahlawan lainnya yang menunggu 28 huruf.</p></details>
+    <details class="glass"><summary><span lang="en">Can outfits be bought with coins?</span><span lang="id">Apakah baju bisa dibeli dengan koin?</span></summary>
+      <p lang="en">No. Capes and power hats open as your child levels up with stars (letters, quests, praying together). Coins are for the shop: tools, a kite, a boat and diving gear.</p>
+      <p lang="id">Tidak. Jubah dan topi ajaib terbuka saat anak naik level dengan bintang (huruf, misi, sholat berjamaah). Koin untuk toko: alat, layangan, perahu, dan alat selam.</p></details>
+    <details class="glass"><summary><span lang="en">What is in the free version?</span><span lang="id">Apa saja yang ada di versi gratis?</span></summary>
+      <p lang="en">The island and village, the first 7 letters, prayer guides, the Grand Circuit race, fishing, cooking, building, the Spider Warrior, capes and power hats. Full BabyMo Craft adds all 28 letters, the Iqro journey, the hero suits and more places.</p>
+      <p lang="id">Pulau dan desa, 7 huruf pertama, panduan sholat, balapan Sirkuit Raya, memancing, memasak, membangun, Pendekar Laba-laba, jubah, dan topi ajaib. BabyMo Craft Lengkap menambah 28 huruf, perjalanan Iqro, kostum pahlawan, dan tempat lainnya.</p></details>
+    <details class="glass"><summary><span lang="en">My child is stuck. What helps?</span><span lang="id">Anak saya bingung. Apa yang membantu?</span></summary>
+      <p lang="en">Tap the golden arrow pill at the top: it opens the map and the arrow always points to the next thing to do. If they're stuck in a hole, Baby Mo offers a ride back to the village.</p>
+      <p lang="id">Ketuk tombol panah emas di atas: peta terbuka dan panahnya selalu menunjuk hal berikutnya. Kalau terjebak di lubang, Baby Mo menawarkan kembali ke desa.</p></details>
+  </div>
+</main>
+
+<footer class="wrap">
+  <span>© 2026 BabyMo Craft</span>
+  <nav><a href="./"><span lang="en">About the game</span><span lang="id">Tentang game</span></a><a href="../privacy.html"><span lang="en">Privacy</span><span lang="id">Privasi</span></a><a href="../support.html"><span lang="en">Support</span><span lang="id">Bantuan</span></a></nav>
+</footer>
+
+<script>
+(function(){
+  // ---- the steps (checked against the game's code; button names are the game's own) ----
+  // b(...) draws a game button on the little screen: [kind, label, small text, x%, y%, hot?]
+  var T = [
+    { id:'spider', e:'🕷️', free:true, t:['Spider web power','Kekuatan jaring laba-laba'],
+      what:['Climb any wall and shoot a web to swing, catch naughty beetles or pick fruit.','Memanjat dinding apa saja dan menembak jaring untuk berayun, menangkap kumbang nakal, atau memetik buah.'],
+      steps:[
+        { s:['Tap the ☰ button at the top left.','Ketuk tombol ☰ di kiri atas.'], scene:'🏝️', ui:[['pill','☰','',8,8,1],['pill','🧭 1/28','',30,8],['round','⬆️','JUMP',86,78]] },
+        { s:['Tap the 👕 Outfits tab.','Ketuk tab 👕 Baju.'], panel:1, ui:[['tab','🎒 Bag','',24,22],['tab','🔨 Craft','',44,22],['tab','👕 Outfits','',66,22,1]], uiId:[['tab','🎒 Tas','',24,22],['tab','🔨 Buat','',44,22],['tab','👕 Baju','',66,22,1]] },
+        { s:['In the first row, go to the very end and tap 🕷️ Spider Warrior. It’s FREE, even if the row says 0/28 letters!','Di baris pertama, geser ke paling ujung dan ketuk 🕷️ Pendekar Laba-laba. GRATIS, walau barisnya bertulisan 0/28 huruf!'], panel:1,
+          ui:[['tile','⭐','🔒',24,40,0,1],['tile','🌙','🔒',42,40,0,1],['tile','⚡','🔒',60,40,0,1],['tile','🕷️','FREE',78,40,1]], uiId:[['tile','⭐','🔒',24,40,0,1],['tile','🌙','🔒',42,40,0,1],['tile','⚡','🔒',60,40,0,1],['tile','🕷️','GRATIS',78,40,1]] },
+        { s:['Walk into a wall: you climb it! Tap ⬆️ JUMP to let go.','Jalan ke dinding: kamu memanjat! Ketuk ⬆️ LOMPAT untuk turun.'], scene:'🧱🧗', ui:[['round','⬆️','JUMP',86,78,1]], uiId:[['round','⬆️','LOMPAT',86,78,1]] },
+        { s:['Look at a tree or block with the + in the middle, then tap 🕸️ WEB. Wheee, you swing over there!','Arahkan tanda + di tengah ke pohon atau balok, lalu ketuk 🕸️ JARING. Wuuush, kamu berayun ke sana!'], scene:'🌳🕸️', ui:[['pill','＋','',50,46],['round','🕸️','WEB',70,78,1],['round','⬆️','JUMP',88,78]], uiId:[['pill','＋','',50,46],['round','🕸️','JARING',70,78,1],['round','⬆️','LOMPAT',88,78]] }
+      ],
+      tip:['No web while riding a horse, racing or playing a game.','Jaring tidak bisa dipakai saat berkuda, balapan, atau bermain.'] },
+    { id:'fly', e:'🦸', free:true, t:['Fly like a hero','Terbang seperti pahlawan'],
+      what:['Put on a cape and fly over the island.','Pakai jubah dan terbang di atas pulau.'],
+      steps:[
+        { s:['Collect stars ⭐ until you reach Level 4. Finding a letter gives 5, finishing a quest 10, praying together 5.','Kumpulkan bintang ⭐ sampai Level 4. Menemukan huruf dapat 5, menyelesaikan misi 10, sholat berjamaah 5.'], scene:'⭐🔤', ui:[['pill','⭐ Level 4','',30,8,1]] },
+        { s:['Tap ☰, then the 👕 Outfits tab, and put on the 🦸 Hero Cape.','Ketuk ☰, lalu tab 👕 Baju, dan pakai 🦸 Jubah Pahlawan.'], panel:1, ui:[['tab','👕 Outfits','',30,22],['tile','🦸','Level 4',50,48,1]], uiId:[['tab','👕 Baju','',30,22],['tile','🦸','Level 4',50,48,1]] },
+        { s:['Tap ⬆️ JUMP two times, quickly. You’re flying!','Ketuk ⬆️ LOMPAT dua kali dengan cepat. Kamu terbang!'], scene:'☁️🦸', ui:[['round','⬆️','JUMP ×2',86,78,1]], uiId:[['round','⬆️','LOMPAT ×2',86,78,1]] },
+        { s:['Hold ⬆️ to go up, hold ⬇️ to go down.','Tahan ⬆️ untuk naik, tahan ⬇️ untuk turun.'], scene:'☁️🦸', ui:[['round','⬇️','',70,78,1],['round','⬆️','',86,78,1]] }
+      ],
+      tip:['At Level 7 the 🌟 Star Cape opens too. With Full BabyMo Craft, 5 hero suits with capes open after all 28 letters.','Di Level 7 🌟 Jubah Bintang juga terbuka. Dengan BabyMo Craft Lengkap, 5 kostum pahlawan berjubah terbuka setelah 28 huruf.'] },
+    { id:'hats', e:'🎩', free:true, t:['Power hats','Topi ajaib'],
+      what:['Each hat has a little power. Wear them in 👕 Outfits.','Setiap topi punya kekuatan kecil. Pakai di 👕 Baju.'],
+      steps:[
+        { s:['Level 1 · 👒 Straw Hat: your saplings grow twice as fast (and you get 3 saplings).','Level 1 · 👒 Topi Petani: bibit tumbuh dua kali lebih cepat (dan dapat 3 bibit).'], scene:'👒🌱' },
+        { s:['Level 2 · 🎣 Fishing Hat: fish bite sooner, golden fish come more often (and you get a rod).','Level 2 · 🎣 Topi Mancing: ikan cepat menggigit, ikan emas lebih sering datang (dan dapat pancing).'], scene:'🎣🐟' },
+        { s:['Level 3 · ⛑️ Miner’s Helmet: a head lamp and faster digging. 👨‍🍳 Chef’s Hat: a bigger green zone when cooking.','Level 3 · ⛑️ Helm Penambang: lampu kepala dan menggali lebih cepat. 👨‍🍳 Topi Koki: zona hijau lebih besar saat memasak.'], scene:'⛑️👨‍🍳' },
+        { s:['Level 4 · 🤿 Diving Mask: swim fast and see clearly underwater (it opens sooner if you find the Coral Reef).','Level 4 · 🤿 Masker Selam: berenang cepat dan melihat jelas di air (lebih cepat terbuka kalau menemukan Terumbu Karang).'], scene:'🤿🐠' },
+        { s:['👑 Treasure Hunter’s Crown: find the great treasure and you sparkle wherever you go!','👑 Mahkota Pemburu Harta: temukan harta besar dan kamu berkilau ke mana pun!'], scene:'🗺️👑' }
+      ] },
+    { id:'letters', e:'🔤', free:true, t:['Find the letters','Temukan huruf'],
+      what:['The hijaiyah letters wait in glowing shrines all over the island.','Huruf hijaiyah menunggu di tugu bercahaya di seluruh pulau.'],
+      steps:[
+        { s:['Look at the golden arrow at the top. Walk the way it points.','Lihat panah emas di atas. Berjalanlah ke arah yang ditunjuk.'], scene:'🏝️✨', ui:[['pill','☰','',8,8],['pill','🧭 2/28 · 35 m','',34,8,1]] },
+        { s:['Lost? Tap the arrow: the map opens and shows where to go.','Bingung? Ketuk panahnya: peta terbuka dan menunjukkan tujuan.'], scene:'🗺️', ui:[['pill','🧭 2/28 · 35 m','',34,8,1]] },
+        { s:['Walk into the glowing shrine. The letter card opens: tap a, i, u to hear them!','Masuk ke tugu yang bercahaya. Kartu huruf terbuka: ketuk a, i, u untuk mendengarnya!'], panel:1, ui:[['tile','بَ','ba',30,50,1],['tile','بِ','bi',50,50],['tile','بُ','bu',70,50]] },
+        { s:['Tap ⭐ More to hear long vowels and tanwin: baa, ban, bin, bun.','Ketuk ⭐ Lanjutan untuk mendengar bacaan panjang dan tanwin: baa, ban, bin, bun.'], panel:1, ui:[['tile','بً','ban',30,50,1],['tile','بٍ','bin',50,50],['tile','بٌ','bun',70,50]] }
+      ],
+      tip:['The first 7 letters are free. Full BabyMo Craft opens all 28.','7 huruf pertama gratis. BabyMo Craft Lengkap membuka ke-28 huruf.'] },
+    { id:'tools', e:'⛏️', free:true, t:['Chop and make tools','Tebang dan buat alat'],
+      what:['Get wood from a tree, then make a pickaxe.','Ambil kayu dari pohon, lalu buat beliung.'],
+      steps:[
+        { s:['Look at a tree trunk and hold ⛏️ MINE (or hold your finger on the trunk) until it pops.','Arahkan ke batang pohon dan tahan ⛏️ GALI (atau tahan jarimu di batangnya) sampai lepas.'], scene:'🌳', ui:[['round','⛏️','MINE',70,80,1],['round','✋','USE',88,80]], uiId:[['round','⛏️','GALI',70,80,1],['round','✋','PAKAI',88,80]] },
+        { s:['Tap ☰ → 🔨 Craft. Turn 1 log into 4 planks.','Ketuk ☰ → 🔨 Buat. Ubah 1 kayu gelondong jadi 4 papan.'], panel:1, ui:[['tab','🔨 Craft','',30,22,1],['tile','🪵','→ 4',40,54],['tile','🟫','planks',62,54]], uiId:[['tab','🔨 Buat','',30,22,1],['tile','🪵','→ 4',40,54],['tile','🟫','papan',62,54]] },
+        { s:['Turn 2 planks into 4 sticks.','Ubah 2 papan jadi 4 tongkat.'], panel:1, ui:[['tile','🟫','×2',40,54],['tile','🥢','sticks',62,54,1]], uiId:[['tile','🟫','×2',40,54],['tile','🥢','tongkat',62,54,1]] },
+        { s:['Go to a workbench and tap it. 3 planks + 2 sticks = a wooden pickaxe! ⛏️','Datangi meja kerja dan ketuk. 3 papan + 2 tongkat = beliung kayu! ⛏️'], scene:'🛠️⛏️' }
+      ],
+      tip:['Grey recipes need more things first. Make the planks and sticks, and they light up.','Resep yang abu-abu butuh bahan dulu. Buat papan dan tongkatnya, nanti resepnya menyala.'] },
+    { id:'race', e:'🏁', free:true, t:['Kart racing','Balap gokart'],
+      what:['Race on the Grand Circuit, catch letters and climb the podium.','Balapan di Sirkuit Raya, tangkap huruf, dan naik podium.'],
+      steps:[
+        { s:['Walk to the race track (the golden arrow can show you on the map).','Jalan ke sirkuit balap (panah emas bisa menunjukkannya di peta).'], scene:'🏁🏟️' },
+        { s:['Tap the 🏁 Race! button.','Ketuk tombol 🏁 Balapan!.'], scene:'🏎️', ui:[['pill','🏁 Race!','',50,72,1]], uiId:[['pill','🏁 Balapan!','',50,72,1]] },
+        { s:['The kart drives by itself. You only steer! Drive through the letters for a turbo.','Gokartnya jalan sendiri. Kamu cukup menyetir! Lewati huruf untuk turbo.'], scene:'🏎️💨' },
+        { s:['Turn hard in the bends to drift and get a boost. Baby Mo counts your coins: 2 plus 3 makes 5!','Belok tajam di tikungan untuk drift dan dapat dorongan. Baby Mo menghitung koinmu: 2 tambah 3 sama dengan 5!'], scene:'🏆🥇' }
+      ],
+      tip:['The Snow and Desert tracks come with Full BabyMo Craft.','Sirkuit Salju dan Gurun ada di BabyMo Craft Lengkap.'] },
+    { id:'pray', e:'🕌', free:true, t:['Pray together','Sholat berjamaah'],
+      what:['At real prayer times the bedug sounds and the village goes to the masjid.','Di waktu sholat sungguhan bedug berbunyi dan warga pergi ke masjid.'],
+      steps:[
+        { s:['Listen for the bedug 🥁. The golden arrow now points to the masjid.','Dengarkan bedug 🥁. Panah emas sekarang menunjuk ke masjid.'], scene:'🥁🕌', ui:[['pill','🧭 🕌','',34,8,1]] },
+        { s:['Make wudu at the village well first. 💧','Berwudhu dulu di sumur desa. 💧'], scene:'💧🙌' },
+        { s:['Walk into the masjid and stand in the row with Dad and the villagers.','Masuk ke masjid dan berdiri di shaf bersama Ayah dan warga.'], scene:'🕌🤲' }
+      ],
+      tip:['It follows the real prayer times of your town. Praying together gives 5 stars.','Mengikuti waktu sholat sungguhan di kotamu. Sholat berjamaah dapat 5 bintang.'] },
+    { id:'coins', e:'🪙', free:true, t:['Coins and the shop','Koin dan toko'],
+      what:['Earn coins, then buy a kite, a boat or a fishing rod.','Kumpulkan koin, lalu beli layangan, perahu, atau pancing.'],
+      steps:[
+        { s:['Do today’s 3 goals: 30 coins each, and 100 more when all 3 are done!','Kerjakan 3 target hari ini: masing-masing 30 koin, dan 100 lagi kalau ketiganya selesai!'], scene:'✅🪙' },
+        { s:['Races and quests give coins too. Sell golden fish 🐟 and pearls to Bu Aminah.','Balapan dan misi juga memberi koin. Jual ikan emas 🐟 dan mutiara ke Bu Aminah.'], scene:'🐟🦪' },
+        { s:['Tap 🪙 at the top to open the shop.','Ketuk 🪙 di atas untuk membuka toko.'], scene:'🏪', ui:[['pill','🪙 150','',62,8,1]] }
+      ] },
+    { id:'dive', e:'🤿', free:true, t:['Swim and dive','Berenang dan menyelam'],
+      what:['Swim in the sea, find fish, pearls and the Coral Reef.','Berenang di laut, temukan ikan, mutiara, dan Terumbu Karang.'],
+      steps:[
+        { s:['Walk into the water to swim. Watch the bubbles: come up for air before they run out!','Masuk ke air untuk berenang. Perhatikan gelembungnya: naik untuk bernapas sebelum habis!'], scene:'🌊🫧' },
+        { s:['The Dive Shop sells a snorkel (40 coins) and flippers (60) to swim longer and faster.','Toko Selam menjual snorkel (40 koin) dan kaki katak (60) supaya berenang lebih lama dan cepat.'], scene:'🤿🩴' },
+        { s:['The 🤿 Diving Mask hat lets you breathe longer and see clearly.','Topi 🤿 Masker Selam membuatmu bernapas lebih lama dan melihat jelas.'], scene:'🐠🪸' }
+      ],
+      tip:['The air tank (120 coins) comes with Full BabyMo Craft.','Tabung udara (120 koin) ada di BabyMo Craft Lengkap.'] }
+  ];
+
+  var root = document.documentElement, store = null;
+  try { store = localStorage.getItem('mocraft-lang'); } catch (e) {}
+  var lang = store || ((navigator.language || '').toLowerCase().indexOf('id') === 0 ? 'id' : 'en');
+  function L(pair) { return pair[lang === 'id' ? 1 : 0]; }
+  var cur = 0, step = 0;
+  var topics = document.getElementById('topics');
+
+  function drawTopics() {
+    topics.innerHTML = '';
+    T.forEach(function (t, i) {
+      var b = document.createElement('button'); b.className = 'topic'; b.setAttribute('aria-pressed', String(i === cur));
+      b.innerHTML = '<span class="e">' + t.e + '</span><b>' + L(t.t) + '</b><small class="' + (t.free ? 'free' : 'full') + '">' + (lang === 'id' ? 'Gratis' : 'Free') + '</small>';
+      b.addEventListener('click', function () { cur = i; step = 0; drawTopics(); draw(); location.hash = t.id;
+        var pl = document.getElementById('player'); if (pl.getBoundingClientRect().top > innerHeight * .6) pl.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      topics.appendChild(b);
+    });
+  }
+  function mock(m) {
+    var kind = m[0], label = m[1], small = m[2], x = m[3], y = m[4], hot = m[5], lock = m[6];
+    return '<div class="mock ' + kind + (hot ? ' hot' : '') + (lock ? ' lock' : '') + '" style="left:' + x + '%;top:' + y + '%;transform:translate(-50%,-50%)' + (hot ? ' scale(1.12)' : '') + '">' +
+      (kind === 'round' || kind === 'tile' ? '<span>' + label + '</span>' + (small ? '<small>' + small + '</small>' : '') : label) + '</div>';
+  }
+  function draw() {
+    var t = T[cur], s = t.steps[step];
+    document.getElementById('pTitle').innerHTML = '<span>' + t.e + '</span>' + L(t.t);
+    document.getElementById('pWhat').textContent = L(t.what);
+    document.getElementById('dots').innerHTML = t.steps.map(function (_, k) { return '<i class="' + (k === step ? 'on' : '') + '"></i>'; }).join('');
+    document.getElementById('pN').textContent = (lang === 'id' ? 'Langkah ' : 'Step ') + (step + 1) + (lang === 'id' ? ' dari ' : ' of ') + t.steps.length;
+    var st = document.getElementById('pStep'); st.textContent = L(s.s); st.classList.remove('swap'); void st.offsetWidth; st.classList.add('swap');
+    var tip = document.getElementById('pTip'); var last = step === t.steps.length - 1;
+    tip.hidden = !(t.tip && last); if (t.tip) tip.textContent = '💡 ' + L(t.tip);
+    document.getElementById('prev').disabled = step === 0;
+    var nx = document.getElementById('next');
+    nx.innerHTML = last ? (lang === 'id' ? 'Topik lain ▶' : 'Next topic ▶') : (lang === 'id' ? 'Lanjut ▶' : 'Next ▶');
+    // the little game screen
+    var ui = (lang === 'id' && s.uiId) ? s.uiId : (s.ui || []);
+    var html = s.panel ? '<div class="panel"></div>' : '<div class="scene">' + Array.from(s.scene || '🏝️').filter(function (c) { return c.trim(); }).reduce(function (a, c) {
+      // keep emoji made of several code points together
+      if (a.length && /[\u200d\ufe0f\u{1F3FB}-\u{1F3FF}]/u.test(c)) { a[a.length - 1] += c; return a; }
+      if (a.length && /\u200d$/.test(a[a.length - 1])) { a[a.length - 1] += c; return a; }
+      a.push(c); return a; }, []).map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div>';
+    html += ui.map(mock).join('');
+    var hot = ui.filter(function (m) { return m[5]; })[0];
+    if (hot) html += '<div class="finger" style="left:' + (hot[3] + 3) + '%;top:' + (hot[4] + 4) + '%">👆</div>';
+    if (step === 0) html += '<div class="bubbleMo"><img src="../img/baby-mo-ok.webp" alt=""><span>' + (lang === 'id' ? 'Ayo, ikuti aku!' : 'Come on, follow me!') + '</span></div>';
+    document.getElementById('screen').innerHTML = html;
+  }
+  document.getElementById('prev').addEventListener('click', function () { if (step > 0) { step--; draw(); } });
+  document.getElementById('next').addEventListener('click', function () {
+    if (step < T[cur].steps.length - 1) step++; else { cur = (cur + 1) % T.length; step = 0; drawTopics(); location.hash = T[cur].id; }
+    draw();
+  });
+  function setLang(l) {
+    lang = l; root.dataset.lang = l; root.lang = l;
+    document.querySelectorAll('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.set === l)); });
+    try { localStorage.setItem('mocraft-lang', l); } catch (e) {}
+    drawTopics(); draw();
+  }
+  document.querySelectorAll('.seg button').forEach(function (b) { b.addEventListener('click', function () { setLang(b.dataset.set); }); });
+  // a link straight to one topic: guide.html#fly
+  function fromHash() { var h = location.hash.slice(1); T.forEach(function (t, i) { if (t.id === h && i !== cur) { cur = i; step = 0; } }); }
+  fromHash(); setLang(lang);
+  addEventListener('hashchange', function () { var was = cur; fromHash(); if (cur !== was) { drawTopics(); draw(); } });
+})();
+</script>
+</body>
+</html>

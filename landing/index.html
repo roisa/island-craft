@@ -81,6 +81,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .btn.small{padding:8px 16px;font-size:.92rem}
 .btn:focus-visible,.seg button:focus-visible,summary:focus-visible,.railNav button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 @media (max-width:560px){.nav .play{display:none}}
+@media (max-width:380px){.nav .guideBtn{display:none}}
 
 /* hero */
 .hero{padding-block:32px 40px}
@@ -293,6 +294,7 @@ footer a:hover{text-decoration:underline}
       <button id="l-en" data-set="en" aria-pressed="true">EN</button>
       <button id="l-id" data-set="id" aria-pressed="false">ID</button>
     </div>
+    <a class="btn ghost small guideBtn" href="guide.html" style="cursor:pointer"><span lang="en">🧭 Guide</span><span lang="id">🧭 Panduan</span></a>
     <a class="btn primary small play" href="https://apps.apple.com/app/babymo-craft/id6833815711" target="_blank" rel="noopener"><span lang="en">Get the app</span><span lang="id">Unduh aplikasi</span></a>
   </div>
 </div>
@@ -568,7 +570,7 @@ footer a:hover{text-decoration:underline}
 
 <footer class="wrap">
   <span>© 2026 BabyMo Craft</span>
-  <nav><a href="../privacy.html"><span lang="en">Privacy</span><span lang="id">Privasi</span></a><a href="../support.html"><span lang="en">Support</span><span lang="id">Bantuan</span></a></nav>
+  <nav><a href="guide.html"><span lang="en">How-to guide</span><span lang="id">Panduan bermain</span></a><a href="../privacy.html"><span lang="en">Privacy</span><span lang="id">Privasi</span></a><a href="../support.html"><span lang="en">Support</span><span lang="id">Bantuan</span></a></nav>
 </footer>
 
 <script>
