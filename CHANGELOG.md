@@ -5,6 +5,19 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Marketing page: App Store first, and more movement
+
+- The "Try it free in your browser" buttons are gone (hero and the closing card), as is the footer's Play link;
+  the top bar's button is now "Get the app" (App Store). The browser game itself is unchanged.
+- Animations (all off with the system's reduce-motion setting, and the page shows everything without JavaScript):
+  sections and cards rise in as you scroll, one after another; the numbers count up; the hero picture slowly
+  zooms; a shine runs over the NEW badge and the App Store button glows; cards lift on hover; the day and path
+  icons pop in; letter buttons bounce in; Baby Mo's speech bubble pops; the "?" in the sum bobs; stars twinkle
+  around the kids' corner.
+- Tested in Chromium (desktop and iPhone sizes): every card is revealed after scrolling through, including the
+  other language's text after switching EN/ID; nothing hidden with reduced motion; no page errors or sideways
+  scrolling.
+
 ### Marketing page: a kids' corner, a learning path for parents, the new racing
 
 - `landing/index.html` (babymo.id/island-craft/mocraft/):
