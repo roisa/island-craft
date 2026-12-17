@@ -20,6 +20,9 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 - Recording page: the quest lines have their own group, "Misi · Quests", right after the tutorial; 268 lines in
   `missing.tsv` for the next Cloud Shell run.
 - Tests: `today.test.ts` (3), the free daily goal, and smoke checks for the 7-letter party and the today card.
+- The Spider Warrior smoke check failed twice (CI desktop: the rope didn't let go; iPhone once: the beetle wasn't
+  caught). Cause: the first web now finishes the new "Spider power" quest, and its celebration paused the game
+  mid-swing. The web checks now run with that quest already done, and a separate check confirms one web finishes it.
 
 ### Quests in Baby Mo's voice, and the guide arrow on from the start
 

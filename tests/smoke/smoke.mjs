@@ -1283,6 +1283,9 @@ async function run(name) {
         // (wait for the game to run: a pop-up that came up pauses it)
         const running = async () => { for (let i = 0; i < 30 && (close(), G.paused); i++) await sleep(100); };
         close(); const keep = { ...G.settings.outfit }, cam = G.settings.cam, tip = G.stats.webTip;
+        // (the first web finishes the "Spider power" quest, and its card would pause the game mid-swing: the quest is
+        // marked done for the web checks, and checked on its own at the end)
+        const spiderDone = G.questsDone.has('spider'); G.questsDone.add('spider');
         out.offBefore = document.querySelector('#bWeb').classList.contains('hidden');
         G.stats.webTip = 1; G.settings.outfit.suit = 'su_spider'; G.buildAvatar(); G.settings.cam = 'third';
         await sleep(300); out.btn = !document.querySelector('#bWeb').classList.contains('hidden');
@@ -1347,9 +1350,12 @@ async function run(name) {
         for (let i = 0; i < 30 && !document.querySelector('#bWeb').classList.contains('hidden'); i++) { close(); await running(); await sleep(100); }
         out.offAfter = document.querySelector('#bWeb').classList.contains('hidden') && !P.wallClimb;
         P.rope = null; P.pos.set(0.5, 47, 3.5); P.vel.set(0, 0, 0);
+        // the quest: one web shot finishes "Spider power"
+        G.questsDone.delete('spider'); const w0 = G.stats.webs; G.stats.webs = Math.max(1, w0 || 0); G.checkQuests(true);
+        out.quest = G.questsDone.has('spider'); G.stats.webs = w0; if (!spiderDone && !out.quest) G.questsDone.delete('spider'); close();
         return out;
       });
-      if (!r.offBefore || !r.btn || r.climbed < 1.5 || !r.rope || r.swung < 3 || !r.letGo || r.caught !== true || !r.mushroom || r.fullBagKept !== true || r.fullBagRoom !== false || !r.offAfter) throw new Error(JSON.stringify(r));
+      if (!r.quest || !r.offBefore || !r.btn || r.climbed < 1.5 || !r.rope || r.swung < 3 || !r.letGo || r.caught !== true || !r.mushroom || r.fullBagKept !== true || r.fullBagRoom !== false || !r.offAfter) throw new Error(JSON.stringify(r));
       return r;
     });
     await step('Sky City: a city of tall towers on the map (Full BabyMo Craft); flying through a golden ring gives a star, and without Full it shows the unlock card', async () => {
