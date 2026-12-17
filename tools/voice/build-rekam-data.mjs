@@ -74,7 +74,7 @@ for (const L of moLines(k => !!ALL[k])) {
   rows.push({ id, s: L.lang, g: L.g, t: L.t, h: '', l: L.lang, f: 'voice/' + id + '.mp3', ks: [L.k] });
 }
 const order = Object.fromEntries(SECTIONS.map((s, i) => [s.s, i]));
-const gRank = g => (g.startsWith('Tutorial') ? 0 : g.startsWith('Panduan Mo') ? 1 : 2); // (Mo's tutorial first: the lines a new player hears)
+const gRank = g => (g.startsWith('Tutorial') ? 0 : g.startsWith('Misi') ? 1 : g.startsWith('Panduan Mo') ? 2 : 3); // (Mo's tutorial first: the lines a new player hears; then the quests, read by the quest card's 🔊)
 rows.sort((a, b) => order[a.s] - order[b.s] || gRank(a.g) - gRank(b.g) || a.g.localeCompare(b.g) || a.t.localeCompare(b.t));
 // the page reads the current clip of a row from MC_CLIPS (its ?v= says whether it's a recording)
 const clips = {};

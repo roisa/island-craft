@@ -124,6 +124,8 @@ export interface Stats {
   vocab?: Record<string, { cat: string; n: number; item?: number; id?: string }>;
   /** the day Baby Mo last taught the sentence of the day, and the days you greeted each villager in English */
   phraseDay?: string; chatDay?: Record<string, string>;
+  /** the counts at the start of today, for the "Today I learned" card (game/today.ts) */
+  dayStart?: { day: string; letters: number[]; v: Record<string, number>; surahs: string[] };
 }
 export const newStats = (): Stats => ({
   mined: {}, crafted: {}, placed: 0, placedIds: {}, letters: [], petted: 0, milk: 0, eggs: 0, wool: 0, gave: 0, planted: 0,

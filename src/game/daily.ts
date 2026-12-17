@@ -2,6 +2,7 @@
 // even a 5–10 minute session ends with something finished. Each goal gives
 // coins; all three together give a bonus. New goals every real day.
 import type { T2 } from '../i18n';
+import { FREE_LETTERS } from './unlock';
 import type { Stats } from '../content';
 import { hash3 } from '../world/noise';
 import { B } from '../world/blocks';
@@ -36,9 +37,10 @@ export function goalsFor(day: string, seed: number, letterLeft: boolean): string
   return out;
 }
 /** start a new day (or keep today's), measuring progress from now */
-export function dailyFor(cur: Daily | undefined, s: Stats, day: string, seed: number): Daily {
+/** (`full`: without Full BabyMo Craft only the first 7 letters can be found, so no letter goal after those) */
+export function dailyFor(cur: Daily | undefined, s: Stats, day: string, seed: number, full = true): Daily {
   if (cur && cur.day === day) return cur;
-  const goals = goalsFor(day, seed, s.letters.length < 28);
+  const goals = goalsFor(day, seed, s.letters.length < (full ? 28 : FREE_LETTERS));
   const base: Record<string, number> = {};
   for (const id of goals) base[id] = GOALS.find(g => g.id === id)!.count(s);
   return { day, goals, base, done: [] };

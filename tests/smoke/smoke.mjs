@@ -64,6 +64,45 @@ async function run(name) {
       await g(() => { __game.settings.prayPause = false; });
       return await g(() => ({ chunks: __game.world.chunks.size, animals: __game.ents.animals.length, npcs: __game.ents.npcs?.length }));
     });
+    await step('free part: the 7th letter is a party: the 7 letters as tiles to tap, a gift of dates, and a quiet word for grown-ups', async () => {
+      const r = await p.evaluate(async () => {
+        const G = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), out = {};
+        const full0 = G.full, keep = G.stats.letters.slice(), done0 = G.stats.freeLettersDone;
+        G.ui.closeAllModals(); G.setFull(false);
+        G.stats.letters = [0, 1, 2, 3, 4, 5]; G.stats.freeLettersDone = false;
+        const sh = G.gen.shrines.find(s => !G.stats.letters.includes(s.letter));
+        G['collectLetter'](sh.letter, sh.x, sh.y, sh.z);
+        for (let i = 0; i < 8 && !document.querySelector('.veil.on.freeParty'); i++) { G.ui.closeModal(); await wait(350); }
+        const card = document.querySelector('.veil.on.freeParty');
+        out.letters = G.stats.letters.length; out.card = !!card;
+        out.tiles = card ? card.querySelectorAll('.fl').length : 0;
+        out.note = !!card?.querySelector('[data-mute] .grownNote');
+        out.once = G.stats.freeLettersDone === true;
+        G.ui.closeAllModals();
+        G.stats.letters = keep; G.stats.freeLettersDone = done0; G.setFull(full0);
+        return out;
+      });
+      if (r.letters !== 7 || !r.card || r.tiles !== 7 || !r.note || !r.once) throw new Error(JSON.stringify(r));
+      return r;
+    });
+    await step('today I learned: the day has a starting point, and what went up shows on the goodnight card', async () => {
+      const r = await p.evaluate(async () => {
+        const G = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), out = {};
+        G.ui.closeAllModals();
+        out.start = G.stats.dayStart?.day === G.dayKey;
+        const q0 = G.stats.quiz; G.stats.quiz = (G.stats.quiz || 0) + 2;
+        G.ui.lockScreen(true);
+        await wait(300);
+        const card = document.querySelector('.lockScr .todayCard');
+        out.card = !!card; out.quiz = !!card && /2 /.test(card.textContent) && card.querySelectorAll('li').length >= 1;
+        G.ui.liftLock(); await wait(300);
+        out.lifted = !document.querySelector('.lockScr');
+        G.stats.quiz = q0;
+        return out;
+      });
+      if (!r.start || !r.card || !r.quiz || !r.lifted) throw new Error(JSON.stringify(r));
+      return r;
+    });
     await step('free part: letter 8, Iqro and archery show the Full BabyMo Craft card; free places stay open; then everything is opened for the tests', async () => {
       const r = await g(() => {
         const G = __game, out = {};

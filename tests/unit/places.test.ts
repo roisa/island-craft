@@ -286,6 +286,9 @@ describe('today’s three goals', () => {
     const days = new Set(Array.from({ length: 10 }, (_, i) => goalsFor('day ' + i, 42, true).join()));
     expect(days.size).toBeGreaterThan(5);
     expect(goalsFor('x', 1, false)).not.toContain('letter'); // no letter goal once all 28 are found
+    // without Full BabyMo Craft, no letter goal once the 7 free letters are found (it couldn't be done)
+    const free7 = { letters: [0, 1, 2, 3, 4, 5, 6] } as any;
+    for (let i = 0; i < 30; i++) expect(dailyFor(undefined, { ...free7, mined: {}, petted: 0 } as any, 'day ' + i, 1, false).goals).not.toContain('letter');
     const s = newStats(); s.petted = 7; s.placed = 40;
     const d = dailyFor(undefined, s, 'day A', 1);
     for (const id of d.goals) expect(progress(d, s, id)).toBe(0); // yesterday's work doesn't count

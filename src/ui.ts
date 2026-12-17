@@ -24,6 +24,7 @@ import { PRAISE, ANIMAL_WORDS, FRUIT_WORDS, COLOR_WORDS, NUMBER_WORDS, BODY_WORD
 const ALL_WORDS = () => [...PRAISE, ...Object.values(ANIMAL_WORDS), ...Object.values(FRUIT_WORDS), ...Object.values(COLOR_WORDS), ...NUMBER_WORDS, ...BODY_WORDS.filter((w): w is EWord => !!w), ...Object.values(WEATHER_WORDS), ...Object.values(ACTION_WORDS), ...PHRASES, ...Object.values(GREETS), ...REPLIES.flatMap(r => [r.me, r.back])];
 import { WUDU_GUIDE, SHOLAT_GUIDE, poseFrames, type GuideStep } from './game/tutorials';
 import { GOALS, GOAL_COINS, ALL_BONUS, progress } from './game/daily';
+import { todayLines } from './game/today';
 import { EVENING } from './game/bedtime';
 import { moonPhase, moonAge, moonLit, phaseIndex, daysToNewMoon, drawMoon, PHASES, CONSTELLATIONS } from './game/moon';
 import { levelOf, starsFor } from './game/kid';
@@ -1770,6 +1771,7 @@ export class UI {
     const lv = levelOf(st.stars || 0);
     const learned = st.letters.slice().sort((a, b) => a - b).map(i => LETTERS[i].g).join(' ');
     const { el, close } = this.modal(`<h2>${ic('family')} ${tr('Untuk orang tua', 'For parents')}</h2>
+      ${this.todayCard()}
       <h3>📊 ${tr('Laporan belajar', 'Learning report')}</h3>
       <div class="report">
         <div><b>${st.letters.length}/28</b><small>${tr('huruf ditemukan', 'letters found')}</small></div>
@@ -1895,6 +1897,13 @@ export class UI {
    * Play time is up for today: the game stops behind a full-screen card that
    * can't be closed. Only a grown-up (with the sum above) can add more time.
    */
+  /** "Today I learned": what went up since this morning (game/today.ts), for the goodnight screen and the grown-ups */
+  todayCard(): string {
+    const g = this.g, lines = todayLines(g.stats, g.questsDone.size, i => LETTERS[i].g);
+    const mins = Math.round((g.stats.play?.sec || 0) / 60);
+    const li = lines.map(l => `<li><span class="ti">${l.icon}</span><span>${esc(t2(l.text))}${l.ar ? ` <span class="tl">${l.ar.map(x => arImg(x, { size: 20, w: 24, h: 28 })).join('')}</span>` : ''}</span></li>`).join('');
+    return `<div class="todayCard"><h3>🌟 ${tr('Hari ini aku belajar', 'Today I learned')}</h3>${li ? `<ul>${li}</ul>` : `<p>${tr('Hari ini kamu bermain dan menjelajah pulau 🏝️ Besok kita cari huruf baru, yuk!', 'Today you played and explored the island 🏝️ Tomorrow let’s find a new letter!')}</p>`}${mins ? `<small>⏱ ${tr(`${mins} menit bermain`, `${mins} minutes of play`)}</small>` : ''}</div>`;
+  }
   lockScreen(night = true, early = false) {
     const g = this.g;
     if (document.querySelector('.lockScr')) return;
@@ -1907,15 +1916,15 @@ export class UI {
       <h2>🌙 ${tr('Selamat tidur!', 'Goodnight!')}</h2>
       <p>${early ? tr('Masya Allah, kamu tidur tepat waktu! ⭐ +20 koin.', 'Masha Allah, you went to bed on time! ⭐ +20 coins.') + '<br>' : ''}${tr(`Baby Mo sudah tidur nyenyak 😴 Kamu bermain <b>${mins} menit</b> hari ini. <b>Rumahmu dan semua bangunanmu sudah tersimpan</b> — besok kita lanjutkan membangun!`, `Baby Mo is fast asleep 😴 You played for <b>${mins} minutes</b> today. <b>Your house and everything you built is saved</b> — we’ll carry on building tomorrow!`)}</p>
       <div class="nightDua"><div class="ar" lang="ar" dir="rtl">بِاسْمِكَ اللّٰهُمَّ أَمُوْتُ وَأَحْيَا</div><small>Bismika Allahumma amutu wa ahya — ${tr('doa sebelum tidur', 'the du’a before sleeping')}</small></div>
-      <p class="lockSaved">💾 ${tr('Permainanmu sudah tersimpan.', 'Your game is saved.')}</p>` : `<div class="lockBox"><img src="img/baby-mo-pose-01.webp" alt="">
+      ${this.todayCard()}<p class="lockSaved">💾 ${tr('Permainanmu sudah tersimpan.', 'Your game is saved.')}</p>` : `<div class="lockBox"><img src="img/baby-mo-pose-01.webp" alt="">
       <h2>😴 ${tr('Waktunya istirahat!', 'Time for a break!')}</h2>
       <p>${tr(`Kamu sudah bermain <b>${mins} menit</b> hari ini. Baby Mo juga mau istirahat. Yuk minum air, gerakkan badan, atau bantu ayah & ibu. Sampai jumpa besok! 💚`, `You’ve played for <b>${mins} minutes</b> today. Baby Mo needs a rest too. Drink some water, stretch, or help mum and dad. See you tomorrow! 💚`)}</p>
-      <p class="lockSaved">💾 ${tr('Permainanmu sudah tersimpan.', 'Your game is saved.')}</p>`) + `
+      ${this.todayCard()}<p class="lockSaved">💾 ${tr('Permainanmu sudah tersimpan.', 'Your game is saved.')}</p>`) + `
       <button class="btn ghost small" id="lkParent">${ic('family')} ${tr('Untuk orang tua', 'For grown-ups')}</button>
       <div class="lockMore hidden" id="lkMore"><p>${tr('Tambah waktu bermain hari ini:', 'Add play time for today:')}</p>
         <div class="row"><button class="btn small" data-add="15">+15 ${tr('menit', 'min')}</button><button class="btn small" data-add="30">+30 ${tr('menit', 'min')}</button><button class="btn small" data-add="60">+60 ${tr('menit', 'min')}</button></div></div></div>`;
     document.body.appendChild(lock);
-    if (g.settings.moVoice) Speech.talk(night ? tr('Selamat tidur! Rumahmu sudah tersimpan. Sampai jumpa besok!', 'Goodnight! Your house is saved. See you tomorrow!') : tr('Waktunya istirahat! Sampai jumpa besok!', 'Time for a break! See you tomorrow!'), getLang());
+    if (g.settings.moVoice) Speech.talk((night ? tr('Selamat tidur! Rumahmu sudah tersimpan. Sampai jumpa besok!', 'Goodnight! Your house is saved. See you tomorrow!') : tr('Waktunya istirahat! Sampai jumpa besok!', 'Time for a break! See you tomorrow!')) + (todayLines(g.stats, g.questsDone.size, i => LETTERS[i].g).length ? ' ' + tr('Hari ini kamu belajar banyak. Hebat!', 'You learned so much today. Well done!') : ''), getLang());
     g.save();
     lock.querySelector<HTMLElement>('#lkParent')!.onclick = () => this.parentGate(() => {
       lock.querySelector('#lkMore')!.classList.remove('hidden');
@@ -1979,11 +1988,11 @@ export class UI {
   closeModal() { this.modals[this.modals.length - 1]?.close(); }
   closeAllModals() { this.modalQueue.length = 0; while (this.modals.length) this.modals[this.modals.length - 1].close(); }
 
-  dialog(o: { face: string; who: string; text: string; buttons?: Btn[]; img?: boolean; speak?: boolean; onClose?: () => void }) {
+  dialog(o: { face: string; who: string; text: string; buttons?: Btn[]; img?: boolean; speak?: boolean; onClose?: () => void; onShow?: (el: HTMLElement) => void; cls?: string }) {
     const btns = o.buttons ?? [{ label: tr('Oke!', 'Okay!') }];
     // Baby Mo talking: he leans over the top of the sheet (waist up) instead of sitting in a small square
     const mo = o.img && /baby-mo-[a-z0-9-]+\.webp$/.test(o.face) ? o.face.replace(/\.webp$/, '-up.webp') : null;
-    const { el, close } = this.modal(`<div class="dialog">${mo ? '' : o.img ? `<img class="face" src="${o.face}" alt="">` : `<div class="face">${o.face}</div>`}<div style="flex:1"><div class="who">${esc(o.who)}</div><div class="say" id="dTxt">${o.text}</div></div><button class="say" id="dSpeak" aria-label="Listen">🔊</button></div><div id="dbtns"></div>`, () => { Speech.stop(1); o.onClose?.(); }, { onShow: () => { if (o.speak !== false && this.g.settings.moVoice) setTimeout(() => Speech.talk(plain(), getLang(), false, 1), 150); } });
+    const { el, close } = this.modal(`<div class="dialog">${mo ? '' : o.img ? `<img class="face" src="${o.face}" alt="">` : `<div class="face">${o.face}</div>`}<div style="flex:1"><div class="who">${esc(o.who)}</div><div class="say" id="dTxt">${o.text}</div></div><button class="say" id="dSpeak" aria-label="Listen">🔊</button></div><div id="dbtns"></div>`, () => { Speech.stop(1); o.onClose?.(); }, { cls: o.cls, onShow: () => { o.onShow?.(el); if (o.speak !== false && this.g.settings.moVoice) setTimeout(() => Speech.talk(plain(), getLang(), false, 1), 150); } });
     if (mo) {
       const stage = h(`<div class="moStage"><img class="moPeek" src="${mo}" alt=""></div>`);
       el.parentNode!.insertBefore(stage, el); stage.appendChild(el);

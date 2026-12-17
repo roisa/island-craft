@@ -559,3 +559,14 @@ body.acting #dzikir { top: auto; bottom: calc(22px + var(--safe-b)); }
 }
 @keyframes raceSpeed { from { transform: scale(1) rotate(0deg); } to { transform: scale(1.05) rotate(1.2deg); } }
 body:not(.racing) #raceSpeed { display: none; }
+/* "Today I learned": on the goodnight / break card and in the grown-ups panel */
+.todayCard { margin: 10px auto; padding: 10px 14px; border-radius: 18px; text-align: left; background: linear-gradient(180deg, #fff8df, #ffefc0); border: 1px solid #f5d77a; color: #3d2c00; }
+.todayCard h3 { margin: 0 0 6px; font-size: 15px; font-weight: 900; }
+.todayCard ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.todayCard li { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; }
+.todayCard .ti { flex: 0 0 26px; height: 26px; display: grid; place-items: center; border-radius: 8px; background: rgba(255, 255, 255, .75); }
+.todayCard .tl { display: inline-flex; direction: rtl; vertical-align: middle; }
+.todayCard p { margin: 0; font-size: 14px; font-weight: 700; }
+.todayCard small { display: block; margin-top: 6px; font-size: 12px; opacity: .75; font-weight: 700; }
+@media (max-height: 520px) { .todayCard { padding: 6px 10px; margin: 6px auto; } .todayCard li { font-size: 13px; } }
+.lockBox .todayCard .tl img, .todayCard .tl img { width: 24px; height: 28px; margin: 0 1px; }

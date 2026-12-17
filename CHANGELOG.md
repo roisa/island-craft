@@ -5,6 +5,22 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### A party for the first 7 letters, and "Today I learned"
+
+- 🎉 Finding the 7th letter (the whole free part) is a party: fanfare, fireworks and confetti, the 7 letters as gold
+  tiles to tap and hear, a gift of 7 dates, and what to do next (letter quiz, kart race, exploring). The word for
+  grown-ups about Full BabyMo Craft is small, at the bottom, and not read aloud. Replaces the plain note.
+- 🌟 "Today I learned": at the start of each day the game keeps a snapshot of the counts (`stats.dayStart`,
+  `src/game/today.ts`). The goodnight / break screen and the top of the grown-ups panel show what went up today: new
+  letters (with the letters), surahs, Iqro lessons, quiz answers, words, prayers, good deeds, quests, water. Baby Mo
+  says "You learned so much today. Well done!" when there's something on it.
+- Free part: an audit of all 50 quests found none a free player can't finish beyond the two already hidden
+  (letters10, letters28). It did find a daily goal "Find 1 hijaiyah letter" that could come to a free player who had
+  all 7 letters. `dailyFor` now knows about Full and leaves it out.
+- Recording page: the quest lines have their own group, "Misi · Quests", right after the tutorial; 268 lines in
+  `missing.tsv` for the next Cloud Shell run.
+- Tests: `today.test.ts` (3), the free daily goal, and smoke checks for the 7-letter party and the today card.
+
 ### Quests in Baby Mo's voice, and the guide arrow on from the start
 
 - The quest card's 🔊 reads the quest with clips when they exist: every quest title and description (both languages)

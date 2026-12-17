@@ -84,6 +84,7 @@ import { dailyFor, progress, GOALS, GOAL_COINS, ALL_BONUS } from './game/daily';
 import { shareFile } from './native';
 import { store } from './store';
 import { allowed, FREE_LETTERS, LOCKED } from './game/unlock';
+import { markDay } from './game/today';
 import { startEmoji3D } from './emoji3d';
 import { GuideArrow } from './game/guide';
 
@@ -1523,6 +1524,7 @@ export class Game {
       if (this.waterSec >= every && !this.ui.isOpen() && !this.kid.tutorialActive() && !this.prayingTogether) { this.waterSec = 0; this.ui.waterBreak(); }
     }
     const today = this.dayKey;
+    markDay(this.stats, today, this.questsDone.size); // (today's starting point, for the "Today I learned" card)
     const pl = this.stats.play && this.stats.play.day === today ? this.stats.play : (this.stats.play = { day: today, sec: 0 });
     pl.sec += dt; this.stats.playTotal = (this.stats.playTotal || 0) + dt;
     if (!this.settings.playLimit) { this.ui.playHud(null, 0); this.bedtime.tick(null, dt); return; }
@@ -2212,9 +2214,7 @@ export class Game {
     }
     if (!this.full && this.stats.letters.length === FREE_LETTERS && !this.stats.freeLettersDone) {
       this.stats.freeLettersDone = true;
-      this.ui.dialog({ face: 'img/baby-mo-ok.webp', img: true, who: 'Baby Mo',
-        text: tr(`Masya Allah, kamu sudah menemukan <b>${FREE_LETTERS} huruf</b> pertama! 🎉 Ayo latihan dengan tebak huruf. Huruf lainnya ada di BabyMo Craft Lengkap — tanya orang tuamu ya.`, `Masha Allah, you found the first <b>${FREE_LETTERS} letters</b>! 🎉 Let’s practise them in the letter quiz. The other letters are in Full BabyMo Craft — ask a grown-up.`),
-        buttons: [{ label: ic('sparkles') + tr('Tebak huruf', 'Letter quiz'), cls: 'gold', fn: () => this.ui.quiz() }, { label: tr('Nanti', 'Later'), cls: 'ghost' }] });
+      this.freeLettersParty();
     }
     if (this.stats.letters.length === 28) {
       SFX.fanfare(); this.fx.fireworks(this.player.pos.x, this.player.pos.y + 3, this.player.pos.z);
@@ -2222,6 +2222,28 @@ export class Game {
     }
     this.checkQuests();
     this.save();
+  }
+
+  /**
+   * The first 7 letters (all the free part has): a real party, not just a note. The letters he found as big gold
+   * tiles to tap and hear, a gift, and what to do next. The word for grown-ups about Full BabyMo Craft is small,
+   * at the bottom, and not read aloud.
+   */
+  freeLettersParty() {
+    const tiles = this.stats.letters.slice(0, FREE_LETTERS).map(i => `<button class="fl" data-i="${i}" aria-label="${LETTERS[i].name}"><b>${LETTERS[i].g}</b><small>${LETTERS[i].name}</small></button>`).join('');
+    this.inv.add(I.DATES, 7);
+    this.ui.dialog({ face: 'img/baby-mo-ok.webp', img: true, who: 'Baby Mo', cls: 'freeParty',
+      text: tr('Masya Allah, kamu menemukan 7 huruf pertama! 🎉', 'Masha Allah, you found your first 7 letters! 🎉')
+        + `<span data-mute><span class="flRow">${tiles}</span></span>`
+        + tr('Ketuk tiap huruf untuk mendengarnya. Hadiahmu: 7 kurma! 🌴', 'Tap each letter to hear it. Your gift: 7 dates! 🌴') + '<br>'
+        + tr('Sekarang latihan di tebak huruf, balapan kart, dan jelajahi pulau!', 'Now practise in the letter quiz, race your kart and explore the island!')
+        + tr('<span data-mute><small class="grownNote">Untuk orang tua: 21 huruf lainnya ada di BabyMo Craft Lengkap.</small></span>', '<span data-mute><small class="grownNote">For grown-ups: the other 21 letters are in Full BabyMo Craft.</small></span>'),
+      onShow: el => {
+        SFX.fanfare(); this.ui.confetti(120);
+        const p = this.player.pos; this.fx.fireworks(p.x, p.y + 3, p.z);
+        el.querySelectorAll<HTMLElement>('.fl').forEach(b => b.onclick = () => { const L = LETTERS[+b.dataset.i!]; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); Speech.say(L.ar, L.name); });
+      },
+      buttons: [{ label: ic('sparkles') + tr('Tebak huruf', 'Letter quiz'), cls: 'gold', fn: () => this.ui.quiz() }, { label: tr('Main lagi', 'Keep playing'), cls: 'ghost' }] });
   }
 
   /** all 28 letters: the 10 hero suits open (a card after the letter card, with a button to try one on) */
@@ -2286,7 +2308,7 @@ export class Game {
   }
   /** today's three small goals: coins for each, and a bonus for all three */
   private dailyCheck(silent: boolean) {
-    const d = this.stats.daily = dailyFor(this.stats.daily, this.stats, new Date().toDateString(), this.seed);
+    const d = this.stats.daily = dailyFor(this.stats.daily, this.stats, new Date().toDateString(), this.seed, this.full);
     for (const id of d.goals) {
       if (d.done.includes(id) || progress(d, this.stats, id) < GOALS.find(g => g.id === id)!.need) continue;
       d.done.push(id);
