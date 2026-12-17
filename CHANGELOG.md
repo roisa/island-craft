@@ -5,6 +5,29 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Missions that explain themselves (from the mission-flow audit)
+
+- 🕷️ The Spider Warrior is now first in the hero-suits row with a pulsing FREE tag, and a new early quest
+  "Spider power" walks to it (☰ → 👕 Outfits → wear it → tap 🕸️ WEB). Locked items say how they open: "Level 4 ·
+  lets you fly! 🦸" for the capes, and "In Full BabyMo Craft · ask a grown-up 😊" for suits that need it.
+- 🦸 Reaching the level of a flying cape shows "Now you can fly!" in the level-up card, with how (put the cape on,
+  tap ⬆️ twice quickly) and a button straight to 👕 Outfits; Baby Mo says it too.
+- 🕌 The prayer-together quest no longer sits on the quest card all day: it waits behind other quests until a prayer
+  is on, and shows the next prayer time. It and the beetles quest are skipped when their setting is off.
+- ⛏️ Crafting points the way: the step needed now for the current quest (logs → planks → sticks → pickaxe; also the
+  fishing rod and takjil) sorts first with "👉 Make this for your quest!". New `nextStep()` tries every recipe
+  (planks from oak, pine or palm logs). The pickaxe quest text says the same.
+- 🔊 A speaker on the quest card reads the quest aloud, for kids still learning to read. The longest quest texts
+  (beetles, kite, pearls) are shorter.
+- ✨ Baby Mo's golden beam now also leads to an animal (animal friend, ride a camel), to water (first fish) and to
+  the nearest place not visited yet (explore quests). Baby Mo now names what the golden arrow points at (the masjid,
+  the next Iqro book, the next place), not always "the nearest letter".
+- 👆 Hold-to-dig allows more finger wobble (12 → 18 px to start, 30 px once digging), so small fingers don't stop it.
+- Tests: `nextStep` unit tests; the desktop "nothing piles up race after race" check now holds land loading still
+  while it counts (the count swung by up to ±60 from chunks streaming in and out, which failed CI once with no game
+  change). tsc, 329 unit tests and the 4 smoke profiles (desktop, iPhone, iPad, Android) pass. (iPhone missed the "web catches a
+  beetle" check once, five tries in a row, and passed on a full rerun: noted as a possible flaky spot.)
+
 ### A kids' how-to guide, and tanwin you can hear straight away
 
 - New page `landing/guide.html` (babymo.id/island-craft/mocraft/guide.html), linked from the marketing page's top

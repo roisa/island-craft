@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { Inventory, RECIPES, canCraft, craft, SLOTS, creativeCatalog } from '../../src/game/inventory';
+import { Inventory, RECIPES, canCraft, craft, SLOTS, creativeCatalog, nextStep } from '../../src/game/inventory';
 import { B, I, maxStack, isBlockId, ITEMS } from '../../src/world/blocks';
 
 describe('inventory', () => {
@@ -89,5 +89,23 @@ describe('crafting', () => {
     const c = creativeCatalog();
     expect(c).not.toContain(B.WATER); expect(c).not.toContain(B.BEDROCK);
     expect(new Set(c).size).toBe(c.length);
+  });
+});
+
+describe('nextStep (the 👉 crafting hint)', () => {
+  const bench = new Set(['workbench'] as const) as Set<any>;
+  it('follows a wooden pickaxe down to planks, then sticks, then the pickaxe', () => {
+    const inv = new Inventory(); inv.add(B.PINE_LOG, 2);
+    expect(nextStep(inv, I.WOOD_PICK, bench)?.out).toBe(B.PLANKS);
+    inv.remove(B.PINE_LOG, 2); inv.add(B.PLANKS, 5); inv.add(I.STICK, 2);
+    expect(nextStep(inv, I.WOOD_PICK, bench)?.out).toBe(I.WOOD_PICK);
+    expect(nextStep(inv, I.WOOD_PICK, new Set())).toBeNull(); // the pickaxe needs the workbench
+  });
+  it('asks for sticks when planks are there but sticks are not', () => {
+    const inv = new Inventory(); inv.add(B.PLANKS, 3);
+    expect(nextStep(inv, I.WOOD_PICK, bench)?.out).toBe(I.STICK);
+  });
+  it('gives nothing when there is nothing to make yet', () => {
+    expect(nextStep(new Inventory(), I.WOOD_PICK, bench)).toBeNull();
   });
 });

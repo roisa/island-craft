@@ -6,7 +6,7 @@ import type { Game } from './main';
 import { tr, t2, getLang, setLang } from './i18n';
 import { iconURL } from './world/atlas';
 import { B, I, LETTERS, nameOf, ITEMS, isBlockId } from './world/blocks';
-import { RECIPES, canCraft, STATION_NAME, creativeCatalog, type Recipe } from './game/inventory';
+import { RECIPES, canCraft, nextStep, STATION_NAME, creativeCatalog, type Recipe } from './game/inventory';
 import { SKILLS, skillLevel, toNext, MAX_LEVEL, cookZone, cookQuality, markerAt, type Skill } from './game/skills';
 import { QUESTS, CALENDAR, DUAS, Dua, WORDS, Word, LOAD_TIPS, type Treasure, letterReward } from './content';
 import { PRAYERS, Prayer, PRAYER_ICON, prayerName, fmtTime, fmtHour, CITIES, METHODS, HIJRI_MONTHS, MethodId, hijri, resolveMethod, methodLabel } from './game/prayer';
@@ -168,7 +168,14 @@ export class UI {
     $('#bRot').onclick = e => { e.stopPropagation(); this.g.rotatePlacement(); const b = e.currentTarget as HTMLElement; b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin'); };
     $('#bLetters').onclick = () => this.openBook('letters');
     $('#bCam').onclick = () => g.toggleCamera();
-    $('#quest').onclick = () => this.openBook('quests');
+    $('#quest').onclick = (e) => {
+      // 🔊 reads the quest out loud (for kids still learning to read); the rest of the card opens the quest list
+      if ((e.target as HTMLElement).closest('.qSay')) {
+        const q = this.g.activeQuests()[0]; if (!q) return;
+        SFX.click(); Speech.talk(t2(q.title) + '. ' + t2(q.desc), getLang(), true, 1); return;
+      }
+      this.openBook('quests');
+    };
     $('#clock').onclick = () => this.openBook('prayer');
     // the play-time sun: a tap and Baby Mo says how long is left today
     $('#playT').onclick = e => { e.stopPropagation(); this.g.sayPlayLeft(); };
@@ -1114,11 +1121,15 @@ export class UI {
     $('#trOk', el).onclick = () => close();
   }
   levelUp(lv: number, title: T2, gifts: [number, number][]) {
+    // a cape opens at this level: flying is the best present, so say how to do it (it was never explained before)
+    const cape = OUTFITS.find(i => i.slot === 'cape' && i.level === lv && i.perk);
     const { el, close } = this.modal(`<div class="lvup"><div class="burst">⭐</div><div class="lvn">LEVEL ${lv}!</div><h2>${esc(t2(title))}</h2>
       <p>${tr('Hebat sekali! Ini hadiah untukmu:', 'Awesome! Here are your presents:')}</p>
       <div class="gifts">${gifts.map(([id, n]) => `<span><img src="${iconURL(id)}" alt="">×${n}</span>`).join('')}</div>
       ${(() => { const girl = this.g.settings.avatar === 'girl'; const nw = OUTFITS.filter(i => i.level === lv && (girl ? i.slot !== 'hat' : i.slot !== 'hijab')); return nw.length ? `<div class="lvNew"><b>${tr('Baju baru terbuka! Lihat di 👕 Baju', 'New outfits! See 👕 Outfits')}</b><div>${nw.map(i => `<span>${i.icon} ${esc(t2(i.name))}</span>`).join('')}</div></div>` : ''; })()}
-      <button class="btn gold" id="lvOk">${tr('Yeay! 🎉', 'Yay! 🎉')}</button></div>`, undefined, { onShow: () => { this.confetti(80); if (this.g.settings.moVoice) Speech.talk(tr(`Hebat! Kamu naik ke level ${lv}!`, `Amazing! You reached level ${lv}!`), getLang()); } });
+      ${cape ? `<div class="lvFly"><b>🦸 ${tr('Sekarang kamu bisa terbang!', 'Now you can fly!')}</b><p>${tr(`Pakai ${esc(t2(cape.name))} di 👕 Baju, lalu ketuk ⬆️ dua kali dengan cepat.`, `Put on the ${esc(t2(cape.name))} in 👕 Outfits, then tap ⬆️ twice, quickly.`)}</p><button class="btn small" id="lvFly">🦸 ${tr('Pakai jubahnya!', 'Put it on!')}</button></div>` : ''}
+      <button class="btn gold" id="lvOk">${tr('Yeay! 🎉', 'Yay! 🎉')}</button></div>`, undefined, { onShow: () => { this.confetti(80); if (this.g.settings.moVoice) Speech.talk(cape ? tr(`Hebat! Kamu naik ke level ${lv}! Sekarang kamu bisa terbang!`, `Amazing! You reached level ${lv}! Now you can fly!`) : tr(`Hebat! Kamu naik ke level ${lv}!`, `Amazing! You reached level ${lv}!`), getLang()); } });
+    if (cape) $('#lvFly', el).onclick = () => { close(); this.openBook('wardrobe'); };
     $('#lvOk', el).onclick = () => close();
   }
 
@@ -1175,7 +1186,7 @@ export class UI {
       const [a, b] = q.goal(g.stats);
       const d = g.stats.daily;
       const today = d && d.goals.length ? `<div class="qday">${tr('Hari ini', 'Today')} ${d.goals.map(id => `<span class="${d.done.includes(id) ? 'ok' : ''}">${GOALS.find(x => x.id === id)!.icon}</span>`).join('')} <b>${d.done.length}/3</b></div>` : '';
-      const html = `${today}<div class="qt">${q.icon} ${esc(t2(q.title))}</div><div class="qd">${esc(t2(q.desc))}</div><div class="bar"><i style="width:${Math.round(a / b * 100)}%"></i></div>`;
+      const html = `${today}<div class="qt">${q.icon} ${esc(t2(q.title))}<span class="qSay" role="button" aria-label="${tr('Bacakan', 'Read aloud')}">🔊</span></div><div class="qd">${esc(t2(q.desc))}${g.questWhen(q.id) ? `<br><b>${esc(g.questWhen(q.id))}</b>` : ''}</div><div class="bar"><i style="width:${Math.round(a / b * 100)}%"></i></div>`;
       if (qe.dataset.h !== html) { qe.innerHTML = html; qe.dataset.h = html; }
       qe.classList.remove('hidden');
     } else qe.classList.add('hidden');
@@ -1343,10 +1354,15 @@ export class UI {
       <div class="chips" style="margin-top:8px">${chip('workbench')}${chip('furnace')}</div>
       <div class="recipes" id="recipes"></div>`;
     const list = $('#recipes', body);
-    const sorted = [...RECIPES].sort((a, b) => Number(canCraft(inv, b, st)) - Number(canCraft(inv, a, st)));
+    // a quest that needs something made: show the next step on the way, first, with a pointing finger
+    // (a wooden pickaxe needs sticks, sticks need planks: nothing said so before)
+    const QUEST_MAKE: Record<string, number> = { pick: I.WOOD_PICK, fish1: I.FISHING_ROD, takjil: I.TAKJIL };
+    const want = g.activeQuests().map(q => QUEST_MAKE[q.id]).find(x => x !== undefined);
+    const step = want !== undefined ? nextStep(inv, want, st) : null;
+    const sorted = [...RECIPES].sort((a, b) => Number(b === step) - Number(a === step) || Number(canCraft(inv, b, st)) - Number(canCraft(inv, a, st)));
     for (const r of sorted) {
       const ok = canCraft(inv, r, st);
-      const row = h(`<div class="recipe ${ok ? 'ok' : ''}"><img src="${iconURL(r.out)}" alt=""><div class="nm">${esc(t2(nameOf(r.out)))}${r.n > 1 ? ' ×' + r.n : ''}<small>${r.at ? '📍 ' + t2(STATION_NAME[r.at]) : tr('Di mana saja', 'Anywhere')}</small><div class="ins">${r.ins.map(([id, n]) => `<span class="${inv.count(id) >= n ? '' : 'miss'}"><img src="${iconURL(id)}" alt="">${n}</span>`).join('')}</div></div><button ${ok ? '' : 'disabled'}>${tr('Buat', 'Make')}</button></div>`);
+      const row = h(`<div class="recipe ${ok ? 'ok' : ''} ${r === step ? 'questStep' : ''}">${r === step ? `<span class="stepTag">👉 ${r.out === want ? tr('Buat ini untuk misimu!', 'Make this for your quest!') : tr('Buat ini dulu', 'Make this first')}</span>` : ''}<img src="${iconURL(r.out)}" alt=""><div class="nm">${esc(t2(nameOf(r.out)))}${r.n > 1 ? ' ×' + r.n : ''}<small>${r.at ? '📍 ' + t2(STATION_NAME[r.at]) : tr('Di mana saja', 'Anywhere')}</small><div class="ins">${r.ins.map(([id, n]) => `<span class="${inv.count(id) >= n ? '' : 'miss'}"><img src="${iconURL(id)}" alt="">${n}</span>`).join('')}</div></div><button ${ok ? '' : 'disabled'}>${tr('Buat', 'Make')}</button></div>`);
       row.querySelector('button')!.onclick = () => { if (g.craft(r)) this.renderBook(); };
       list.appendChild(row);
     }
@@ -1372,12 +1388,19 @@ export class UI {
       : [['hat', tr('🧢 Topi (yang ✨ punya kekuatan)', '🧢 Hats (✨ ones have powers)'), i => i.slot === 'hat'], ['shirt', tr('👕 Baju', '👕 Shirts'), i => i.slot === 'shirt'], ['cape', tr('🦸 Jubah', '🦸 Capes'), i => i.slot === 'cape']];
     // the hero suits: all ten open once every hijaiyah letter is found
     const found = Math.min(28, g.stats.letters.length);
-    slots.unshift(['suit', found >= 28 ? tr('🦸 Kostum pahlawan — hadiah 28 huruf!', '🦸 Hero suits — your 28-letter reward!') : tr(`🦸 Kostum pahlawan · 🔤 ${found}/28 huruf`, `🦸 Hero suits · 🔤 ${found}/28 letters`), i => i.slot === 'suit']);
+    slots.unshift(['suit', found >= 28 ? tr('🦸 Kostum pahlawan — hadiah 28 huruf!', '🦸 Hero suits — your 28-letter reward!') : tr(`🦸 Kostum pahlawan · 🕷️ Pendekar Laba-laba gratis! Yang lain: 🔤 ${found}/28 huruf`, `🦸 Hero suits · 🕷️ Spider Warrior is free! The others: 🔤 ${found}/28 letters`), i => i.slot === 'suit']);
+    // a locked tile says what opens it, and what it will let you do ("Level 4 · lets you fly!"); the hero suits need
+    // all 28 letters, which only Full BabyMo Craft has: say so kindly instead of promising something out of reach
+    const lockedHow = (i: typeof OUTFITS[number]) => {
+      if (i.slot === 'suit' && !g.full) return esc(tr('Di BabyMo Craft Lengkap · tanya orang tua 😊', 'In Full BabyMo Craft · ask a grown-up 😊'));
+      const when = i.unlock ? (i.level < 99 ? `Level ${i.level} · ` : '') + esc(t2(i.unlock.how)) : `Level ${i.level}`;
+      return when + (i.slot === 'cape' && i.perk ? ' · ' + esc(tr('bisa terbang! 🦸', 'lets you fly! 🦸')) : i.perk ? ' · ✨' : '');
+    };
     body.innerHTML = `<p>${tr('Naik level untuk membuka baju baru! ⭐', 'Level up to unlock new outfits! ⭐')}</p>
       <button class="btn small gold" id="wdPhoto">📷 ${tr('Buat tampilanku dari foto', 'Make my look from a photo')}</button>${g.settings.look ? ` <button class="btn small ghost" id="wdPhotoOff">${tr('Kembali ke warna biasa', 'Back to normal colours')}</button>` : ''}`
       + slots.map(([slot, label, f]) => `<h3>${label}</h3><div class="wardrobe">${OUTFITS.filter(f).map(i => {
       const on = ((o as any)[slot] ?? (slot === 'suit' ? 'su_none' : '')) === i.id, open = g.fun.unlocked(i);
-      return `<button class="wd ${on ? 'on' : ''} ${open ? '' : 'locked'} ${i.perk ? 'perk' : ''}" data-id="${i.id}" data-slot="${slot}"><span class="e">${open ? i.icon : '🔒'}</span><span>${esc(t2(i.name))}</span>${open ? (i.perk ? `<small class="perkTxt">✨ ${esc(t2(i.perk))}</small>` : '') : `<small>${i.unlock ? (i.level < 99 ? `Level ${i.level} · ` : '') + esc(t2(i.unlock.how)) : `Level ${i.level}`}</small>`}</button>`;
+      return `<button class="wd ${on ? 'on' : ''} ${open ? '' : 'locked'} ${i.perk ? 'perk' : ''}" data-id="${i.id}" data-slot="${slot}"><span class="e">${open ? i.icon : '🔒'}</span><span>${esc(t2(i.name))}</span>${i.id === 'su_spider' ? `<b class="freeTag">${tr('GRATIS', 'FREE')}</b>` : ''}${open ? (i.perk ? `<small class="perkTxt">✨ ${esc(t2(i.perk))}</small>` : '') : `<small>${lockedHow(i)}</small>`}</button>`;
     }).join('')}</div>`).join('');
     $('#wdPhoto', body).onclick = () => this.photoLook();
     const off = body.querySelector<HTMLElement>('#wdPhotoOff'); if (off) off.onclick = () => { delete g.settings.look; g.buildAvatar(); g.saveSoon(); this.renderBook(); };
@@ -1538,7 +1561,7 @@ export class UI {
     }).join('')}` : '';
     body.innerHTML = `${todayHtml}<p>${tr('Misi itu santai — kerjakan kapan saja kamu mau 😊', 'Quests are relaxed — do them whenever you like 😊')}</p><h3>${tr('Sedang dikerjakan', 'In progress')}</h3>${active.map(q => {
       const [a, b] = q.goal(g.stats);
-      return `<div class="qcard"><div class="ic">${q.icon}</div><div class="tx"><b>${esc(t2(q.title))} <span style="color:var(--green-d)">${a}/${b}</span></b><small>${esc(t2(q.desc))}</small></div></div>`;
+      return `<div class="qcard"><div class="ic">${q.icon}</div><div class="tx"><b>${esc(t2(q.title))} <span style="color:var(--green-d)">${a}/${b}</span></b><small>${esc(t2(q.desc))}${g.questWhen(q.id) ? `<br><b>${esc(g.questWhen(q.id))}</b>` : ''}</small></div></div>`;
     }).join('') || `<p>${tr('Semua misi selesai! Masya Allah!', 'All quests done! Masha Allah!')}</p>`}
       <h3>${tr('Stiker kebaikan', 'Good-deed stickers')} (${g.questsDone.size}/${QUESTS.length})</h3>
       <div class="stickers">${QUESTS.map(q => `<span class="${g.questsDone.has(q.id) ? '' : 'off'}" title="${esc(t2(q.title))}">${q.sticker}</span>`).join('')}</div>

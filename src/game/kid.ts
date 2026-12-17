@@ -7,7 +7,8 @@ import * as THREE from 'three';
 import type { Game } from '../main';
 import { tr, type T2 } from '../i18n';
 import { B } from '../world/blocks';
-import { CS, H, VILLAGE_Y, idx } from '../world/gen';
+import { CS, H, SEA, VILLAGE_Y, idx } from '../world/gen';
+import { LOCKED } from './unlock';
 import { isTouch } from './input';
 import { SFX, haptic } from './audio';
 import { Animal } from './entities';
@@ -233,6 +234,9 @@ export class Kid {
       case 'sedekah': return npc('aminah');
       case 'milk': return this.nearestAnimal(['cow', 'camel', 'goat']);
       case 'pet': return this.nearestAnimal();
+      case 'adopt': case 'ride': return this.nearestAnimal(q.id === 'ride' ? ['camel'] : undefined) ?? this.nearestAnimal();
+      case 'fish1': return this.nearestWater();
+      case 'explore': case 'explore3': case 'explore8': return this.nearestNewPlace();
       case 'jamaah': return new THREE.Vector3(0.5, VILLAGE_Y + 1, -18.5);
     }
     return null;
@@ -266,6 +270,33 @@ export class Kid {
     }
     this.treeCache = { at: now, pos: best, palm: palmOnly };
     return best;
+  }
+  /** the closest place not visited yet (free places only without Full BabyMo Craft) */
+  private nearestNewPlace(): THREE.Vector3 | null {
+    const g = this.g, p = g.player.pos, seen = new Set(g.stats.discovered ?? []);
+    let best: THREE.Vector3 | null = null, bd = Infinity;
+    for (const l of g.gen.landmarks) {
+      if (seen.has(l.id) || (!g.full && LOCKED.has(l.id))) continue;
+      const d = Math.hypot(l.x - p.x, l.z - p.z); if (d < bd) { bd = d; best = new THREE.Vector3(l.x + 0.5, this.surfaceY(l.x, l.z), l.z + 0.5); }
+    }
+    return best;
+  }
+  private waterCache: { at: number; pos: THREE.Vector3 | null } = { at: -1e9, pos: null };
+  /** a spot of open water near the player, to fish in (searched a ring at a time, cached for a few seconds) */
+  private nearestWater(): THREE.Vector3 | null {
+    const now = performance.now();
+    if (now - this.waterCache.at < 4000) return this.waterCache.pos;
+    const w = this.g.world, p = this.g.player.pos, px = Math.floor(p.x), pz = Math.floor(p.z);
+    let found: THREE.Vector3 | null = null;
+    for (let r = 2; r <= 48 && !found; r += 2) {
+      for (let i = -r; i <= r && !found; i += 2) {
+        for (const [x, z] of [[px + i, pz - r], [px + i, pz + r], [px - r, pz + i], [px + r, pz + i]]) {
+          if (w.get(x, SEA - 1, z) === B.WATER && w.get(x, SEA, z) !== B.WATER) { found = new THREE.Vector3(x + 0.5, SEA, z + 0.5); break; }
+        }
+      }
+    }
+    this.waterCache = { at: now, pos: found };
+    return found;
   }
   private nearestAnimal(kinds?: string[]): THREE.Vector3 | null {
     const p = this.g.player.pos;

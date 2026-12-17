@@ -160,3 +160,18 @@ export function creativeCatalog(): number[] {
   for (const id of ITEMS.keys()) ids.push(id);
   return ids;
 }
+
+/**
+ * The next thing to make on the way to `target`: the target itself when it can be made, else (following a missing
+ * ingredient down the chain) the first step that can be made now, e.g. a wooden pickaxe → sticks → planks. Null
+ * when nothing on the way can be made yet (logs to chop first, or a workbench to find).
+ */
+export function nextStep(inv: Inventory, target: number, stations: Set<Station>, depth = 0): Recipe | null {
+  if (depth > 4) return null;
+  // some things have more than one recipe (planks from oak, pine or palm logs): any that works now wins
+  const rs = RECIPES.filter(x => x.out === target);
+  const now = rs.find(r => canCraft(inv, r, stations));
+  if (now) return now;
+  for (const r of rs) for (const [id, n] of r.ins) if (inv.count(id) < n) { const sub = nextStep(inv, id, stations, depth + 1); if (sub) return sub; }
+  return null;
+}

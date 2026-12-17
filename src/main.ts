@@ -728,7 +728,26 @@ export class Game {
     return best;
   }
   /** the next 3 quests not done yet (the iftar, suhoor and takjil quests only in Ramadan) */
-  activeQuests() { const ram = this.ramadhan?.inRamadhan, full = this.full; return QUESTS.filter(q => !this.questsDone.has(q.id) && (ram || !RAMADAN_QUESTS.has(q.id)) && (full || !FULL_QUESTS.has(q.id))).slice(0, 3); }
+  activeQuests() {
+    const ram = this.ramadhan?.inRamadhan, full = this.full;
+    const open = QUESTS.filter(q => !this.questsDone.has(q.id) && (ram || !RAMADAN_QUESTS.has(q.id)) && (full || !FULL_QUESTS.has(q.id)) && this.questPossible(q.id));
+    // a quest that can't be done right now waits behind the others, so the card always shows something to do
+    return [...open.filter(q => !this.questWaits(q.id)), ...open.filter(q => this.questWaits(q.id))].slice(0, 3);
+  }
+  /** quests a grown-up switched off: no prayer moments without the reminders, no beetles when they're off */
+  questPossible(id: string) {
+    if (id === 'jamaah') return this.settings.reminders !== false;
+    if (id === 'beetles') return this.settings.beetles !== false;
+    return true;
+  }
+  /** praying together only works at a prayer time (the real times of the town): until then it waits */
+  questWaits(id: string) { return id === 'jamaah' && !(this.gameEvent && !this.gameEvent.prayed); }
+  /** a line under a waiting quest: when it can be done ("Next prayer: Asr 15:12") */
+  questWhen(id: string): string {
+    if (id !== 'jamaah' || !this.questWaits(id) || !this.realTimes) return '';
+    const np = this.nextRealPrayer();
+    return tr(`🕐 Sholat berikutnya: ${prayerName(np.p)} ${fmtTime(np.at, this.loc.lng, this.loc.tz)}`, `🕐 Next prayer: ${prayerName(np.p)} ${fmtTime(np.at, this.loc.lng, this.loc.tz)}`);
+  }
   stations(): Set<Station> {
     const s = new Set<Station>(); const p = this.player.pos;
     for (let x = -4; x <= 4; x++) for (let y = -2; y <= 3; y++) for (let z = -4; z <= 4; z++) {
@@ -2702,7 +2721,13 @@ export class Game {
   private moLine(): string {
     const lines: [string, string][] = [];
     const c = this.compass();
-    if (c) lines.push([`Huruf terdekat ada ${Math.round(c.dist)} meter lagi. Ikuti panah emas! ✨`, `The nearest letter is ${Math.round(c.dist)} metres away. Follow the golden arrow! ✨`]);
+    if (c) {
+      const m = Math.round(c.dist);
+      // say what the golden arrow really points at (it is not always a letter)
+      const where: [string, string] = c.masjid ? ['Masjid', 'The masjid'] : c.landmark === '📖' ? ['Buku Iqro berikutnya', 'The next Iqro book']
+        : c.landmark ? [`Tempat ${c.landmark} berikutnya`, `The next ${c.landmark} place`] : ['Huruf terdekat', 'The nearest letter'];
+      lines.push([`${where[0]} ada ${m} meter lagi. Ikuti panah emas! ✨`, `${where[1]} is ${m} metres away. Follow the golden arrow! ✨`]);
+    }
     const q = this.activeQuests()[0];
     if (q) lines.push([`Misi kita: ${q.title[0]}. ${q.desc[0]}`, `Our quest: ${q.title[1]}. ${q.desc[1]}`]);
     const np = this.nextGamePrayer();

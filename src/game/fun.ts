@@ -53,8 +53,9 @@ export const OUTFITS: OutfitItem[] = [
   { id: 'c_hero', slot: 'cape', name: ['Jubah Pahlawan', 'Hero Cape'], icon: '🦸', level: 4, color: 0xe4423a, perk: CAPE_PERK },
   { id: 'c_star', slot: 'cape', name: ['Jubah Bintang', 'Star Cape'], icon: '🌟', level: 7, color: 0x6b4fc8, perk: CAPE_PERK },
   { id: 'su_none', slot: 'suit', name: ['Tanpa Kostum', 'No Suit'], icon: '🙂', level: 1 },
-  ...SUITS,
+  // the Spider Warrior first: it's free from the start, so it must not hide behind the ten locked hero suits
   SPIDER_SUIT,
+  ...SUITS,
 ];
 /** wearing the Spider Warrior suit: wall climbing and the web rope */
 export function wearsSpider(o: Outfit | undefined) { return o?.suit === SPIDER_SUIT.id; }

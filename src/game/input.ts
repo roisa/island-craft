@@ -101,7 +101,8 @@ export class Input {
     }, { passive: true });
     addEventListener('touchmove', e => {
       for (const t of Array.from(e.changedTouches)) if (t.identifier === lid) {
-        if (!dragged && Math.hypot(t.clientX - sx, t.clientY - sy) > 12) { dragged = true; clearTimeout(holdTimer); this.pointerMine = false; this.pointer = null; }
+        // (small fingers wobble: a little drift doesn't stop a hold, and once digging it may drift further)
+        if (!dragged && Math.hypot(t.clientX - sx, t.clientY - sy) > (this.pointerMine ? 30 : 18)) { dragged = true; clearTimeout(holdTimer); this.pointerMine = false; this.pointer = null; }
         if (this.pointerMine) { this.pointer = { x: t.clientX, y: t.clientY }; lx = t.clientX; ly = t.clientY; continue; }
         this.lookDX -= (t.clientX - lx) * 0.0062 * this.sensitivity;
         this.lookDY -= (t.clientY - ly) * 0.0062 * this.sensitivity;

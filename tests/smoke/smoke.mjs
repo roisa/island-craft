@@ -1021,9 +1021,11 @@ async function run(name) {
         R.quit(); G.ui.closeAllModals(); await wait(200);
         // left behind = shapes still in memory but no longer in the world (before the fix: 30–40 more every race)
         const orphans = () => { const u = new Set(); G.scene.traverse(o => { if (o.geometry) u.add(o.geometry.uuid); }); return G.renderer.info.memory.geometries - u.size; };
+        // (the land keeps loading and unloading around you, which makes this count jump by ±50: hold it still while counting)
+        const upd = G.world.update; G.world.update = () => 0;
         const o0 = orphans();
         for (let i = 0; i < 3; i++) { R.start(); await wait(250); R.quit(); G.ui.closeAllModals(); await wait(150); }
-        res.geoGrew = orphans() - o0;
+        res.geoGrew = orphans() - o0; G.world.update = upd;
         // the stadium twice: its crowd is made once
         S.start('shoot'); await wait(150); S.quit(); const c1 = S.crowd.length; S.start('shoot'); await wait(150); S.quit(); res.crowdGrew = S.crowd.length - c1;
         G.ui.closeAllModals();
