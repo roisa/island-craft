@@ -5,6 +5,14 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### The guide arrow is off by default again
+
+- Ibra prefers playing without it, so the glass guide arrow to the mission is off unless a player turns it
+  on (Settings → "Guide arrow to the mission"); the golden compass still points the way. A player who
+  turns it on keeps it on.
+- Tested: unit tests and type check; the smoke step checks it again as "off by default, on in Settings,
+  off again".
+
 ### Voice: the quests and the new lines in Baby Mo's voice
 
 - Merged `voice-clips-20261218-0517`: 268 clips (Chirp3-HD Algenib), so `missing.tsv` is empty. Every quest title
