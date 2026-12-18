@@ -5,6 +5,16 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Voice: the quests and the new lines in Baby Mo's voice
+
+- Merged `voice-clips-20261218-0517`: 268 clips (Chirp3-HD Algenib), so `missing.tsv` is empty. Every quest title
+  and description, in both languages, plays from clips: a check of all 240 quest sentences found a clip for each, so
+  the quest card's 🔊 no longer falls back to the device voice. Also the 7-letter party, "Today I learned" and the
+  mission-fix lines.
+- "laa" (لَا) has a real clip now (mean -22 dB; the app's old one was near-silent at -43 dB).
+- trim-pieces: 12 of 407 trimmed (0.9 s); trim-syllables: 1 of 249 (the new laa, 0.8 s). Recording page data
+  rebuilt. tsc and 332 unit tests pass.
+
 ### A party for the first 7 letters, and "Today I learned"
 
 - 🎉 Finding the 7th letter (the whole free part) is a party: fanfare, fireworks and confetti, the 7 letters as gold
