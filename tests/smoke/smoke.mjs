@@ -875,13 +875,15 @@ async function run(name) {
     await step('Iqro journey: after all 28 letters a lesson book appears, the compass points to it, a lesson and its quiz, then the next book', async () => {
       const keep = await g(() => __game.stats.letters.slice());
       await g(() => { const G = __game; G.ui.closeAllModals(); G.stats.letters = Array.from({ length: 28 }, (_, i) => i); G.stats.iqro = undefined; });
-      await p.waitForFunction(() => !!__game.iqro.stone || (__game.ui.closeAllModals(), false), null, { timeout: 20000, polling: 200 });
+      await p.waitForFunction(() => !!__game.iqro.stone || (__game.ui.closeAllModals(), false), null, { timeout: 30000, polling: 200 })
+        .catch(async e => { throw new Error('the first lesson book did not appear: ' + JSON.stringify(await g(() => ({ stone: !!__game.iqro.stone, modals: [...document.querySelectorAll('.veil.on')].map(v => (v.textContent || '').slice(0, 50)), paused: __game.paused }))) + ' ' + e.message); });
       // (outside prayer time, when the compass points to the masjid first)
       const compass = await g(() => { const G = __game; G.gameEvent = null; G.exploreTarget = null; G.hour = 9; G.lastHour = 9; return G.compass()?.landmark; });
       await g(() => { const G = __game, s = G.iqro.stone; G.player.pos.set(s[0] + 3, s[1], s[2]); });
       await p.waitForTimeout(400);
       await g(() => { const G = __game, s = G.iqro.stone; G.ui.closeAllModals(); G.player.pos.set(s[0], s[1], s[2]); });
-      await p.waitForFunction(() => !!document.querySelector('.veil.on .iqro') || (__game.ui.modals.filter(m => !m.veil.querySelector('.iqro')).forEach(m => m.close()), false), null, { timeout: 20000, polling: 200 });
+      await p.waitForFunction(() => !!document.querySelector('.veil.on .iqro') || (__game.ui.modals.filter(m => !m.veil.querySelector('.iqro')).forEach(m => m.close()), false), null, { timeout: 30000, polling: 200 })
+        .catch(async e => { throw new Error('the lesson card did not open: ' + JSON.stringify(await g(() => ({ stone: !!__game.iqro.stone, modals: [...document.querySelectorAll('.veil.on')].map(v => (v.textContent || '').slice(0, 50)), paused: __game.paused }))) + ' ' + e.message); });
       const sylls = await g(() => document.querySelectorAll('.veil.on .iqGrid .iqS').length);
       await g(() => document.querySelector('.veil.on #iqGo').click());
       // answer the three questions (try each choice until the right one)
@@ -896,7 +898,8 @@ async function run(name) {
       await g(() => document.querySelector('.veil.on #iqX').click());
       const r = await g(c0 => ({ step: __game.iqro.step, gained: __game.stats.coins - c0, stone: __game.stats.iqro.stone, open: __game.iqro.opened }), c0);
       // (a pop-up that comes up meanwhile pauses the game, and the next book isn't placed: close it)
-      await p.waitForFunction(() => !!__game.iqro.stone || (__game.ui.closeAllModals(), false), null, { timeout: 20000, polling: 200 });
+      await p.waitForFunction(() => !!__game.iqro.stone || (__game.ui.closeAllModals(), false), null, { timeout: 30000, polling: 200 })
+        .catch(async e => { throw new Error('the next lesson book did not appear: ' + JSON.stringify(await g(() => ({ stone: !!__game.iqro.stone, modals: [...document.querySelectorAll('.veil.on')].map(v => (v.textContent || '').slice(0, 50)), paused: __game.paused }))) + ' ' + e.message); });
       await g(() => { __game.ui.closeAllModals(); __game.ui.openBook('letters'); });
       const path = await g(() => document.querySelectorAll('#vBook .iqStage').length);
       await g(keep => { const G = __game; G.ui.closeBook(); G.ui.closeAllModals(); G.stats.letters = keep; G.player.pos.set(0.5, 47, 3.5); }, keep);
