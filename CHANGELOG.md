@@ -13,6 +13,9 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 - The app now asks iOS for "playback" sound (heard in Silent Mode, mixed with other apps), switches the
   sound back on when the app becomes active, and the game restarts its sound whenever it isn't running:
   on coming back to the app and on the next touch. iOS version 1.2 build 22.
+- Ibra's iPad (sound on, Silent Mode off) still lost the music: on iOS a voice clip or the device's voice can
+  stop it too. Now every note of the music checks the sound is still running (every 1–3 seconds) and restarts
+  it, and so does the end of each voice clip.
 - Tested: type check, unit tests and web build. Not yet tested on an iPad.
 
 ### The guide arrow is off by default again

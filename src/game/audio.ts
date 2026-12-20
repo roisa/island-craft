@@ -12,8 +12,9 @@ export function actx(): AudioContext | null {
 }
 /**
  * Start the sound again if it stopped. On iPad and iPhone the music and effects stop after the app was away
- * (home screen, a notification, an alarm, a call): the state is then 'interrupted', not 'suspended', and
- * the old check never restarted it, so only Baby Mo's voice clips (played another way) were still heard.
+ * (home screen, a notification, an alarm, a call), and can also stop when Baby Mo's voice (a clip or the
+ * device's voice) plays: the state is then 'interrupted', not 'suspended', and the old check never restarted
+ * it, so only the voice was still heard. Now each note of the music, each clip's end and each touch check it.
  */
 function wakeAudio() {
   if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => { });
@@ -283,6 +284,7 @@ export const Music = (() => {
   }
   function note() {
     if (!running || !master || !ctx) return;
+    wakeAudio(); // (each note checks the sound is still on: iOS can stop it while Baby Mo talks, see wakeAudio)
     const scale = night ? NIGHT : DAY;
     const f = scale[Math.floor(Math.random() * scale.length)];
     tone(f, 2.4, 'sine', 0.07, 0, master);
@@ -544,9 +546,10 @@ function playClip(url: string, fail: () => void, ended?: () => void) {
     if (failed || n !== clipN || (e as { name?: string } | undefined)?.name === 'AbortError') return;
     failed = true; fail();
   };
-  a.onerror = () => { Music.hush(false); no(); };
-  a.onended = () => { a.onended = null; Music.hush(false); if (ended && n === clipN) ended(); };
-  a.onpause = () => Music.hush(false);
+  // (when a clip stops, the music and effects are switched back on too: on iOS a voice clip can stop them)
+  a.onerror = () => { Music.hush(false); wakeAudio(); no(); };
+  a.onended = () => { a.onended = null; Music.hush(false); wakeAudio(); if (ended && n === clipN) ended(); };
+  a.onpause = () => { Music.hush(false); wakeAudio(); };
   a.onplaying = () => Music.hush(true);
   a.src = fetched.get(url) || url; // (a clip fetched ahead plays from memory, with no wait)
   a.play().catch(no);
