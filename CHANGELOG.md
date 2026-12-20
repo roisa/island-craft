@@ -14,6 +14,9 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
   and effects and stops Baby Mo's voice, a recited ayah or the device's voice when it is hidden, and nothing restarts
   the sound while it's away (`sleepAudio` / `wakeAudio` in `src/game/audio.ts`). Also on the website.
 - New smoke check: hidden → the sound is suspended (a tap or focus doesn't wake it); visible → running again.
+- CI on ff37223 failed on desktop only, in "English: colours, counting…" (a 10 s wait). The step runs well before
+  the new sound check and passed on iPhone and iPad in that run and locally. Its three waits now say which one timed
+  out and what was on screen (a pop-up, a prayer moment, pause state), so a repeat can be tracked down.
 - The CI failure on bc465be ("recovers from a damaged save: broken save was not kept", desktop) didn't come back:
   the same code passed that check locally. tsc, 332 unit tests and the 4 smoke profiles pass.
 

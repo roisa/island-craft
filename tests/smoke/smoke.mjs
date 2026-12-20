@@ -710,6 +710,14 @@ async function run(name) {
       return { ...r, book: book.length };
     });
     await step('English: colours, counting, wudu words, the sentence of the day, saying hello to a villager in English', async () => {
+      // (a wait that times out says which one, and what was on screen: a pop-up, a prayer moment…)
+      const waitFor = async (what, fn) => {
+        try { await p.waitForFunction(fn, null, { timeout: 10000 }); }
+        catch (e) {
+          const why = await g(() => { const G = __game; return { open: G.ui.isOpen(), paused: G.paused, veil: document.querySelector('.veil.on')?.innerText?.slice(0, 120), ev: G.gameEvent?.p ?? null, jamaah: !!G.jamaah, phrase: document.querySelector('#phraseCard')?.className, quiet: G.kid?.quietUntil, tut: G.stats.tut }; });
+          throw new Error(`waiting for ${what}: ${JSON.stringify(why)}`);
+        }
+      };
       const card = () => document.querySelector('#wordCard .we')?.textContent;
       const r = await g(() => {
         const G = __game, E = G.english; G.ui.closeAllModals();
@@ -723,13 +731,13 @@ async function run(name) {
       const wudu = await g(() => { const b = document.querySelectorAll('.veil.on .ws'); b[0].click(); b[1].click(); return { tag: b[4].querySelector('.wen')?.textContent, hands: __game.stats.vocab.Hands?.n }; });
       // the sentence of the day: Baby Mo teaches it, "I said it!" gives coins
       await g(() => { const G = __game; G.ui.closeAllModals(); G.stats.phraseDay = ''; G.english.bornAt = -1e9; G.english.scanT = 0; for (const a of G.ents.animals) G.english.animalAt[a.kind] = performance.now(); window.__tut0 = G.stats.tut; G.stats.tut = 99; G.kid.quietUntil = 0; G.english.update(0.1); G.stats.tut = window.__tut0; }); // (the card waits until the tutorial and the minute after it are over: count them done for this call; and a chicken wandering by would get its word card first: count the animals' words just shown)
-      await p.waitForFunction(() => !document.querySelector('#phraseCard').classList.contains('hidden'), null, { timeout: 10000 });
+      await waitFor('the sentence-of-the-day card', () => !document.querySelector('#phraseCard').classList.contains('hidden'));
       const said = await g(() => { const G = __game, c0 = G.stats.coins, open = G.ui.isOpen(); document.querySelector('#phSaid').click(); return { coins: G.stats.coins - c0, day: G.stats.phraseDay === new Date().toDateString(), blocking: open, hidden: document.querySelector('#phraseCard').classList.contains('hidden') }; });
       // hello in English from Grandpa's dialog
       await g(() => { const G = __game; G.ui.closeAllModals(); G.english.chat('Grandpa', '👴', false); });
-      await p.waitForFunction(() => !!document.querySelector('.veil.on .phrase'), null, { timeout: 10000 });
+      await waitFor('Grandpa saying hello', () => !!document.querySelector('.veil.on .phrase'));
       await g(() => document.querySelector('.veil.on #dbtns button').click());
-      await p.waitForFunction(() => /Have a nice day/.test(document.querySelector('.veil.on .dialog')?.textContent || ''), null, { timeout: 10000 });
+      await waitFor('Grandpa’s reply', () => /Have a nice day/.test(document.querySelector('.veil.on .dialog')?.textContent || ''));
       const chat = await g(() => { const v = __game.stats.vocab; __game.ui.closeAllModals(); return { fine: !!v['I’m fine, thank you!'], back: !!v['Great! Have a nice day!'] }; });
       if (r.colour !== 'Blue' || r.count !== 'Four eggs!' || wudu.tag !== 'Face' || !wudu.hands || said.coins < 10 || !said.day || said.blocking || !said.hidden || !chat.fine || !chat.back) throw new Error(JSON.stringify({ r, wudu, said, chat }));
       return { ...r, wudu, said, chat };
