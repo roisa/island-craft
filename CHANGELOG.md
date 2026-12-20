@@ -5,6 +5,11 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Voice: the new race clips start straight away
+
+- The race clips from `voice-clips` (merged in 40358b6) had silence before the words: trim-pieces cut 1.5 s from 4
+  of them, so the finish card speaks as it appears. trim-syllables: nothing to cut. Unit tests pass.
+
 ### Racers who race you: a pack that overtakes, and real battles to the line (build 26)
 
 Ibra found the races boring: the other karts never came past. They drove on fixed lines just under your speed,
