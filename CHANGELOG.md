@@ -5,6 +5,22 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Racers who race you: a pack that overtakes, and real battles to the line (build 26)
+
+Ibra found the races boring: the other karts never came past. They drove on fixed lines just under your speed,
+and only caught up once 12 m behind, so after the start you usually drove away alone.
+- **A pack that races you:** each racer heads for a spot near you (a little ahead or a little behind) and picks a
+  new one every 5–11 s, so places swap all race long and racers really pass you, not only you them. Behind its spot
+  a racer pushes up to +5 m/s, ahead of it it eases off up to 3 m/s.
+- **Overtaking you can see:** a racer close behind a kart (or you) moves over to the freer side and passes, and now
+  and then takes a new line across the track instead of sitting on rails.
+- **Fair at the end:** on the last lap a racer ahead of you gets no catch-up speed, so driving well (drifts,
+  boosts) wins the race.
+- The race-finish lines are in Baby Mo's voice now (voice-clips-20261220-0817 merged): the missing list is empty.
+- Tested: type check, unit tests; in a browser, two whole races on the big track with the kart driving itself:
+  16–17 place changes a race (rivals passed you 8–10 times), racers within a few metres on the last lap, one won
+  and one second place.
+
 ### Races to enjoy: longer, a finish that lingers, smoother steering, and the finish in Baby Mo's voice (build 25)
 
 Ibra found the races rushed and too short, with too little time to enjoy the finish, and the steering a bit

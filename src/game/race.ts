@@ -2,8 +2,8 @@
 // you, Baby Mo and the racers, three or four laps, with mystery boxes, boost pads and a jump ramp.
 // Kept easy for a child: after GO your kart drives by itself, you only steer
 // (the joystick pulled back brakes), and a gentle helper keeps you pointing
-// along the track. The others follow the racing line; the ones far ahead ease
-// off a little and the ones far behind push harder, so it stays a close race.
+// along the track. The others race you as a pack: each heads for a spot just ahead of or behind you, changing
+// it every few seconds, and moves over to overtake, so places swap all race long.
 import * as THREE from 'three';
 import type { Game } from '../main';
 import { tr } from '../i18n';
@@ -41,6 +41,8 @@ interface Kart {
   rig?: Rig; done?: number;
   /** spinning round after a banana or a ⭐ bump (seconds left), and a turbo from a mystery box */
   spin?: number; boost?: number;
+  /** a racer's plan: the gap to you it races for (metres, + ahead), until when, and the lane it's moving to */
+  aim?: number; aimT?: number; laneTo?: number;
   /** standing on the podium (metres up), and your kart's sideways slide in a drift */
   lift?: number; slide?: number;
 }
@@ -737,17 +739,34 @@ export class Race {
         if (!safe) { me.v *= 0.55; SFX.pop(1); if (this.t - this.calloutAt > 3) { this.calloutAt = this.t; this.tell(tr('🌾 Ups, bola rumput!', '🌾 Oops, a tumbleweed!'), 0); } } else SFX.pop(4);
       }
     }
-    // the others: along the racing line, keeping it close
+    // the others race you as a pack: each heads for a spot near you (a little ahead or a little behind) and picks a
+    // new one every few seconds, so places swap all race long and racers really pass you, not just you them.
+    // They move over to get past a kart (or you) in front, and drift across the track instead of sitting on rails.
+    // On the last lap a racer ahead of you gets no catch-up speed, so driving well (drifts, boosts) wins the race.
+    const lastLap = this.total > (this.laps - 1) * tk.LAP, edge = tk.W / 2 - 1.2;
     for (const k of this.karts.slice(1)) {
       if (k.done !== undefined) { k.s += 4 * dt; continue; }
       const gap = k.s - this.total;
-      let pace = k.top + (gap > 12 ? -2.2 : gap < -12 ? 1.6 : 0) + Math.sin(this.t * 0.7 + k.top) * 0.4;
+      if (k.aim === undefined || this.t > (k.aimT ?? 0)) {
+        k.aim = lastLap ? -8 + Math.random() * 14 : -12 + Math.random() * 22; // (a little more often just behind you)
+        k.aimT = this.t + 5 + Math.random() * 6;
+        if (Math.random() < 0.5) k.laneTo = (Math.random() * 2 - 1) * edge; // (a new line across the track now and then)
+      }
+      // (behind its spot it pushes harder than it eases off ahead of it, so the pack keeps up with a fast driver)
+      const chase = Math.max(-3, Math.min(5, (k.aim - gap) * 0.22));
+      let pace = k.top + (lastLap && gap > 0 ? Math.min(0, chase) : chase) + Math.sin(this.t * 0.7 + k.top) * 0.3;
       const sk = ((k.s % tk.LAP) + tk.LAP) % tk.LAP;
       if (this.kind === 'desert' && tk.patchAt(sk, k.lane)) pace *= 0.85;
       // they find boxes too: sometimes a little turbo
       for (const b of this.boxes) if (b.back <= 0 && Math.abs(sk - b.s) < 0.6 && Math.abs(k.lane - b.lane) < 1.6 && Math.random() < 0.5) { k.boost = 1.6; g.fx.sparkle(k.x, this.y + 1, k.z, 6, 0xffc371, 1.5); }
       if ((k.boost ?? 0) > 0) { k.boost! -= dt; pace += 3.5; }
       if ((k.spin ?? 0) > 0) { k.spin! -= dt; pace = 3; }
+      // overtaking: close behind a kart (or you) in its lane and faster: move over to the freer side and pass
+      const front = [...this.karts.slice(1).filter(o => o !== k && o.done === undefined).map(o => ({ s: o.s, lane: o.lane })), { s: this.total, lane: laneNow }]
+        .find(o => o.s - k.s > 0 && o.s - k.s < 6 && Math.abs(o.lane - k.lane) < 1.9);
+      if (front && pace > 9) { const side = front.lane > 0 ? -1 : front.lane < 0 ? 1 : (Math.random() < 0.5 ? -1 : 1); k.laneTo = Math.max(-edge, Math.min(edge, front.lane + side * 2.6)); }
+      k.laneTo = Math.max(-edge, Math.min(edge, k.laneTo ?? k.lane));
+      k.lane += (k.laneTo - k.lane) * Math.min(1, dt * 1.6);
       k.v += (pace - k.v) * Math.min(1, dt * 1.2);
       k.s += k.v * dt;
       if (k.s >= this.laps * tk.LAP) k.done = this.t;
