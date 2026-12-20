@@ -40,7 +40,7 @@ import { Nature } from './game/nature';
 import { Fishing } from './game/fishing';
 import { skillLevel, hitPower, catchFor, type Skill } from './game/skills';
 import { heldModel } from './game/held';
-import { SFX, Music, Speech, audioState, haptic, adhan, clipFor } from './game/audio';
+import { SFX, Music, Speech, audioState, haptic, adhan, clipFor, soundState } from './game/audio';
 import * as Save from './game/save';
 import { SAVE_VERSION, chooseSave, cleanEdits, makeExport, parseExport, type SaveMeta, type Edits } from './game/persist';
 import { loadTowns, townLoc } from './game/cities';
@@ -728,6 +728,8 @@ export class Game {
     }
     return best;
   }
+  /** (for the tests: whether the music and effects are playing) */
+  soundState() { return soundState(); }
   /** the next 3 quests not done yet (the iftar, suhoor and takjil quests only in Ramadan) */
   activeQuests() {
     const ram = this.ramadhan?.inRamadhan, full = this.full;

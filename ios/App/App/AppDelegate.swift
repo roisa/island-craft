@@ -36,8 +36,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func applicationDidBecomeActive(_ application: UIApplication) {
         // Restart any tasks that were paused (or not yet started) while the application was inactive. If the application was previously in the background, optionally refresh the user interface.
-        // the sound may have been stopped by a call, an alarm or another app: switch it back on
-        try? AVAudioSession.sharedInstance().setActive(true)
+        // (with scenes, iOS doesn't call this: the sound goes on and off in SceneDelegate)
     }
 
     func applicationWillTerminate(_ application: UIApplication) {

@@ -5,6 +5,18 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### The sound stops when the iPad is locked or the app is left (build 23)
+
+- Since build 22 the app uses iOS's "playback" sound (so the music works in Silent Mode), and the game kept the
+  sound playing with the iPad locked. Now it goes quiet like other games: the scene delegate switches the sound off
+  when the app goes to the background and on again when it's back (`SceneDelegate.swift`; the app uses scenes, so
+  `applicationDidEnterBackground` / `applicationDidBecomeActive` in AppDelegate never ran). The game pauses its music
+  and effects and stops Baby Mo's voice, a recited ayah or the device's voice when it is hidden, and nothing restarts
+  the sound while it's away (`sleepAudio` / `wakeAudio` in `src/game/audio.ts`). Also on the website.
+- New smoke check: hidden → the sound is suspended (a tap or focus doesn't wake it); visible → running again.
+- The CI failure on bc465be ("recovers from a damaged save: broken save was not kept", desktop) didn't come back:
+  the same code passed that check locally. tsc, 332 unit tests and the 4 smoke profiles pass.
+
 ### iPad and iPhone: the music and sound effects come back (build 22)
 
 - On Ibra's iPad only Baby Mo's voice was heard. The music and effects are made with Web Audio, which iOS

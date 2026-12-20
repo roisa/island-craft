@@ -1167,6 +1167,25 @@ async function run(name) {
         if (backup?.meta?.seed !== 424242) throw new Error('no session backup');
         return { ...r, storedVersion: stored.v };
       });
+      await step('the app goes away (iPad locked, home screen): all sound stops, and comes back with the game', async () => {
+        const r = await p.evaluate(async () => {
+          const G = window.__game, wait = (ms) => new Promise(r => setTimeout(r, ms)), out = {};
+          const hide = (h) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => h }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => h ? 'hidden' : 'visible' }); document.dispatchEvent(new Event('visibilitychange')); };
+          window.dispatchEvent(new Event('pointerdown')); await wait(300); // (a tap, so the browser lets the sound start)
+          out.before = G.soundState();
+          hide(true); await wait(600);
+          out.hidden = G.soundState();
+          window.dispatchEvent(new Event('focus')); window.dispatchEvent(new Event('pointerdown')); await wait(600); // (nothing wakes it while away)
+          out.stillHidden = G.soundState();
+          hide(false); await wait(600);
+          out.back = G.soundState();
+          delete document.hidden; delete document.visibilityState;
+          return out;
+        });
+        if (r.before !== 'running') return { skip: 'no sound in this browser', ...r };
+        if (r.hidden !== 'suspended' || r.stillHidden !== 'suspended' || r.back !== 'running') throw new Error(JSON.stringify(r));
+        return r;
+      });
       await step('recovers from a damaged save', async () => {
         await kv('put', 'meta', { v: 2, seed: 'broken', hour: 'x' });
         await restart();

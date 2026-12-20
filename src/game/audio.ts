@@ -3,6 +3,8 @@
 import { buzz } from '../native';
 
 let ctx: AudioContext | null = null;
+/** the ayah playing now (playAyah), so it can stop when the app goes away */
+let ayahPlayer: HTMLAudioElement | null = null;
 export const audioState = { sfx: true, music: true };
 
 export function actx(): AudioContext | null {
@@ -17,13 +19,27 @@ export function actx(): AudioContext | null {
  * it, so only the voice was still heard. Now each note of the music, each clip's end and each touch check it.
  */
 function wakeAudio() {
+  if (typeof document !== 'undefined' && document.hidden) return; // (never while the iPad is locked or the app is away)
   if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => { });
+}
+/** the sound's state now ('running', 'suspended'…, or 'none' before the first sound), for the tests */
+export const soundState = () => ctx?.state ?? 'none';
+/**
+ * The app went away (iPad locked, home screen, another app): all sound stops, like other games do. The music and
+ * effects pause, and Baby Mo's voice, a recited ayah or the device's voice stop. They come back with the game.
+ */
+function sleepAudio() {
+  if (ctx && ctx.state === 'running') ctx.suspend().catch(() => { });
+  try { stopClip(); } catch { /* ignore */ }
+  try { ayahPlayer?.pause(); } catch { /* ignore */ }
+  try { speechSynthesis.cancel(); } catch { /* ignore */ }
 }
 if (typeof window !== 'undefined') {
   // ask for "playback" sound (Safari 17+), so the game is heard even with Silent Mode on, like the voice clips
   try { const s = (navigator as any).audioSession; if (s) s.type = 'playback'; } catch { /* ignore */ }
   // try again when the app comes back, and on the next touch (iOS may only allow it after a tap)
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeAudio(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) sleepAudio(); else wakeAudio(); });
+  addEventListener('pagehide', sleepAudio);
   addEventListener('pageshow', wakeAudio);
   addEventListener('focus', wakeAudio);
   for (const ev of ['touchend', 'pointerdown', 'keydown']) addEventListener(ev, wakeAudio, { capture: true, passive: true });
@@ -700,7 +716,8 @@ export function playAyah(id: string, n: number, ar: string, latin: string) {
   const file = `audio/surah/${id}-${n}.mp3`;
   if (recorded.get(file) === false) { Speech.say(ar, latin); return; }
   Speech.stop(); Speech.mark(2, latin);
-  const a = new Audio(file);
+  try { ayahPlayer?.pause(); } catch { /* ignore */ }
+  const a = ayahPlayer = new Audio(file);
   a.onerror = () => { recorded.set(file, false); Speech.say(ar, latin); };
   a.play().then(() => recorded.set(file, true)).catch(() => { recorded.set(file, false); Speech.say(ar, latin); });
 }
