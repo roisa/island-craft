@@ -9,8 +9,10 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 - The web's aim help skipped a beetle whenever the aim also touched the ground just past it (looking down a
   little, as the third-person camera does on a tall phone screen). Now "behind a wall" is checked along the line
-  to the beetle itself. Smoke: the prayer card's comeback waits up to 20 s on a slow machine and says what was on
-  screen if it doesn't come. Tested: vitest 332/332, smoke desktop and android pass.
+  to the beetle itself, and a beetle farther than the block you aim at still has to sit right by where the aim
+  meets it (so a beetle far beyond a wall doesn't steal a web rope). Smoke: the beetle check looks straight ahead
+  again before each web and reports the aim if it misses; the prayer card's comeback waits up to 20 s on a slow machine and says what was on
+  screen if it doesn't come. Tested: vitest 332/332, smoke desktop, iphone, ipad and android pass.
 
 ### Website: the App Store badge for grown-ups
 

@@ -1355,10 +1355,19 @@ async function run(name) {
           // (and the camera has glided back behind you after the trip: the web aims along it)
           const n0 = G.stats.bugs || 0; await running(); await sleep(900); await running();
           // (a slow phone's camera may still be gliding: put the beetle back in front and try again, as a child would)
+          // (looking straight ahead again before each web: a touch may have tilted the view)
           let rope0 = false;
-          for (let k = 0; k < 5 && !b.caught; k++) { if (k) { G.ui.closeAllModals(); P.rope = null; await running(); await sleep(500); } const d = P.look(); b.pos.set(P.pos.x + d.x * 5, P.pos.y + 0.6, P.pos.z + d.z * 5); b.target = null; b.wait = 5; rope0 = !!P.rope; G.shootWeb(); await sleep(200); }
+          for (let k = 0; k < 5 && !b.caught; k++) { if (k) { G.ui.closeAllModals(); P.rope = null; await running(); await sleep(500); } P.yaw = 0; P.pitch = 0; P.vel.set(0, 0, 0); const d = P.look(); b.pos.set(P.pos.x + d.x * 5, P.pos.y + 0.6, P.pos.z + d.z * 5); b.target = null; b.wait = 5; rope0 = !!P.rope; G.shootWeb(); await sleep(200); }
           out.caught = b.caught && (G.stats.bugs || 0) === n0 + 1;
-          if (!out.caught) out.why = { caught: b.caught, n: (G.stats.bugs || 0) - n0, rope0, can: G.canWeb(), d: +b.pos.distanceTo(P.pos).toFixed(1) };
+          if (!out.caught) {
+            // (the aim as the web takes it, to see why it missed)
+            const cp = G.camera.position, look = P.look(); let eye = P.eye(), dir = look.clone();
+            if (G.settings.cam === 'third') { const d2 = eye.clone().addScaledVector(dir, 10).sub(cp).normalize(); eye = cp.clone().addScaledVector(d2, Math.max(0, eye.clone().sub(cp).dot(d2))); dir = d2; }
+            const hit = G.world.raycast(eye, dir, 24), to = b.pos.clone(); to.y += 0.3; to.sub(eye);
+            const r = v => v.toArray().map(x => +x.toFixed(2));
+            out.why = { caught: b.caught, n: (G.stats.bugs || 0) - n0, rope0, can: G.canWeb(), d: +b.pos.distanceTo(P.pos).toFixed(1), cam: G.settings.cam, cp: r(cp), eye: r(eye), dir: r(dir), look: r(look), pitch: +P.pitch.toFixed(2),
+              hit: hit && +hit.dist.toFixed(2), bd: +to.length().toFixed(2), cos: +(to.dot(dir) / to.length()).toFixed(3), bug: r(b.pos), pos: r(P.pos), others: G.bugs.bugs.filter(x => x !== b && !x.caught).length };
+          }
         } else out.caught = 'no beetle spawned';
         // a glowing mushroom on the practice ground: the web snaps it up and pulls it into the bag
         P.rope = null; P.pos.set(ax + 0.5, ay, az + 12.5); P.vel.set(0, 0, 0); P.yaw = 0; P.pitch = -0.12;

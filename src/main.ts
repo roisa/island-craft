@@ -1337,11 +1337,14 @@ export class Game {
     let eye = p.eye(), dir = p.look();
     if (this.settings.cam === 'third') { const d2 = eye.clone().addScaledVector(dir, 10).sub(cp).normalize(); eye = cp.clone().addScaledVector(d2, Math.max(0, eye.clone().sub(cp).dot(d2))); dir = d2; }
     const reach = 24, hit = this.world.raycast(eye, dir, reach);
-    // (a little help aiming: the nearest beetle within a narrow cone of where you look, not behind a wall;
-    //  "behind a wall" is checked along the line to the beetle itself, so the ground just past a beetle
-    //  that the aim also touches, as it does when you look down a little, doesn't hide it)
+    // (a little help aiming: the nearest beetle within a narrow cone of where you look, nearer than the block the
+    //  aim meets, or sitting right by it, as a beetle on the ground is when you look down a little at it; and
+    //  not behind a wall, checked along the line to the beetle itself)
+    const hitAt = hit ? eye.clone().addScaledVector(dir, hit.dist) : null;
     const seen = (b: { pos: THREE.Vector3 }) => {
-      const to = this.webFrom.set(b.pos.x, b.pos.y + 0.3, b.pos.z).sub(eye), d = to.length();
+      const to = this.webFrom.set(b.pos.x, b.pos.y + 0.3, b.pos.z), near = !hitAt || to.distanceTo(hitAt) < 1.6;
+      to.sub(eye); const d = to.length();
+      if (hit && d >= hit.dist + 0.5 && !near) return false;
       return d < 0.9 || !this.world.raycast(eye, to.divideScalar(d), d - 0.6);
     };
     let bh = this.bugs.raycast(eye, dir, reach, 0.5);
