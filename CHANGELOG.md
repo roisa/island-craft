@@ -5,6 +5,16 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### iPad and iPhone: the music and sound effects come back (build 22)
+
+- On Ibra's iPad only Baby Mo's voice was heard. The music and effects are made with Web Audio, which iOS
+  mutes in Silent Mode and stops after the app was away (a notification, an alarm, the home screen); the
+  game only restarted it from "suspended", never from iOS's "interrupted", so it stayed silent.
+- The app now asks iOS for "playback" sound (heard in Silent Mode, mixed with other apps), switches the
+  sound back on when the app becomes active, and the game restarts its sound whenever it isn't running:
+  on coming back to the app and on the next touch. iOS version 1.2 build 22.
+- Tested: type check, unit tests and web build. Not yet tested on an iPad.
+
 ### The guide arrow is off by default again
 
 - Ibra prefers playing without it, so the glass guide arrow to the mission is off unless a player turns it

@@ -7,8 +7,25 @@ export const audioState = { sfx: true, music: true };
 
 export function actx(): AudioContext | null {
   if (!ctx) { try { ctx = new (window.AudioContext || (window as any).webkitAudioContext)(); } catch { return null; } }
-  if (ctx.state === 'suspended') ctx.resume().catch(() => { });
+  wakeAudio();
   return ctx;
+}
+/**
+ * Start the sound again if it stopped. On iPad and iPhone the music and effects stop after the app was away
+ * (home screen, a notification, an alarm, a call): the state is then 'interrupted', not 'suspended', and
+ * the old check never restarted it, so only Baby Mo's voice clips (played another way) were still heard.
+ */
+function wakeAudio() {
+  if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => { });
+}
+if (typeof window !== 'undefined') {
+  // ask for "playback" sound (Safari 17+), so the game is heard even with Silent Mode on, like the voice clips
+  try { const s = (navigator as any).audioSession; if (s) s.type = 'playback'; } catch { /* ignore */ }
+  // try again when the app comes back, and on the next touch (iOS may only allow it after a tap)
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeAudio(); });
+  addEventListener('pageshow', wakeAudio);
+  addEventListener('focus', wakeAudio);
+  for (const ev of ['touchend', 'pointerdown', 'keydown']) addEventListener(ev, wakeAudio, { capture: true, passive: true });
 }
 
 function tone(freq: number, dur: number, type: OscillatorType = 'sine', peak = 0.16, delay = 0, dest?: AudioNode) {
