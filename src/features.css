@@ -516,7 +516,9 @@ body.acting #dzikir { top: auto; bottom: calc(22px + var(--safe-b)); }
 #bRaceSoon { background: linear-gradient(180deg, #ffffff, #eef1f5); color: #1c1c1e; box-shadow: 0 0 0 2px #1c1c1e inset; }
 #bPlay .mi, #bRaceSoon .mi { font-size: 20px; }
 /* the activity bars sit in #hud (pointer-events: none): their Exit buttons must take taps */
-#raceHud, #actHud, #tennisHud { pointer-events: auto; }
+#raceHud, #actHud, #tennisHud, #bedHud { pointer-events: auto; } /* (#bedHud: its Sleep now button took no taps) */
+/* the coins (the shop) and the water bars (the water card) take taps too */
+#coins, #thirst { pointer-events: auto; cursor: pointer; }
 
 /* ---- under the sea: the breath bubbles, a new sea creature, the Dive Shop ---- */
 #air { position: fixed; left: 50%; top: calc(112px + var(--safe-t)); transform: translateX(-50%); z-index: 6; pointer-events: none;

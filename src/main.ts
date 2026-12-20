@@ -2849,10 +2849,11 @@ export class Game {
       this.fx.sparkle(p.pos.x + back.x * 0.6 + (Math.random() - 0.5) * 0.5, p.pos.y + 0.9, p.pos.z + back.z * 0.6 + (Math.random() - 0.5) * 0.5, 2, 0xe8f7ff, 1.1);
     }
     const pose = this.anim.update(dt, t, inp);
-    pose.headX += -p.pitch * 0.5;
+    // (in a race you look where you drive, like the other racers: the camera's up/down look doesn't bow your head)
+    if (!this.race?.active) pose.headX += -p.pitch * 0.5;
     if (p.flying && p.speed > 2) { pose.armRx = -2.9; pose.armRz = 0.05; pose.bodyX = 0.35; } // flying forward: one fist out in front, like a hero
     applyPose(a, pose);
-    if (riding) a.root.position.y -= 0.35;
+    if (riding) a.root.position.y -= this.race?.active ? 0.29 : 0.35; // (in a kart: your head at the same height as the other racers')
     const sw = this.anim.loco === 'walk' || this.anim.loco === 'run' ? pose.armRx : 0;
     const cape = a.body.getObjectByName('cape'); if (cape) cape.rotation.x = p.flying ? 0.5 + Math.min(0.8, p.speed * 0.1) + Math.sin(t * 14) * 0.12 : 0.15 + Math.min(0.9, p.speed * 0.12) + Math.sin(t * 6) * 0.05;
     if (a.blink) { const ph = t % 4.6; a.blink(ph < 0.13); }

@@ -5,6 +5,20 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Fix: Sleep now, the coins and the water bars take a tap; you sit up straight in your kart (build 28)
+
+- **Sleep now did nothing on iPad:** the bedtime pill sits in the HUD layer, which lets taps through to the game
+  (`#hud { pointer-events: none }`), and unlike the race and activity bars it never took them back. The same was
+  true of the coins (they open the shop) and the water bars (the water card). All three take taps now.
+- **Your seat in the kart:** you sat 6 cm lower than the other racers with your head bowed. You were lowered as on a
+  horse or a boat (0.35 m), and your head followed the camera's earlier look down. In a race you're now lowered
+  0.29 m and your head faces where you drive: your head is at the racers' height (0.72 m above the kart, theirs
+  0.73 m), upright. Horses and boats are unchanged.
+- Tested: type check, unit tests; in a browser as an iPad with touch, a finger tap on Sleep now opens "Ready for
+  bed?" and "Yes, bedtime" puts Baby Mo to sleep (on the old code the tap did nothing), the coins open the Village
+  Shop and the water bars the water card, and no element with a tap action in the HUD layer ignores taps; in a race
+  with the camera looking down beforehand, your head's height and tilt were measured against a racer's.
+
 ### Spider web: a beetle on the ground is caught
 
 - The web's aim help skipped a beetle whenever the aim also touched the ground just past it (looking down a
