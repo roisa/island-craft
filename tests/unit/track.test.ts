@@ -194,11 +194,11 @@ describe('hijaiyah letters on the track', () => {
       for (let i = 1; i < at.length; i++) expect(at[i] - at[i - 1], tk.kind).toBeGreaterThanOrEqual(8);
     }
   });
-  it('races are short and sweet: a few laps, under a minute', () => {
+  it('races are long enough to enjoy: a few laps, about a minute to a minute and a half', () => {
     for (const tk of Object.values(TRACKS)) {
       const metres = LAPS_FOR[tk.kind] * tk.LAP;
-      expect(LAPS_FOR[tk.kind]).toBeLessThanOrEqual(4);
-      expect(metres, tk.kind).toBeGreaterThan(550); expect(metres, tk.kind).toBeLessThan(750);
+      expect(LAPS_FOR[tk.kind]).toBeLessThanOrEqual(5);
+      expect(metres, tk.kind).toBeGreaterThan(750); expect(metres, tk.kind).toBeLessThan(1100);
     }
   });
 });

@@ -84,6 +84,6 @@ export function sentences(text: string, lang: string): string[] {
  * talk). The letters' names use the Arabic letter clips. [Indonesian, English]
  */
 export const VOICE_PIECES: [string, string][] = [
-  ['tambah', 'plus'], ['sama dengan', 'makes'], ['Huruf hari ini', 'Today’s letters'], ['putaran', 'laps'],
+  ['tambah', 'plus'], ['sama dengan', 'makes'], ['Huruf hari ini', 'Today’s letters'], ['putaran', 'laps'], ['koin', 'coins'], ['koin', 'coin'],
   ...Array.from({ length: 201 }, (_, n): [string, string] => [String(n), String(n)]),
 ];

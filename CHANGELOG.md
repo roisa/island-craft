@@ -5,6 +5,24 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Races to enjoy: longer, a finish that lingers, smoother steering, and the finish in Baby Mo's voice (build 25)
+
+Ibra found the races rushed and too short, with too little time to enjoy the finish, and the steering a bit
+twitchy; and after a race the device's voice read "You came 1st… 2 coins" instead of Baby Mo.
+- **Longer races:** 3 laps on the big race track (was 2), 5 on the Snow track (was 4), 4 on the Desert track
+  (was 3): about a minute to a minute and a half each, instead of under a minute.
+- **A finish that lingers:** slow motion over the line 2.8 s (was 1.8), the podium with its fireworks 7 s (was
+  3.6), and the place banner stays a little longer. A tap still skips ahead.
+- **Smoother steering:** the joystick is eased more gently (7 → 4.5), so a turn builds up smoothly and a wobble
+  doesn't jerk the kart; held, it still turns as sharply, so the hairpins are no harder.
+- **The finish card in Baby Mo's voice:** the place is a fixed line ("You came first!" … "You came sixth!",
+  "Kamu juara pertama!" …) and the cheer after it already has his clip; the coins, letters read, time, best and
+  next race are shown but not said (`data-mute`), since a sentence with a changing number is read by the device.
+  "koin" / "coins" / "coin" are new voice pieces ("2 coins!"). The 15 new lines are in tools/voice/missing.tsv
+  for the next Cloud Shell run; until their clips are made, just those lines are read by the device.
+- Tested: type check, unit tests (the race-length test now expects 750–1100 m and up to 5 laps), and in a
+  browser the finish card shows every number while only "You came first! Alhamdulillah!" is said.
+
 ### Fix: no HTML code flashing up after "Go home" (build 24)
 
 - After "Yes, take me home!" the "Home in the village!" note flashed raw HTML for a moment: it began with an

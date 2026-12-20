@@ -339,8 +339,8 @@ export function rollPower(place: number, of: number, r: number): PowerUp {
 }
 
 // ---------- hijaiyah letters on the track ----------
-/** laps for each track: a race of about 45 seconds (fewer laps, so it doesn't feel like going round and round) */
-export const LAPS_FOR: Record<TrackKind, number> = { main: 2, snow: 4, desert: 3 }; // (the Grand Circuit's lap is twice as long)
+/** laps for each track: a race of about a minute to a minute and a half, long enough to enjoy (Ibra found 2-4 laps too short) */
+export const LAPS_FOR: Record<TrackKind, number> = { main: 3, snow: 5, desert: 4 }; // (the Grand Circuit's lap is twice as long)
 /**
  * The four letters for race number k: race 0 is ا ب ت ث, race 1 is ج ح خ د … and after ي it starts
  * again from ا. `n` is how many letters are open (28 with Full BabyMo Craft, 7 in the free part).

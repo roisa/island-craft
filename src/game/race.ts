@@ -47,7 +47,7 @@ interface Kart {
 /** a moment of your best jump, for the replay at the end */
 interface JumpFrame { t: number; x: number; z: number; yaw: number; hop: number; hopT: number }
 /** the flyover before the countdown, and the finish: slow motion, the jump replay, the podium (seconds) */
-const SHOT = 1.4, SETTLE = 1.4, SLOWMO = 1.8, PODIUM = 3.6;
+const SHOT = 1.4, SETTLE = 1.4, SLOWMO = 2.8, PODIUM = 7;
 
 const DRIVERS: { name: string; color: number; look?: BlockyOpts }[] = [
   { name: 'Kak Dina', color: 0x2f6fde, look: { skin: '#E8B48A', shirt: 0x2f6fde, pants: 0x2a3550, hijab: 0x1f2a44, tunic: true, adult: true, lashes: true, backpack: null, emblem: null, hair: 0x2b2018, shoes: 0xf4f4f4 } },
@@ -589,7 +589,7 @@ export class Race {
     if (this.phase === 'replay') { this.replayStep(dt); return true; }
     if (this.phase === 'podium') {
       this.finT += dt;
-      if (this.finT > 1.8 && this.finT - dt <= 1.8) g.ui.raceCount(null); // (then the podium can be seen)
+      if (this.finT > 2.5 && this.finT - dt <= 2.5) g.ui.raceCount(null); // (then the podium can be seen)
       if (this.t - this.fireAt > 0.9) { this.fireAt = this.t; g.fx.fireworks(this.podiumAt.x, this.podiumAt.y + 3, this.podiumAt.z); }
       this.place();
       if (this.finT >= PODIUM) this.finish(false);
@@ -645,8 +645,8 @@ export class Race {
     const top = (kind === 'track' || kind === 'kerb' ? MAX : OFF) * speedy;
     const want = ax.fz > 0.4 ? 0 : top;
     me.v += (want - me.v) * Math.min(1, dt * (want < me.v ? 3 : this.rocketT > 0 ? 4 : 1.4));
-    // the joystick eased a little, so a wobble turns the kart smoothly instead of jerking it
-    this.steer += ((racing ? ax.fx : 0) - this.steer) * Math.min(1, dt * 7);
+    // the joystick eased, so a turn builds up smoothly and a wobble doesn't jerk the kart (it still turns as sharply)
+    this.steer += ((racing ? ax.fx : 0) - this.steer) * Math.min(1, dt * 4.5);
     me.yaw -= this.steer * 1.6 * dt * Math.min(1, me.v / 5 + 0.3);
     // the helper: turn gently towards the track's direction just ahead (it can't grip on ice)
     const ahead = tk.pointAt(sNow + 4);
@@ -992,11 +992,14 @@ export class Race {
     const secs = time.toFixed(1), cup = this.kind === 'snow' ? '❄️🏆' : this.kind === 'desert' ? '🌵🏆' : '🏆';
     g.ui.dialog({
       face: place === 1 ? cup : '🏁', who: `${tr('Garis finis', 'Finish line')} · ${this.name}`,
-      text: (place === 1 ? tr(`<b>Kamu ${nth}!</b> Alhamdulillah! 🎉`, `<b>You came ${nth}!</b> Alhamdulillah! 🎉`) : tr(`<b>Kamu ${nth}!</b> Hebat, tetap semangat! Ayo beri selamat ke pemenangnya 🤝`, `<b>You came ${nth}!</b> Well driven! Let’s congratulate the winner 🤝`))
-        + `<br>🪙 ${tr(`Kamu mengumpulkan <b>${got}</b> koin di lintasan!`, `You collected <b>${got}</b> coins on the track!`)}`
+      // (the place and the cheer are fixed lines, so Baby Mo says them in his own voice; the numbers below are shown,
+      // not said: a sentence with a changing number would be read by the device's voice)
+      text: `<b>${place <= PLACE_LINES.length ? tr(...PLACE_LINES[place - 1]!) : tr(`Kamu ${nth}!`, `You came ${nth}!`)}</b> `
+        + (place === 1 ? tr('Alhamdulillah! 🎉', 'Alhamdulillah! 🎉') : tr('Hebat, tetap semangat! Ayo beri selamat ke pemenangnya 🤝', 'Well driven! Let’s congratulate the winner 🤝'))
+        + `<span data-mute><br>🪙 ${tr(`Kamu mengumpulkan <b>${got}</b> koin di lintasan!`, `You collected <b>${got}</b> coins on the track!`)}`
         + letterLine
         + `<br>⏱️ ${secs} ${tr('detik', 'seconds')} · ${tr('rekor', 'best')} ${st.raceBest!.toFixed(1)} · 🪙 +${coins}`
-        + `<br>${tr('Balapan berikutnya', 'Next race')}: <b class="arTxt">${nextAbc}</b>`,
+        + `<br>${tr('Balapan berikutnya', 'Next race')}: <b class="arTxt">${nextAbc}</b></span>`,
       buttons: [{ label: '🏁 ' + tr('Balapan lagi', 'Race again'), cls: 'gold', fn: () => { end(); setTimeout(() => this.start(), 300); } }, { label: tr('Selesai', 'Done'), fn: end }],
       onClose: end, // (closed any other way, e.g. Escape: the race still ends properly)
     });
@@ -1004,6 +1007,11 @@ export class Race {
   }
 }
 
+/** where you came, said in Baby Mo's voice (fixed lines, so each has its clip) */
+const PLACE_LINES: [string, string][] = [
+  ['Kamu juara pertama!', 'You came first!'], ['Kamu juara kedua!', 'You came second!'], ['Kamu juara ketiga!', 'You came third!'],
+  ['Kamu di urutan keempat!', 'You came fourth!'], ['Kamu di urutan kelima!', 'You came fifth!'], ['Kamu di urutan keenam!', 'You came sixth!'],
+];
 const smooth = (x: number) => x * x * (3 - 2 * x);
 /** a number on the front of a podium step */
 function numberTile(n: number) {
