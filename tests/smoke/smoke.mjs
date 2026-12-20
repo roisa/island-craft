@@ -1348,7 +1348,7 @@ async function run(name) {
         const z0 = P.pos.z; G.shootWeb(); out.rope = !!P.rope;
         for (let i = 0; i < 30 && z0 - P.pos.z < 3; i++) { close(); await sleep(100); }
         out.swung = +(z0 - P.pos.z).toFixed(1);
-        for (let i = 0; i < 40 && P.rope; i++) { close(); await sleep(100); }
+        for (let i = 0; i < 80 && P.rope; i++) { close(); await sleep(100); } // (a slow machine's game clock runs slow)
         out.letGo = !P.rope;
         // a naughty beetle on the practice ground: one web and it's caught (no taps)
         P.rope = null; P.pos.set(ax + 0.5, ay, az + 12.5); P.vel.set(0, 0, 0); P.yaw = 0; P.pitch = 0; await running();
@@ -1356,11 +1356,14 @@ async function run(name) {
         if (b) {
           // (placed right in front, then the web at once: a beetle flies about on its own)
           // (and the camera has glided back behind you after the trip: the web aims along it)
-          const n0 = G.stats.bugs || 0; await running(); await sleep(900); await running();
+          const settle = async () => { for (let i = 0, c = G.camera.position.clone(); i < 40; i++) { await sleep(100); if (G.camera.position.distanceTo(c) < 0.02) break; c.copy(G.camera.position); } };
+          const n0 = G.stats.bugs || 0; await running(); await sleep(900); await running(); await settle();
           // (a slow phone's camera may still be gliding: put the beetle back in front and try again, as a child would)
           // (looking straight ahead again before each web: a touch may have tilted the view)
           let rope0 = false;
-          for (let k = 0; k < 5 && !b.caught; k++) { if (k) { G.ui.closeAllModals(); P.rope = null; await running(); await sleep(500); } P.yaw = 0; P.pitch = 0; P.vel.set(0, 0, 0); const d = P.look(); b.pos.set(P.pos.x + d.x * 5, P.pos.y + 0.6, P.pos.z + d.z * 5); b.target = null; b.wait = 5; rope0 = !!P.rope; G.shootWeb(); await sleep(200); }
+          // (a missed web catches the far wall and pulls you along it: each try starts back on the spot, standing still,
+          //  with the camera settled behind you, as the first one does)
+          for (let k = 0; k < 5 && !b.caught; k++) { if (k) { G.ui.closeAllModals(); P.rope = null; P.pos.set(ax + 0.5, ay, az + 12.5); P.vel.set(0, 0, 0); P.yaw = 0; P.pitch = 0; await running(); await settle(); } P.yaw = 0; P.pitch = 0; P.vel.set(0, 0, 0); const d = P.look(); b.pos.set(P.pos.x + d.x * 5, P.pos.y + 0.6, P.pos.z + d.z * 5); b.target = null; b.wait = 5; rope0 = !!P.rope; G.shootWeb(); await sleep(200); }
           out.caught = b.caught && (G.stats.bugs || 0) === n0 + 1;
           if (!out.caught) {
             // (the aim as the web takes it, to see why it missed)
