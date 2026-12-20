@@ -205,7 +205,8 @@ export class UI {
   }
   private showToast(msg: string, ms: number) {
     if (this.modals.length) { this.queued.push([msg, ms]); return; }
-    const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+    // (the toast is plain text: an HTML icon or <b> would show as raw code, so tags are dropped)
+    const t = $('#toast'); t.textContent = msg.replace(/<[^>]*>/g, ''); t.classList.add('on');
     clearTimeout(this.toastT); this.toastT = window.setTimeout(() => t.classList.remove('on'), ms);
   }
   /**

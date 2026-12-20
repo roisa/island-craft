@@ -5,6 +5,13 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Fix: no HTML code flashing up after "Go home" (build 24)
+
+- After "Yes, take me home!" the "Home in the village!" note flashed raw HTML for a moment: it began with an
+  HTML icon (`ic('home')`), but the toast shows plain text. It now uses the 🏠 emoji like the other notes, and
+  the toast drops any HTML tags as a safety net (as Baby Mo's bubble already does), so it can't come back.
+- Tested: type check, unit tests, and in a browser the note after going home reads "🏠 Home in the village!".
+
 ### The sound stops when the iPad is locked or the app is left (build 23)
 
 - Since build 22 the app uses iOS's "playback" sound (so the music works in Silent Mode), and the game kept the
