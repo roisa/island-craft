@@ -746,7 +746,8 @@ async function run(name) {
       await g(() => { const G = __game; G.ui.closeAllModals(); G.english.chat('Grandpa', '👴', false); });
       await waitFor('Grandpa saying hello', () => !!document.querySelector('.veil.on .phrase'));
       await g(() => document.querySelector('.veil.on #dbtns button').click());
-      await waitFor('Grandpa’s reply', () => /Have a nice day/.test(document.querySelector('.veil.on .dialog')?.textContent || ''));
+      // (another card that comes up meanwhile, a level-up from the coins just earned, holds the reply behind it: close it, as a child would)
+      await waitFor('Grandpa’s reply', () => /Have a nice day/.test(document.querySelector('.veil.on .dialog')?.textContent || '') || (__game.ui.modals.filter(m => !m.veil.querySelector('.dialog')).forEach(m => m.close()), false));
       const chat = await g(() => { const v = __game.stats.vocab; __game.ui.closeAllModals(); return { fine: !!v['I’m fine, thank you!'], back: !!v['Great! Have a nice day!'] }; });
       if (r.colour !== 'Blue' || r.count !== 'Four eggs!' || wudu.tag !== 'Face' || !wudu.hands || said.coins < 10 || !said.day || said.blocking || !said.hidden || !chat.fine || !chat.back) throw new Error(JSON.stringify({ r, wudu, said, chat }));
       return { ...r, wudu, said, chat };
