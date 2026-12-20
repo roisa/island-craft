@@ -1337,8 +1337,15 @@ export class Game {
     let eye = p.eye(), dir = p.look();
     if (this.settings.cam === 'third') { const d2 = eye.clone().addScaledVector(dir, 10).sub(cp).normalize(); eye = cp.clone().addScaledVector(d2, Math.max(0, eye.clone().sub(cp).dot(d2))); dir = d2; }
     const reach = 24, hit = this.world.raycast(eye, dir, reach);
-    // (a little help aiming: the nearest beetle within a narrow cone of where you look, not behind a wall)
+    // (a little help aiming: the nearest beetle within a narrow cone of where you look, not behind a wall;
+    //  "behind a wall" is checked along the line to the beetle itself, so the ground just past a beetle
+    //  that the aim also touches, as it does when you look down a little, doesn't hide it)
+    const seen = (b: { pos: THREE.Vector3 }) => {
+      const to = this.webFrom.set(b.pos.x, b.pos.y + 0.3, b.pos.z).sub(eye), d = to.length();
+      return d < 0.9 || !this.world.raycast(eye, to.divideScalar(d), d - 0.6);
+    };
     let bh = this.bugs.raycast(eye, dir, reach, 0.5);
+    if (bh && !seen(bh.bug)) bh = null;
     if (!bh) {
       let best = 0.96;
       for (const b of this.bugs.bugs) {
@@ -1346,12 +1353,12 @@ export class Game {
         const to = this.webFrom.set(b.pos.x, b.pos.y + 0.3, b.pos.z).sub(eye), d = to.length();
         if (d > 18 || d < 0.5) continue;
         const cos = to.dot(dir) / d;
-        if (cos > best && (!hit || d < hit.dist + 0.5)) { best = cos; bh = { bug: b, dist: d }; }
+        if (cos > best && seen(b)) { best = cos; bh = { bug: b, dist: d }; }
       }
     }
     SFX.pop(2); haptic(8);
     this.stats.webs = (this.stats.webs || 0) + 1;
-    if (bh && (!hit || bh.dist < hit.dist + 0.3)) {
+    if (bh) {
       const b = bh.bug, at = new THREE.Vector3(b.pos.x, b.pos.y + 0.3, b.pos.z);
       this.webShow(at, 0.45);
       this.fx.sparkle(at.x, at.y, at.z, 14, 0xffffff, 1.6);

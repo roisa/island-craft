@@ -5,6 +5,13 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Spider web: a beetle on the ground is caught
+
+- The web's aim help skipped a beetle whenever the aim also touched the ground just past it (looking down a
+  little, as the third-person camera does on a tall phone screen). Now "behind a wall" is checked along the line
+  to the beetle itself. Smoke: the prayer card's comeback waits up to 20 s on a slow machine and says what was on
+  screen if it doesn't come. Tested: vitest 332/332, smoke desktop and android pass.
+
 ### Website: the App Store badge for grown-ups
 
 - On the website only, an App Store badge links to BabyMo Craft on the App Store, where Full BabyMo Craft is bought:

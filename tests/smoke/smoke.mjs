@@ -1620,7 +1620,8 @@ async function run(name) {
       // closed some other way, it comes back until the child has prayed
       // (another pop-up that comes up meanwhile pauses the game, and the card waits behind it: close that one)
       await g(() => __game.ui.closeAllModals());
-      await p.waitForFunction(() => { if (document.querySelector('.veil.on .prayHold')) return true; if (__game.ui.isOpen() && !__game.ui.prayHoldOpen()) __game.ui.closeAllModals(); return false; }, null, { timeout: 10000, polling: 200 }); // (the card just back, still fading in, is left alone)
+      await p.waitForFunction(() => { if (document.querySelector('.veil.on .prayHold')) return true; if (__game.ui.isOpen() && !__game.ui.prayHoldOpen()) __game.ui.closeAllModals(); return false; }, null, { timeout: 20000, polling: 200 }) // (the card just back, still fading in, is left alone; a slow CI machine's game clock runs slow)
+        .catch(async e => { throw new Error('the prayer card did not come back: ' + JSON.stringify(await g(() => ({ hold: __game.stats.prayHold, open: __game.ui.isOpen(), paused: __game.paused, locked: __game.ui.locked, modals: [...document.querySelectorAll('.veil.on')].map(v => v.className + ' ' + (v.textContent || '').slice(0, 60)) }))) + ' ' + e.message); });
       // the wait is over: the button opens, and a tap lets play go on with the same time left
       await g(() => { __game.stats.prayHold.openAt = Date.now() - 1; });
       await p.waitForFunction(() => document.querySelector('#phOk') && !document.querySelector('#phOk').disabled, null, { timeout: 4000 });
