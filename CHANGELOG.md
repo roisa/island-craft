@@ -5,6 +5,15 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Website: the App Store badge for grown-ups
+
+- On the website only, an App Store badge links to BabyMo Craft on the App Store, where Full BabyMo Craft is bought:
+  on the start screen ("The full game: all 28 letters, Iqro & more on iPhone & iPad"), at the top of the grown-ups
+  panel, and under the grown-ups note on the 7-letter party. Not shown in the app (the Kids Category allows no links
+  out) or once the full game is open. The locked-place card already linked to it.
+- Smoke: the start screen has the badge with the App Store link; the party card has it on the website and nothing
+  when the page runs as the app.
+
 ### Voice: the new race clips start straight away
 
 - The race clips from `voice-clips` (merged in 40358b6) had silence before the words: trim-pieces cut 1.5 s from 4

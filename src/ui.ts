@@ -1772,6 +1772,7 @@ export class UI {
     const lv = levelOf(st.stars || 0);
     const learned = st.letters.slice().sort((a, b) => a - b).map(i => LETTERS[i].g).join(' ');
     const { el, close } = this.modal(`<h2>${ic('family')} ${tr('Untuk orang tua', 'For parents')}</h2>
+      ${this.appStoreBadge('inParents')}
       ${this.todayCard()}
       <h3>📊 ${tr('Laporan belajar', 'Learning report')}</h3>
       <div class="report">
@@ -2407,6 +2408,15 @@ export class UI {
     el.querySelector<HTMLElement>('#instGo')?.addEventListener('click', async () => { await promptInstall(); render(); });
     el.querySelector<HTMLElement>('#instFull')?.addEventListener('click', () => toggleFullscreen());
   }
+  /**
+   * On the website only (never in the app: the Kids Category allows no links out), the App Store badge for grown-ups:
+   * the full game (all 28 letters, the Iqro journey…) is in the iPhone & iPad app. Not shown once the full game is open.
+   */
+  appStoreBadge(where: string): string {
+    if (isNativeApp() || this.g.full) return '';
+    return `<div class="asPromo ${where}"><a class="asBadge" href="${APP_STORE_URL}" target="_blank" rel="noopener" aria-label="${tr('Unduh BabyMo Craft di App Store', 'Download BabyMo Craft on the App Store')}"><svg viewBox="0 0 17 20" aria-hidden="true"><path fill="currentColor" d="M14.2 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.7 4.8 2 5.8 1.1 7.4c-1.9 3.3-.5 8.1 1.3 10.8.9 1.3 2 2.7 3.4 2.7 1.4-.1 1.9-.9 3.5-.9s2.1.9 3.5.9c1.5 0 2.4-1.3 3.3-2.6 1-1.5 1.5-3 1.5-3-.1 0-2.8-1.1-2.9-4.2ZM11.7 3c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.2 1.1.1 2.3-.6 3-1.5Z"/></svg><span><small>${tr('Unduh di', 'Download on the')}</small><b>App Store</b></span></a>`
+      + `<span class="asWhy">${where === 'onStart' ? tr('Versi lengkap: semua 28 huruf, Iqro & lainnya di iPhone & iPad.', 'The full game: all 28 letters, Iqro & more on iPhone & iPad.') : tr('Untuk orang tua: versi lengkap (28 huruf, perjalanan Iqro, kostum pahlawan dan lainnya) ada di aplikasi iPhone & iPad.', 'For grown-ups: the full game (all 28 letters, the Iqro journey, hero suits and more) is in the iPhone & iPad app.')}</span></div>`;
+  }
   showStart(meta: any, onPlay: (fresh: boolean) => void) {
     const s = this.g.settings;
     const hasSave = !!meta;
@@ -2426,6 +2436,7 @@ export class UI {
         <div class="choice" id="cMode"><button data-v="adventure" class="${s.mode === 'adventure' ? 'on' : ''}"><span class="e">🧭</span>${tr('Petualangan', 'Adventure')}<small>${tr('kumpulkan & buat barang', 'gather & craft')}</small></button><button data-v="creative" class="${s.mode === 'creative' ? 'on' : ''}"><span class="e">🧱</span>${tr('Kreatif', 'Creative')}<small>${tr('balok bebas & terbang', 'free blocks & flying')}</small></button></div>
         <button class="btn big" id="sPlay">${hasSave ? ic('play') + tr('Lanjutkan petualangan', 'Continue adventure') : ic('play') + tr('Mulai bermain', 'Start playing')}</button>
         ${hasSave ? `<button class="btn ghost small" id="sNew">${ic('globe')} ${tr('Dunia baru', 'New world')} ${ic('lock')}</button>` : ''}`);
+      el.insertAdjacentHTML('beforeend', this.appStoreBadge('onStart'));
       el.querySelectorAll<HTMLElement>('#cAv button').forEach(b => (b.onclick = () => { s.avatar = b.dataset.v as 'boy' | 'girl'; s.outfit = undefined; render(); }));
       el.querySelectorAll<HTMLElement>('#cMode button').forEach(b => (b.onclick = () => { s.mode = b.dataset.v as 'adventure' | 'creative'; render(); }));
       $('#sPlay', el).onclick = () => go(false);

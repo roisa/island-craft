@@ -53,6 +53,11 @@ async function run(name) {
   const touch = !!PROFILES[name].hasTouch;
   try {
     await step('boot', async () => { await p.goto(url + '?lang=id'); await p.waitForSelector('#sPlay', { timeout: 30000 }); });
+    await step('the start screen shows grown-ups the App Store badge (website only)', async () => {
+      const r = await g(() => ({ href: document.querySelector('#startPanel .asBadge')?.getAttribute('href') || '', why: document.querySelector('#startPanel .asWhy')?.textContent || '' }));
+      if (!/^https:\/\/apps\.apple\.com\/.*id6833815711$/.test(r.href) || !r.why) throw new Error(JSON.stringify(r));
+      return r;
+    });
     await step('start a new world', async () => {
       touch ? await p.tap('#sPlay') : await p.click('#sPlay');
       await p.waitForFunction(() => window.__game?.running, null, { timeout: 120000 });
@@ -78,11 +83,15 @@ async function run(name) {
         out.tiles = card ? card.querySelectorAll('.fl').length : 0;
         out.note = !!card?.querySelector('[data-mute] .grownNote');
         out.once = G.stats.freeLettersDone === true;
+        // the App Store badge for grown-ups: on the website only, never in the app (no links out in the Kids Category)
+        out.badge = card?.querySelector('.asBadge')?.getAttribute('href') || '';
+        const cap = window.Capacitor; window.Capacitor = { isNativePlatform: () => true };
+        out.inApp = G.ui.appStoreBadge('inParty'); window.Capacitor = cap;
         G.ui.closeAllModals();
         G.stats.letters = keep; G.stats.freeLettersDone = done0; G.setFull(full0);
         return out;
       });
-      if (r.letters !== 7 || !r.card || r.tiles !== 7 || !r.note || !r.once) throw new Error(JSON.stringify(r));
+      if (r.letters !== 7 || !r.card || r.tiles !== 7 || !r.note || !r.once || !/^https:\/\/apps\.apple\.com\/.*id6833815711$/.test(r.badge) || r.inApp !== '') throw new Error(JSON.stringify(r));
       return r;
     });
     await step('today I learned: the day has a starting point, and what went up shows on the goodnight card', async () => {

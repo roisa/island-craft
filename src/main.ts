@@ -2239,7 +2239,8 @@ export class Game {
         + `<span data-mute><span class="flRow">${tiles}</span></span>`
         + tr('Ketuk tiap huruf untuk mendengarnya. Hadiahmu: 7 kurma! 🌴', 'Tap each letter to hear it. Your gift: 7 dates! 🌴') + '<br>'
         + tr('Sekarang latihan di tebak huruf, balapan kart, dan jelajahi pulau!', 'Now practise in the letter quiz, race your kart and explore the island!')
-        + tr('<span data-mute><small class="grownNote">Untuk orang tua: 21 huruf lainnya ada di BabyMo Craft Lengkap.</small></span>', '<span data-mute><small class="grownNote">For grown-ups: the other 21 letters are in Full BabyMo Craft.</small></span>'),
+        + tr('<span data-mute><small class="grownNote">Untuk orang tua: 21 huruf lainnya ada di BabyMo Craft Lengkap.</small></span>', '<span data-mute><small class="grownNote">For grown-ups: the other 21 letters are in Full BabyMo Craft.</small></span>')
+        + `<span data-mute>${this.ui.appStoreBadge('inParty')}</span>`,
       onShow: el => {
         SFX.fanfare(); this.ui.confetti(120);
         const p = this.player.pos; this.fx.fireworks(p.x, p.y + 3, p.z);

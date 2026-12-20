@@ -570,3 +570,19 @@ body:not(.racing) #raceSpeed { display: none; }
 .todayCard small { display: block; margin-top: 6px; font-size: 12px; opacity: .75; font-weight: 700; }
 @media (max-height: 520px) { .todayCard { padding: 6px 10px; margin: 6px auto; } .todayCard li { font-size: 13px; } }
 .lockBox .todayCard .tl img, .todayCard .tl img { width: 24px; height: 28px; margin: 0 1px; }
+/* the App Store badge for grown-ups (website only; see appStoreBadge in ui.ts) */
+.asPromo { display: flex; align-items: center; gap: 10px; margin: 12px auto 2px; max-width: 420px; text-align: left; }
+.asPromo .asBadge { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 11px; border-radius: 11px; background: #000; color: #fff; text-decoration: none; border: 1px solid #a6a6a6; box-shadow: 0 2px 6px rgba(0, 0, 0, .18); transition: transform .15s; }
+.asPromo .asBadge:active { transform: scale(.96); }
+.asPromo .asBadge svg { width: 20px; height: 24px; }
+.asPromo .asBadge span { display: flex; flex-direction: column; line-height: 1.05; }
+.asPromo .asBadge small { font-size: 10px; font-weight: 600; letter-spacing: .01em; }
+.asPromo .asBadge b { font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+.asPromo .asWhy { font-size: 12px; line-height: 1.35; font-weight: 700; color: var(--ink-dim, #5b6b7a); }
+.asPromo.inParty { margin-top: 8px; }
+.asPromo.inParty .asWhy { display: none; }
+@media (max-width: 380px) { .asPromo { flex-direction: column; text-align: center; } }
+.asPromo.onStart { margin: 10px auto 0; justify-content: center; }
+.asPromo.onStart .asBadge { padding: 4px 11px 4px 9px; }
+.asPromo.onStart .asBadge b { font-size: 16px; }
+.asPromo.onStart .asWhy { font-size: 11px; max-width: 170px; }
