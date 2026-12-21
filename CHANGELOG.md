@@ -5,6 +5,14 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Marketing page: found by search, a picture when shared
+
+- Title and description carry the words Indonesian parents search ("game belajar Iqro, hijaiyah, sholat untuk anak")
+  as well as the English; the WhatsApp/Instagram share preview is in Indonesian with a full-address 1200×630 picture
+  (`img/og.jpg`), plus the page's own address (canonical), app details and the FAQ as structured data, a description
+  on every gallery picture, and a sitemap (`mocraft/sitemap.xml`) to submit in Google Search Console. The guide got
+  the same head tags. No visible change on the page.
+
 ### Fix: Sleep now, the coins and the water bars take a tap; you sit up straight in your kart (build 28)
 
 - **Sleep now did nothing on iPad:** the bedtime pill sits in the HUD layer, which lets taps through to the game
