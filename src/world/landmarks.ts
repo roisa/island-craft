@@ -1510,6 +1510,38 @@ const SPECS = (): Spec[] => specs ??= [
       };
     },
   },
+  {
+    // the farm, not far from the village: a fenced pen with chickens, sheep, a cow and a goat, hay and a water
+    // trough, and a feed shed by the gate (the animals and the feeding are game/farm.ts). (Last in the list, so
+    // every other place stays where it was in worlds made before it.)
+    id: 'farm', icon: '🐓', name: ['Peternakan', 'The Farm'], biomes: [Biome.MEADOW, Biome.FOREST], relaxed: [Biome.MEADOW, Biome.FOREST, Biome.BEACH, Biome.SNOWY, Biome.DESERT], dist: [40, 150], r: 13, loose: true, clear: 6,
+    ok: c => c.h > SEA && c.h < SEA + 14,
+    hint: ['Ada peternakan dengan ayam, domba, sapi dan kambing. Mereka menunggu diberi makan!', 'There’s a farm with chickens, sheep, a cow and a goat. They’re waiting to be fed!'],
+    fact: ['Ambil pakan 🌾 di gudang pakan dekat pintu pagar, lalu ketuk hewan yang lapar. Mereka membalas dengan telur, susu atau wol, dan kamu dapat koin! Menyayangi hewan adalah amal baik.', 'Take feed 🌾 at the feed shed by the gate, then tap a hungry animal. They give back eggs, milk or wool, and you get coins! Being kind to animals is a good deed.'],
+    loot: [[I.EGG, 3], [I.APPLE, 3], [B.LANTERN, 2]],
+    build(b, x, y, z) {
+      y = Math.max(y, SEA + 1);
+      foundation(b, x - 12, z - 11, x + 12, z + 12, y, B.DIRT);
+      b.box(x - 12, y, z - 11, x + 12, y, z + 12, B.GRASS);
+      b.box(x - 12, y + 1, z - 11, x + 12, y + 22, z + 12, B.AIR); // (open sky: no tree crowns hanging over it)
+      // the pen: a wooden fence, the gate on the south side
+      for (let X = x - 9; X <= x + 9; X++) for (const Z of [z - 9, z + 4]) if (!(Z === z + 4 && Math.abs(X - x) <= 1)) b.stamp(X, y + 1, Z, (X - x) % 3 === 0 ? B.OAK_LOG : B.PLANKS);
+      for (let Z = z - 9; Z <= z + 4; Z++) for (const X of [x - 9, x + 9]) b.stamp(X, y + 1, Z, (Z - z) % 3 === 0 ? B.OAK_LOG : B.PLANKS);
+      // inside: a water trough, hay bales, and a little coop for the chickens
+      b.box(x + 4, y + 1, z - 7, x + 6, y + 1, z - 7, B.WATER); b.box(x + 3, y + 1, z - 8, x + 7, y + 1, z - 8, B.PLANKS); b.box(x + 3, y + 1, z - 6, x + 7, y + 1, z - 6, B.PLANKS);
+      b.stamp(x + 3, y + 1, z - 7, B.PLANKS); b.stamp(x + 7, y + 1, z - 7, B.PLANKS);
+      b.box(x - 8, y + 1, z - 8, x - 7, y + 1, z - 7, B.WOOL_YELLOW); b.stamp(x - 8, y + 2, z - 8, B.WOOL_YELLOW);
+      b.box(x - 8, y + 1, z + 1, x - 6, y + 2, z + 3, (X, Y, Z) => (Z === z + 3 && X === x - 7 && Y === y + 1 ? B.AIR : B.WOOL_RED));
+      b.box(x - 8, y + 3, z + 1, x - 6, y + 3, z + 3, B.PLANKS);
+      // the path from the gate, and the feed shed beside it: four posts, a roof, sacks of feed
+      b.box(x - 1, y, z + 5, x + 1, y, z + 12, B.GRAVEL);
+      for (const [px, pz] of [[x + 3, z + 6], [x + 7, z + 6], [x + 3, z + 9], [x + 7, z + 9]]) b.box(px, y + 1, pz, px, y + 3, pz, B.OAK_LOG);
+      b.box(x + 2, y + 4, z + 5, x + 8, y + 4, z + 10, B.PLANKS);
+      b.box(x + 6, y + 1, z + 8, x + 6, y + 1, z + 8, B.WOOL_YELLOW); b.stamp(x + 4, y + 1, z + 8, B.CHEST);
+      for (const [lx, lz] of [[x - 11, z + 11], [x + 11, z + 11], [x - 11, z - 10], [x + 11, z - 10]]) { b.box(lx, y + 1, lz, lx, y + 3, lz, B.OAK_LOG); b.stamp(lx, y + 4, lz, B.LANTERN); }
+      return { y: y + 1, at: { pen: [x + 0.5, y + 1, z - 2.5], shed: [x + 5.5, y + 1, z + 7.5], gate: [x + 0.5, y + 1, z + 5.5], entry: [x + 0.5, y + 1, z + 11.5] } };
+    },
+  },
 ];
 
 /** is this column well away from the track (not on it, its kerb or its wall), with `m` blocks to spare? */

@@ -22,6 +22,7 @@ export const GOALS: Goal[] = [
   { id: 'cook', icon: '🍳', name: ['Masak 1 makanan', 'Cook 1 dish'], need: 1, count: s => s.cooked || 0 },
   { id: 'letter', icon: '🔤', name: ['Temukan 1 huruf hijaiyah', 'Find 1 hijaiyah letter'], need: 1, count: s => s.letters.length },
   { id: 'eat', icon: '🍎', name: ['Makan 1 kali (bismillah!)', 'Eat once (bismillah!)'], need: 1, count: s => s.ate },
+  { id: 'farm', icon: '🐓', name: ['Beri makan 3 hewan di peternakan', 'Feed 3 animals at the farm'], need: 3, count: s => s.farmFed || 0 },
   { id: 'quiz', icon: '✨', name: ['Jawab 3 tebak huruf', 'Answer 3 letter quiz questions'], need: 3, count: s => s.quiz },
 ];
 export const GOAL_COINS = 30, ALL_BONUS = 100;

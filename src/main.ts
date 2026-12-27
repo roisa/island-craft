@@ -62,6 +62,7 @@ import { Weather } from './game/weather';
 import { Projects } from './game/projects';
 import { Deeds } from './game/deeds';
 import { Thirst, thirstSpeed } from './game/thirst';
+import { Farm } from './game/farm';
 import { FishCoach } from './game/fishcoach';
 import { Fishers } from './game/fishers';
 import { Race, TRACK_ID } from './game/race';
@@ -227,6 +228,7 @@ export class Game {
   tennis: Tennis | null = null;
   /** places to play at: archery, basketball & football, the horse course, the ice rink */
   activities: Activity[] = [];
+  farm: Farm | null = null;
   /** after the 28 letters: the Iqro journey (syllables, words, surahs) */
   iqro!: IqroQuest;
   /** the activity going on now, if any */
@@ -519,6 +521,8 @@ export class Game {
     if (sp?.at?.hoop) this.activities.push(new Basketball(this, sp), new Soccer(this, sp));
     const hf = this.gen.landmarks.find(l => l.id === 'horse_farm');
     if (hf?.at?.track) this.activities.push(new HorseFarm(this, hf));
+    const fm = this.gen.landmarks.find(l => l.id === 'farm');
+    if (fm?.at?.pen) { this.farm = new Farm(this, fm); this.activities.push(this.farm); }
     const ir = this.gen.landmarks.find(l => l.id === 'ice_rink');
     if (ir?.at?.rink) this.activities.push(new IceRink(this, ir));
     const sd = this.gen.landmarks.find(l => l.id === 'stadium');
@@ -2039,6 +2043,7 @@ export class Game {
     }
     if (e instanceof Npc) { this.talkNpc(e); return; }
     if (e instanceof Animal) {
+      if (this.farm?.owns(e)) { this.farm.tapAnimal(e); return; }
       if (this.sanctuary.isLost(e)) { this.sanctuary.befriend(e); return; }
       if (this.sanctuary.isHome(e) && this.sanctuary.feed(e)) return;
       if (held && (held.id === I.DATES || held.id === I.APPLE) && e !== this.fun.pet) { this.fun.offerAdopt(e); return; }

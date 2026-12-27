@@ -452,7 +452,7 @@ async function run(name) {
       const r = await g(() => {
         const G = __game, s = G.stats; G.ui.closeAllModals();
         const d = s.daily, c0 = s.coins || 0;
-        s.petted += 2; s.placed += 10; s.planted += 1; s.gave += 1; s.jamaah += 1; s.ate += 1; s.quiz += 3; s.cooked = (s.cooked || 0) + 1; s.fish = (s.fish || 0) + 1; s.letters.push(27);
+        s.petted += 2; s.placed += 10; s.planted += 1; s.gave += 1; s.jamaah += 1; s.ate += 1; s.quiz += 3; s.cooked = (s.cooked || 0) + 1; s.fish = (s.fish || 0) + 1; s.farmFed = (s.farmFed || 0) + 3; s.letters.push(27);
         s.mined[14] = (s.mined[14] || 0) + 5; s.mined[3] = (s.mined[3] || 0) + 5;
         G.checkQuests(); G.ui.closeAllModals();
         return { goals: d.goals, done: s.daily.done.length, gained: (s.coins || 0) - c0 };
@@ -856,10 +856,33 @@ async function run(name) {
       if (r.clear < 1 || !r.moSeat || !r.seen) throw new Error(JSON.stringify(r));
       return r;
     });
+    await step('farm: take feed at the shed, feed a hungry animal (an egg, milk or wool and coins back), then it is full', async () => {
+      await goTo('farm');
+      await g(() => { const G = __game, L = G.gen.landmarks.find(l => l.id === 'farm'), s = L.at.shed; G.ui.closeAllModals(); G.player.pos.set(s[0] - 1.5, s[1] + 0.2, s[2]); G.player.vel.set(0, 0, 0); });
+      await p.waitForFunction(() => (__game.ui.closeAllModals(), /Take feed|Ambil pakan/.test(document.querySelector('#bPlay').textContent) && !document.querySelector('#bPlay').classList.contains('hidden')), null, { timeout: 15000, polling: 200 });
+      await g(() => document.querySelector('#bPlay').click());
+      await p.waitForFunction(() => __game.farm.live.size === 6, null, { timeout: 15000 });
+      const r = await g(async () => {
+        const G = __game, F = G.farm, sleep = ms => new Promise(r => setTimeout(r, ms));
+        G.stats.farm.fedAt = {}; F.idle(1);
+        const feed = G.inv.count(269), held = G.inv.held()?.id;
+        const [id, a] = [...F.live.entries()][0];
+        const coins0 = G.stats.coins || 0, gifts = () => G.inv.count(216) + G.inv.count(215) + G.inv.count(45), g0 = gifts();
+        G.ui.closeAllModals(); a.petCd = 0; G.useEntity(a); await sleep(200);
+        const fed = { coins: (G.stats.coins || 0) - coins0, gifts: gifts() - g0, feedLeft: G.inv.count(269), hungry: F.hungry(id) };
+        // tapped again: still full, no second meal
+        a.petCd = 0; G.useEntity(a); await sleep(200);
+        // (a pat now, not a second meal: no feed used and still full; the pat itself can finish today's 'pet' goal or a level, whose rewards arrive meanwhile)
+        return { feed, held, fed, again: { feedLeft: G.inv.count(269), hungry: F.hungry(id) } };
+      });
+      if (r.feed !== 6 || r.held !== 269 || r.fed.coins < 3 || r.fed.gifts < 1 || r.fed.feedLeft !== 5 || r.fed.hungry || r.again.feedLeft !== 5 || r.again.hungry) throw new Error(JSON.stringify(r));
+      return r;
+    });
     await step('ice rink: rent skates at the booth (the sum shows), glide, and collect a snowflake', async () => {
       await goTo('ice_rink');
       await g(() => { const G = __game; G.ui.closeAllModals(); G.stats.coins = Math.max(G.stats.coins || 0, 100); G.stats.skates = undefined; });
-      await p.waitForFunction(() => !document.querySelector('#bPlay').classList.contains('hidden') || (__game.ui.closeAllModals(), false), null, { timeout: 15000, polling: 300 });
+      // (the rink's own button: the one from the place before, the farm's feed shed, can still be showing for a moment)
+      await p.waitForFunction(() => (!document.querySelector('#bPlay').classList.contains('hidden') && /Loket|booth/i.test(document.querySelector('#bPlay').textContent)) || (__game.ui.closeAllModals(), false), null, { timeout: 15000, polling: 300 });
       await g(() => { __game.ui.closeAllModals(); document.querySelector('#bPlay').click(); });
       // the booth waits in line behind any pop-up still queued (a place just discovered…): clear them until it shows
       await p.waitForFunction(() => /Loket|Booth/.test(document.querySelector('.veil.on .dialog')?.textContent || '') || (__game.ui.modals.filter(m => !/Loket|Booth/.test(m.veil.textContent || '')).forEach(m => m.close()), false), null, { timeout: 30000, polling: 200 });
@@ -1033,7 +1056,7 @@ async function run(name) {
       return { ...r, boatInBag: back };
     });
     await step('pet an animal (repeated taps count once)', async () => {
-      const r = await g(() => { const G = __game; const a = G.ents.animals.find(a => a.kind !== 'camel' && a !== G.fun.pet && !G.sanctuary.owns(a));
+      const r = await g(() => { const G = __game; const a = G.ents.animals.find(a => a.kind !== 'camel' && a !== G.fun.pet && !G.sanctuary.owns(a) && !G.farm?.owns(a)); // (the farm's animals ask for food first)
         if (!a) return { skipped: true };
         const s0 = G.stats.petted; for (let i = 0; i < 4; i++) G.useEntity(a); return { kind: a.kind, counted: G.stats.petted - s0 }; });
       if (!r.skipped && r.counted !== 1) throw new Error(JSON.stringify(r));

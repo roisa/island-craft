@@ -48,6 +48,8 @@ export interface Stats {
   raftRides?: number;
   /** lost animals brought home to the sanctuary (their kinds), and meals given there */
   rescued?: string[]; fed?: number;
+  /** the farm: when each animal was last fed (ms), and the first visit's help was shown; meals given there */
+  farm?: { fedAt: Record<string, number>; shown?: boolean }; farmFed?: number;
   /** kites flown, and whether one has flown really high (on a hill) */
   kites?: number; kiteHigh?: boolean;
   /** flown with a cape once (Baby Mo explains it the first time); mud traps sprung */

@@ -5,6 +5,22 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### The Farm: feed the animals, get eggs, milk, wool and coins
+
+- A new place not far from the village (🐓 The Farm / Peternakan): a fenced pen with two chickens, two sheep, a cow
+  and a goat, each with a name, plus hay bales, a water trough, a chicken coop, and a feed shed by the gate.
+- Tap 🌾 Take feed at the shed for a handful of feed (6), already in your hand. A hungry animal has 🌾 over its
+  head; tap it while holding feed: "Bismillah…", it eats with hearts and its sound, says what it likes to eat
+  (chickens: seeds; sheep: grass; cows: grass and hay; goats: leaves), and gives back an egg, milk or wool and 3
+  coins. Fed, it shows 💚 and stays full for 20 minutes (a tap then is a pat, which counts as petting), then gets hungry again. Feed all six for a 10 coin bonus,
+  and Baby Mo tells how the Prophet ﷺ spoke of a man forgiven for giving water to a thirsty dog.
+- Feeding counts as the good deed "Kindness to animals"; "Feed 3 animals at the farm" is one of today's goals.
+  Eggs, milk and wool sell at the village shop.
+- It's added last in the list of places and the treasure ignores it, so in worlds made before it every other
+  place and the treasure stay exactly where they were.
+- Tested: unit tests (hunger timing, the six animals, the pen's fence and the shed in every world, the goal);
+  smoke: take feed, feed a hungry animal (a gift and coins back), and a full animal can't be fed twice.
+
 ### You on your horse, standing to pray, the bedug for the next prayer, the rain du'a, a real hoop, a bottle you can read
 
 - **The horse course in first person:** you were hidden (first person hides your own body), but the course's camera

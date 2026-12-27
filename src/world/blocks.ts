@@ -49,6 +49,7 @@ export enum I {
   KITE_RED = 257, KITE_BLUE = 258, KITE_YELLOW = 259, MAP_PIECE = 260,
   BOTTLE = 261,
   MANGO = 262, BANANA = 263, ORANGE = 264, COCONUT = 265, PAPAYA = 266, RAMBUTAN = 267, WATERMELON_SLICE = 268,
+  FEED = 269,
 }
 
 export type ToolKind = 'pick' | 'axe' | 'shovel' | 'sword';
@@ -258,6 +259,7 @@ item(I.COCONUT, ['Kelapa', 'Coconut'], 'i_coconut', { food: true });
 item(I.PAPAYA, ['Pepaya', 'Papaya'], 'i_papaya', { food: true });
 item(I.RAMBUTAN, ['Rambutan', 'Rambutan'], 'i_rambutan', { food: true });
 item(I.WATERMELON_SLICE, ['Potongan Semangka', 'Watermelon Slice'], 'i_watermelon', { food: true });
+item(I.FEED, ['Pakan Ternak', 'Animal Feed'], 'i_feed');
 
 // ---- hijaiyah letters ---------------------------------------------------
 export interface Letter { g: string; ar: string; name: string; lat: string; }
