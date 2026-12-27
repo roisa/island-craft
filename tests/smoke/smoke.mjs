@@ -1711,6 +1711,9 @@ async function run(name) {
         for (let i = 0; i < 60; i++) { G.ui.quiz(); document.querySelector('.veil.on #qSay').click(); const said = window.__said; if (said === 'جِيم') n4++; G.ui.closeAllModals(); }
         G.stats.letters = keep; G.stats.quizMiss = miss;
         // animals far beyond the view rest and aren't drawn
+        // (given a moment for the next frames: the view distance follows the world's size, which the step before changed, and is applied each frame)
+        const farOnes = () => G.ents.animals.filter(a => !a.follow && a.pos.distanceTo(G.player.pos) > G.ents.viewDist);
+        for (let i = 0; i < 50 && !farOnes().every(a => !a.rig.root.visible); i++) await sleep(100);
         const far = G.ents.animals.filter(a => !a.follow && a.pos.distanceTo(G.player.pos) > G.ents.viewDist);
         const hidden = far.every(a => !a.rig.root.visible);
         return { chip, modal, n4, far: far.length, hidden };
