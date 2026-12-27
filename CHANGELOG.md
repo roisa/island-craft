@@ -5,6 +5,25 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### You on your horse, standing to pray, the bedug for the next prayer, the rain du'a, a real hoop, a bottle you can read
+
+- **The horse course in first person:** you were hidden (first person hides your own body), but the course's camera
+  is behind the horse, so the horse ran with nobody on it. You're now shown whenever a place has its own camera on
+  you (the horse course, archery, the stadium), as in a race.
+- **Praying while flying:** with the Hero Cape on, the prayer scene put you in the row still flying, near the
+  ceiling. You now stand on the floor in the row, and fly again afterwards if you were flying.
+- **"Next prayer in our world":** reads the time as a time ("pukul 11.33" / "at 11:33", "eleven thirty-three"),
+  in Baby Mo's voice from pieces (the start, "Dzuhur, pukul", then the hour and minutes; new pieces are on the
+  recording list), after three beats of the bedug.
+- **Rain du'a:** when it really starts raining, Baby Mo says "Let's say the du'a for rain", and Allahumma shayyiban
+  nafi'a shows with its meaning, in the Baby Mo app's own recording.
+- **Basketball hoop:** a white backboard with an orange frame and target square on an arm from the post, the ring
+  on a bracket, and a string net hanging under it (was a glass block wall round a floating ring).
+- **Water bottle:** the top bars are how thirsty you and Mo are; the bottle's own water now shows in its hotbar slot
+  (a blue level and "3/4"). It fills by itself when you swim and in the rain, as well as with Use by water.
+- Tested: unit tests (the hoop's board behind the ring and the net under it, the post on the court); smoke: you're
+  seen on the horse in first person, and you stand in the row when a prayer comes while flying.
+
 ### Marketing page: found by search, a picture when shared
 
 - Title and description carry the words Indonesian parents search ("game belajar Iqro, hijaiyah, sholat untuk anak")

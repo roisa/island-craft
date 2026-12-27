@@ -980,10 +980,8 @@ const SPECS = (): Spec[] => specs ??= [
         if (edge || ft || arc || (key && Math.abs(X - bx) === 2)) return B.WOOL_WHITE;
         return key ? B.WOOL_RED : B.PLANKS;
       });
-      // the hoop: a post, a glass backboard (the ring is added by the game)
-      b.box(bx, y + 1, z - 12, bx, y + 5, z - 12, B.COBBLE);
-      b.box(bx - 1, y + 4, z - 11, bx + 1, y + 5, z - 11, B.GLASS);
-      b.stamp(bx, y + 5, z - 12, B.COBBLE);
+      // the hoop: a post (the backboard on its arm, the ring and the net are added by the game: hoopModel)
+      b.box(bx, y + 1, z - 12, bx, y + 4, z - 12, B.COBBLE); // (its top hidden behind the backboard)
       // the football pitch: green with white lines, a penalty box, and a goal with a see-through net
       const sx = x + 8;
       b.box(x + 2, y, z - 12, x + 14, y, z + 12, (X, _Y, Z) => {

@@ -292,6 +292,10 @@ export class UI {
       if (img.getAttribute('src') !== src) { if (src) img.setAttribute('src', src); else img.removeAttribute('src'); }
       img.style.visibility = sl ? 'visible' : 'hidden';
       b.textContent = sl && (sl.n > 1 || inv.creative) ? (inv.creative ? '∞' : String(sl.n)) : '';
+      // the water bottle: how full it is, as a little blue level in the slot and the sips left (0 in orange: fill it!)
+      const bottle = sl?.id === I.BOTTLE, sips = this.g.thirst?.h.sips ?? SIPS;
+      s.classList.toggle('bottle', bottle); s.classList.toggle('empty', bottle && sips <= 0);
+      if (bottle) { s.style.setProperty('--fill', String(sips / SIPS)); b.textContent = sips + '/' + SIPS; } else s.style.removeProperty('--fill');
     }
   }
   // ---------- kid-friendly feedback ----------
@@ -499,11 +503,11 @@ export class UI {
     $('#meterL').textContent = m.label ?? '';
   }
   /** a good word for the moment (Alhamdulillah, Masya Allah…) with what it means */
-  dzikir(ar: string, say: string, mean: string) {
+  dzikir(ar: string, say: string, mean: string, ms = 3800) {
     const el = $('#dzikir');
     el.querySelector('.dar')!.textContent = ar; el.querySelector('.dsay')!.textContent = say; el.querySelector('.dmean')!.textContent = mean;
     el.classList.remove('hidden', 'pop'); void (el as HTMLElement).offsetWidth; el.classList.add('pop');
-    clearTimeout(this.dzT); this.dzT = window.setTimeout(() => el.classList.add('hidden'), 3800);
+    clearTimeout(this.dzT); this.dzT = window.setTimeout(() => el.classList.add('hidden'), ms);
   }
   private dzT = 0;
   /** the 🎾 button at the tennis court */

@@ -44,7 +44,7 @@ import { SFX, Music, Speech, audioState, haptic, adhan, clipFor, soundState } fr
 import * as Save from './game/save';
 import { SAVE_VERSION, chooseSave, cleanEdits, makeExport, parseExport, type SaveMeta, type Edits } from './game/persist';
 import { loadTowns, townLoc } from './game/cities';
-import { timesFor, hoursOf, placeHour, placeOffset, DayTimes, PRAYERS, Prayer, prayerName, fmtTime, loadLocation, saveLocation, Loc, ramadhanStatus, MethodId } from './game/prayer';
+import { timesFor, hoursOf, placeHour, placeOffset, DayTimes, PRAYERS, Prayer, prayerName, PRAYER_NAME, fmtTime, loadLocation, saveLocation, Loc, ramadhanStatus, MethodId } from './game/prayer';
 import { QUESTS, Stats, newStats, DUAS, CALENDAR, letterReward } from './content';
 import { UI } from './ui';
 import { Kid } from './game/kid';
@@ -2033,7 +2033,7 @@ export class Game {
       e.celebrate = 1.2; SFX.pet();
       this.fx.hearts(e.pos.x, e.pos.y + 1.8, e.pos.z, 2);
       if (held && FOOD.has(held.id)) { this.giveFood(e.pos); this.ui.say(tr('Terima kasih! Kamu baik sekali 💚 Berbagi itu indah.', 'Thank you! You are so kind 💚 Sharing is beautiful.'), 'ok', undefined, 2); }
-      else this.ui.say(this.moLine(), 'pose-05', undefined, 2);
+      else this.moTalk(this.moLine());
       this.checkQuests();
       return;
     }
@@ -2452,15 +2452,16 @@ export class Game {
    * the real movements of the prayer. Sometimes the village masjid, sometimes the Grand Masjid (always the
    * Grand Masjid for Friday's Dhuhr, the Jumu'ah). When the card closes, you're back where you were.
    */
-  prayScene: { site: MasjidSite; jam: Jamaah; t: number; save: { at: { x: number; y: number; z: number; yaw: number; pitch: number }; mo: THREE.Vector3 } } | null = null;
+  prayScene: { site: MasjidSite; jam: Jamaah; t: number; save: { at: { x: number; y: number; z: number; yaw: number; pitch: number; flying?: boolean }; mo: THREE.Vector3 } } | null = null;
   private startPrayScene(p: Prayer) {
     if (this.prayScene) return;
     const grand = this.sites.find(s => s.id === 'grand');
     const jumuah = p === 'dhuhr' && new Date().getDay() === 5;
     const site = grand && (jumuah || (this.stats.prayedReal || 0) % 2 === 1) ? grand : VILLAGE_SITE;
     const pl = this.player, row = site.row(this.girl);
-    this.prayScene = { site, jam: new Jamaah(p), t: 0, save: { at: { x: pl.pos.x, y: pl.pos.y, z: pl.pos.z, yaw: pl.yaw, pitch: pl.pitch }, mo: this.ents.mo.pos.clone() } };
-    pl.pos.copy(row.player); pl.vel.set(0, 0, 0); pl.yaw = 0;
+    this.prayScene = { site, jam: new Jamaah(p), t: 0, save: { at: { x: pl.pos.x, y: pl.pos.y, z: pl.pos.z, yaw: pl.yaw, pitch: pl.pitch, flying: pl.flying }, mo: this.ents.mo.pos.clone() } };
+    // (standing in the row: not flying with the Hero Cape, and seen at the floor at once, not gliding down to it)
+    pl.pos.copy(row.player); pl.vel.set(0, 0, 0); pl.yaw = 0; pl.flying = false; pl.visY = pl.pos.y;
     this.ents.mo.prayAt = row.mo.clone(); this.ents.mo.pos.copy(row.mo);
     // the villagers take their places in the village masjid (at the Grand Masjid, its own congregation prays)
     if (site.id === 'village') this.ents.npcs.forEach((n, i) => { const spot = this.rowSpot(n.id, i); n.goPray(true, spot); n.pos.copy(spot); n.target = null; });
@@ -2502,7 +2503,8 @@ export class Game {
     const s = this.prayScene; if (!s) return;
     this.prayScene = null; document.documentElement.classList.remove('prayScene');
     const pl = this.player, a = s.save.at;
-    pl.pos.set(a.x, a.y, a.z); pl.yaw = a.yaw; pl.pitch = a.pitch; pl.vel.set(0, 0, 0);
+    pl.pos.set(a.x, a.y, a.z); pl.yaw = a.yaw; pl.pitch = a.pitch; pl.vel.set(0, 0, 0); pl.visY = a.y;
+    pl.flying = !!a.flying; // (flying before the prayer: still in the air afterwards, not dropped from the sky)
     this.ents.mo.pos.copy(s.save.mo); this.ents.mo.prayAt = null;
     rowPose.pose = 'qiyam'; rowPose.head = 0;
     if (s.site.id === 'grand') this.congregation?.update(false, false, false);
@@ -2694,6 +2696,9 @@ export class Game {
   private slowChecks() {
     // a prayer card that was closed some other way comes back until the child has prayed
     if (this.stats.prayHold && this.settings.prayPause !== false && !this.ui.locked) this.showPrayHold();
+    // the rain has really started: Baby Mo says the du'a for rain (once a shower)
+    if (!this.sky.raining) this.rainDuaSaid = false;
+    else if (!this.rainDuaSaid && this.sky.rainAmount > 0.6 && !this.paused && !this.ui.isOpen() && !this.prayScene && !this.playing && !this.race?.active && !this.tennis?.active) { this.rainDuaSaid = true; this.rainDua(); }
     const p = this.player.pos;
     // in the middle of a game, new places wait: they're found (and celebrated) once it's over
     const inGame = !!this.playing || !!this.race?.active || !!this.tennis?.active;
@@ -2753,6 +2758,28 @@ export class Game {
     if (Math.hypot(x - this.player.pos.x, z - this.player.pos.z) < 30) this.ui.say(tr('Lihat! Pohon yang kamu tanam sudah tumbuh! 🌳', 'Look! The tree you planted has grown! 🌳'), 'alright');
   }
 
+  /** Baby Mo answers a tap; the next-prayer line comes after three beats of the bedug, like the masjid's call */
+  private moTalkT = 0;
+  private rainDuaSaid = false;
+  /**
+   * The du'a when it rains, as the Baby Mo app teaches it: Allahumma shayyiban nafi'a, "O Allah, make it a
+   * beneficial rain", in the app's own recording (doa-d-rain), shown in Arabic with its meaning.
+   */
+  rainDua() {
+    const ar = 'اللَّهُمَّ صَيِّبًا نَافِعًا', say = 'Allahumma shayyiban nafi‘a';
+    this.ui.say(tr('Hujan turun! Yuk baca doa turun hujan 🤲', 'It’s raining! Let’s say the du’a for rain 🤲'), 'idea', 6500, 2);
+    window.setTimeout(() => {
+      this.ui.dzikir(ar, say, tr('Ya Allah, jadikanlah hujan ini hujan yang bermanfaat', 'O Allah, make it a beneficial rain'), 6000);
+      if (this.settings.moVoice) Speech.queue(() => Speech.say(ar, say), 2);
+    }, 2400);
+  }
+  private moTalk(line: string) {
+    clearTimeout(this.moTalkT);
+    if (/^(Sholat berikutnya|Next prayer)/.test(line)) {
+      SFX.drum(3); this.ents.mo.celebrate = 1.6;
+      this.moTalkT = window.setTimeout(() => this.ui.say(line, 'pose-05', undefined, 2), 1500);
+    } else this.ui.say(line, 'pose-05', undefined, 2);
+  }
   private moLine(): string {
     const lines: [string, string][] = [];
     const c = this.compass();
@@ -2766,7 +2793,9 @@ export class Game {
     const q = this.activeQuests()[0];
     if (q) lines.push([`Misi kita: ${q.title[0]}. ${q.desc[0]}`, `Our quest: ${q.title[1]}. ${q.desc[1]}`]);
     const np = this.nextGamePrayer();
-    lines.push([`Sholat berikutnya di dunia kita: ${prayerName(np.p)} pukul ${this.fmtGame(np.h)} 🕌`, `Next prayer in our world: ${prayerName(np.p)} at ${this.fmtGame(np.h)} 🕌`]);
+    // (said in Baby Mo's voice from pieces: the start, "Dzuhur, pukul", then the hour and the minutes; the time
+    //  written the Indonesian way, 11.33, in Indonesian; the bedug beats first, see moTalk)
+    lines.push([`Sholat berikutnya di dunia kita: ${PRAYER_NAME[np.p][0]}, pukul ${this.fmtGame(np.h).replace(':', '.')} 🕌`, `Next prayer in our world: ${PRAYER_NAME[np.p][1]}, at ${this.fmtGame(np.h)} 🕌`]);
     lines.push(['Aku senang main bersamamu! 💚', 'I love playing with you! 💚']);
     const l = lines[Math.floor(Math.random() * lines.length)];
     return tr(l[0], l[1]);
@@ -2795,12 +2824,15 @@ export class Game {
 
   // ---------- camera & avatar ----------
   private baseFov = 0;
+  /** a place's own camera is on (the horse course, archery, the stadium…): it looks at you, so you're shown */
+  private actCam = false;
   private updateCamera() {
     const p = this.player, eye = p.eye(), dir = p.look();
     // a place you're playing at can point the camera (and zoom); afterwards the zoom goes back
     if (!this.baseFov) this.baseFov = this.camera.fov;
     if (this.prayScene) { this.prayCamera(); return; }
-    if (this.playing?.camera?.(this.camera)) return;
+    this.actCam = !!this.playing?.camera?.(this.camera);
+    if (this.actCam) return;
     if (this.race?.active && this.race.camera(this.camera)) return; // (the race's own chase camera)
     if (this.camera.fov !== this.baseFov) { this.camera.fov = this.baseFov; this.camera.updateProjectionMatrix(); }
     document.body.classList.toggle('praying-together', this.prayingTogether);
@@ -2831,7 +2863,8 @@ export class Game {
   }
   private updateAvatar(dt: number, t: number) {
     const a = this.avatar; if (!a) return;
-    a.root.visible = this.settings.cam === 'third' || !!this.race?.active; // (a race always has its chase camera behind your kart, so you're in it even in first person)
+    // (a race, the horse course, archery and the stadium have their own camera behind you, so you're in it even in first person)
+    a.root.visible = this.settings.cam === 'third' || !!this.race?.active || this.actCam;
     const p = this.player;
     a.root.position.set(p.pos.x, p.visY, p.pos.z);
     a.root.rotation.y = p.yaw + Math.PI;

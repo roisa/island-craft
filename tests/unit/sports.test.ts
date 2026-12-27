@@ -1,11 +1,23 @@
 import { describe, it, expect } from 'vitest';
-import { greenZone, shotResult, sweep, SPOTS, THREE_PT, kickResult, aimSweep } from '../../src/game/sports';
+import { greenZone, shotResult, sweep, SPOTS, THREE_PT, kickResult, aimSweep, hoopModel } from '../../src/game/sports';
+import * as THREE from 'three';
 import { courseAt, LAP_LEN, JUMPS, COURSE, jumpHeight, clears, JUMP_T } from '../../src/game/horses';
 import { skateStep, bounce, MAX } from '../../src/game/skating';
 import { Generator } from '../../src/world/gen';
 import { B } from '../../src/world/blocks';
 
 describe('basketball', () => {
+  it('the hoop: a white backboard behind the ring (not around it), a ring at its centre, and a net hanging under it', () => {
+    const h = hoopModel(), box = new THREE.Box3();
+    const board = h.children.find(c => c instanceof THREE.Mesh && (c.geometry as THREE.BoxGeometry).parameters?.width === 1.8 && (c.geometry as THREE.BoxGeometry).parameters?.height === 1.05) as THREE.Mesh;
+    expect(board).toBeTruthy();
+    box.setFromObject(board); expect(box.max.z).toBeLessThan(-0.3); // (behind the ring's back edge)
+    expect(box.min.y).toBeLessThan(0); expect(box.max.y).toBeGreaterThan(0.6); // (the ring just above its bottom edge)
+    const net = h.children.find(c => c instanceof THREE.LineSegments) as THREE.LineSegments;
+    box.setFromObject(net); expect(box.max.y).toBeLessThanOrEqual(0.001); expect(box.min.y).toBeLessThan(-0.4);
+    expect(Math.abs((box.min.z + box.max.z) / 2)).toBeLessThan(0.02); expect(Math.abs((box.min.x + box.max.x) / 2)).toBeLessThan(0.02); // (straight under the ring)
+  });
+
   it('the green part of the bar gets smaller further from the hoop', () => {
     const near = greenZone(SPOTS[0][1]), far = greenZone(SPOTS[SPOTS.length - 1][1]);
     expect(near[1] - near[0]).toBeGreaterThan(far[1] - far[0]);
@@ -79,7 +91,8 @@ describe('the new places', () => {
       const ir = g.landmarks.find(l => l.id === 'ice_rink')!, [rx, ry, rz] = ir.at!.rink.map(Math.floor);
       expect(m.get(`${rx},${ry - 1},${rz}`), `ice seed ${seed}`).toBe(B.ICE);
       const sp = g.landmarks.find(l => l.id === 'sports')!, [hx, , hz] = sp.at!.hoop.map(Math.floor);
-      expect([...m.entries()].some(([k, id]) => id === B.GLASS && k.startsWith(`${hx},`) && k.endsWith(`,${hz - 1}`)), `backboard seed ${seed}`).toBe(true);
+      // the hoop's post (the backboard, ring and net are hoopModel, added by the game)
+      expect([...m.entries()].some(([k, id]) => id === B.COBBLE && k.startsWith(`${hx},`) && k.endsWith(`,${hz - 2}`)), `hoop post seed ${seed}`).toBe(true);
     }
   }, 30000); // (it generates whole worlds: a few seconds, more on a busy machine)
 });

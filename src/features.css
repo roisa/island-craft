@@ -588,3 +588,8 @@ body:not(.racing) #raceSpeed { display: none; }
 .asPromo.onStart .asBadge { padding: 4px 11px 4px 9px; }
 .asPromo.onStart .asBadge b { font-size: 16px; }
 .asPromo.onStart .asWhy { font-size: 11px; max-width: 170px; }
+
+/* the water bottle in the hotbar: its water level, and the sips left */
+#hotbar .slot.bottle { background-image: linear-gradient(to top, rgba(79, 179, 232, .45) calc(var(--fill, 1) * 100%), transparent 0); }
+#hotbar .slot.bottle b { color: #1d6fa5; }
+#hotbar .slot.bottle.empty b { color: #d97706; }

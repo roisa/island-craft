@@ -526,6 +526,15 @@ export function pieceClips(text: string, lang: string): string[] | null {
       if (!u && n === 1) { const ar = LETTER_AR.get(chunk.replace(/[^\p{L}]/gu, '').toLowerCase()); if (ar) u = clipFor(ar, 'ar'); }
     }
     if (u) { out.push(u); i += n + 1; continue; }
+    // a time of day, 11.33 or 11:33: the hour, then the minutes ("eleven thirty-three"; 11.05 "eleven oh five" /
+    // "sebelas lewat lima"; 11.00 just "eleven")
+    const tm = /^(\d{1,2})[.:](\d{2})[.,!?]?$/.exec(words[i]!);
+    if (tm) {
+      const hh = clipFor(String(+tm[1]!), lang), mm = +tm[2]!, mc = mm ? clipFor(String(mm), lang) : null, oh = mm && mm < 10 ? clipFor(lang === 'id' ? 'lewat' : 'oh', lang) : null;
+      if (!hh || (mm && !mc) || (mm && mm < 10 && !oh)) return null;
+      out.push(hh); if (oh) out.push(oh); if (mc) out.push(mc);
+      i++; continue;
+    }
     if (normText(words[i]!, lang).length) return null; // (a piece without a clip)
     i++; // (an emoji or a lone mark)
   }

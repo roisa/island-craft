@@ -849,8 +849,11 @@ async function run(name) {
       await p.waitForFunction(() => (__game.ui.closeAllModals(), /Ride|Tunggang/.test(document.querySelector('#bPlay').textContent) && !document.querySelector('#bPlay').classList.contains('hidden')), null, { timeout: 15000, polling: 200 });
       await g(() => document.querySelector('#bPlay').click());
       await p.waitForFunction(() => { const H = __game.activities.find(a => a.id === 'horses'), r = H.ride; __game.ui.closeAllModals(); if (!r) return false; const L = 87.7, lap = ((r.s % 1e9)); for (const hd of H.hurdles) { const per = 4 * 9 + 4 * 6 + 4 * Math.PI / 2 * 3, dd = ((hd.s - (r.s % per)) + per) % per; if (dd > 1.4 && dd < 2.8 && !r.jumpT) H.tap(); } return H.clear + H.knocked >= 2; }, null, { timeout: 60000, polling: 30 });
+      // in first person too, you're seen on your horse (the course has its own camera behind you)
+      const seen = await g(async () => { const G = __game, cam = G.settings.cam; G.settings.cam = 'first'; await new Promise(r => setTimeout(r, 400)); const v = G.avatar.root.visible; G.settings.cam = cam; return v; });
       const r = await g(() => { const H = __game.activities.find(a => a.id === 'horses'); const o = { clear: H.clear, knocked: H.knocked, moSeat: !!__game.ents.mo.seat }; H.quit(); return o; });
-      if (r.clear < 1 || !r.moSeat) throw new Error(JSON.stringify(r));
+      r.seen = seen;
+      if (r.clear < 1 || !r.moSeat || !r.seen) throw new Error(JSON.stringify(r));
       return r;
     });
     await step('ice rink: rent skates at the booth (the sum shows), glide, and collect a snowflake', async () => {
@@ -1177,6 +1180,8 @@ async function run(name) {
           inv: { slots: [{ id: 213, n: 3 }, null, { id: 20, n: 12 }, ...new Array(33).fill(null)], sel: 2 },
           stats: { letters: [0, 1, 3], mined: { 2: 10 }, talked: { mo: true }, stars: 40, days: [] },
           questsDone: ['hello'], claimed: [1], saplings: [], settings: { sfx: false, music: false, avatar: 'girl', mode: 'adventure', outfitV2: true, outfitV3: true } };
+        // (the running game stops saving first, as newWorld() does: a save it had due, or its pagehide save, must not write its world over the old save)
+        await g(() => { __game.running = false; });
         await kv('put', 'meta', v1); await kv('put', 'edits', { '0,0': [0, 0] }); await kv('del', 'backup');
         await restart();
         const r = await g(() => { const G = __game; return { seed: G.seed, day: G.day, letters: G.stats.letters.length, crystal: G.inv.count(213), quests: [...G.questsDone], avatar: G.settings.avatar }; });
@@ -1622,16 +1627,18 @@ async function run(name) {
         window.__tut0 = G.stats.tut; G.stats.tut = 99; G.stats.prayersSeen = Math.max(1, G.stats.prayersSeen); G.ui.closeAllModals(); G.gameEvent = null; G.stats.prayHold = undefined; G.settings.prayPause = true; G.settings.playLimit = 60;
         const past = new Date(Date.now() - 3 * 3600e3); for (const q of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) G.realTimes[q] = past;
         window.__pos0 = G.player.pos.toArray();
+        G.player.flying = true; // (flying with the Hero Cape when the time comes: on your feet in the row all the same)
         G.realTimes.maghrib = new Date(Date.now() - 60e3); G.prayerSeen.clear(); G.realPrayerTick();
         await sleep(300);
+        const standing = !G.player.flying && Math.abs(G.player.visY - G.player.pos.y) < 0.3;
         const scene = G.prayScene?.site.id, inMasjid = !!G.prayScene && G.prayScene.site.inside(G.player.pos), moRow = !!G.ents.mo.prayAt;
         const card = document.querySelector('.veil.on .prayHold'), btn = document.querySelector('#phOk');
         const sec0 = G.stats.play.sec, left0 = G.playLeft(); await sleep(1500);
         return { card: !!card, title: card?.querySelector('h2')?.textContent, mo: card?.querySelector('.phMo')?.getAttribute('src'), disabled: btn?.disabled, wait: document.querySelector('#phWait')?.textContent,
-          paused: G.paused, timerStill: G.stats.play.sec === sec0 && G.playLeft() === left0, left0, scene, inMasjid, moRow };
+          paused: G.paused, timerStill: G.stats.play.sec === sec0 && G.playLeft() === left0, left0, scene, inMasjid, moRow, standing };
       });
       // behind the card: inside a masjid (the village one or the Grand Masjid), praying in the row with Baby Mo
-      if (!/^(village|grand)$/.test(a.scene) || !a.inMasjid || !a.moRow) throw new Error('no prayer scene: ' + JSON.stringify(a));
+      if (!/^(village|grand)$/.test(a.scene) || !a.inMasjid || !a.moRow || !a.standing) throw new Error('no prayer scene (or not standing in the row): ' + JSON.stringify(a));
       if (!a.card || !/Maghrib/.test(a.title) || !/poses\/s0/.test(a.mo) || !a.disabled || !/\d:\d\d/.test(a.wait) || !a.paused || !a.timerStill) throw new Error(JSON.stringify(a));
       // closed some other way, it comes back until the child has prayed
       // (another pop-up that comes up meanwhile pauses the game, and the card waits behind it: close that one)
@@ -1647,7 +1654,7 @@ async function run(name) {
         const p0 = window.__pos0, pp = G.player.pos;
         const out = { paused: G.paused, hold: !!G.stats.prayHold, prayed: (G.stats.prayedReal || 0) - n0, card: !!document.querySelector('.veil.on .prayHold'), left: G.playLeft(),
           scene: !!G.prayScene, back: Math.hypot(pp.x - p0[0], pp.z - p0[2]) < 1 };
-        G.settings.prayPause = false; G.gameEvent = null; G.ui.closeAllModals();
+        G.settings.prayPause = false; G.gameEvent = null; G.ui.closeAllModals(); G.player.flying = false;
         return out;
       });
       if (b.paused || b.hold || b.prayed !== 1 || b.card || b.scene || !b.back || Math.abs(b.left - a.left0) > 2) throw new Error(JSON.stringify({ a, b }));

@@ -60,17 +60,14 @@ export class Basketball implements Activity {
   shot = 0; points = 0; made = 0; private t = 0;
   private state: 'aim' | 'fly' | 'pass' | 'done' = 'aim';
   private hoop: THREE.Vector3; private court: THREE.Vector3;
-  private ball: THREE.Mesh; private ring: THREE.Mesh;
+  private ball: THREE.Mesh; private ring: THREE.Group;
   private fly: { from: THREE.Vector3; t: number; T: number; res: string; rimT?: number } | null = null;
   private passT = 0; private spot = new THREE.Vector3(); private throwT = 0; private zone: [number, number] = [0.4, 0.6];
   constructor(private g: Game, l: Landmark) {
     this.hoop = new THREE.Vector3(...l.at!.hoop); this.court = new THREE.Vector3(...l.at!.court);
     this.ball = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), new THREE.MeshLambertMaterial({ map: ballTex('basket') }));
-    this.ring = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.035, 8, 24), new THREE.MeshLambertMaterial({ color: 0xff5a1f }));
-    this.ring.rotation.x = Math.PI / 2; this.ring.position.copy(this.hoop);
-    // a little white net under the ring
-    const net = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.2, 0.4, 12, 1, true), new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
-    net.position.y = -0.2; net.rotation.x = -Math.PI / 2; this.ring.add(net);
+    this.ring = hoopModel();
+    this.ring.position.copy(this.hoop);
     g.scene.add(this.ring);
     this.ball.visible = false; g.scene.add(this.ball);
   }
@@ -325,4 +322,43 @@ export class Soccer implements Activity {
     if (Math.abs(cam.fov - 55) > 0.01) { cam.fov = 55; cam.updateProjectionMatrix(); }
     return true;
   }
+}
+
+/**
+ * The hoop, as a real one looks: a white backboard with an orange frame and the target square above the ring, on
+ * an arm from the post behind it; an orange ring on a little bracket; a white string net hanging straight down,
+ * narrowing like a real net, its strings crossing. Built round the ring's centre (the post is 1.5 behind it).
+ */
+export function hoopModel(): THREE.Group {
+  const grp = new THREE.Group(), R = 0.3;
+  const lam = (color: number) => new THREE.MeshLambertMaterial({ color });
+  const box = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number) => {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); grp.add(b); return b;
+  };
+  // the backboard: its front 0.15 behind the ring's back edge; the ring sits just above its bottom edge
+  const bz = -(R + 0.15) - 0.03, white = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x6b6b6b }), orange = lam(0xff5a1f), grey = lam(0x8a929c);
+  box(1.8, 1.05, 0.06, white, 0, 0.38, bz);
+  const f = 0.05, fz = bz + 0.035; // (the painted lines, just in front of the board)
+  box(1.8, f, 0.01, orange, 0, 0.38 + 0.525 - f / 2, fz); box(1.8, f, 0.01, orange, 0, 0.38 - 0.525 + f / 2, fz);
+  box(f, 1.05, 0.01, orange, -0.9 + f / 2, 0.38, fz); box(f, 1.05, 0.01, orange, 0.9 - f / 2, 0.38, fz);
+  const sq = 0.04, sw = 0.59, sh = 0.45, sy = 0.06 + sh / 2; // the target square, its bottom line level with the ring
+  box(sw, sq, 0.01, orange, 0, sy + sh / 2, fz); box(sw, sq, 0.01, orange, 0, sy - sh / 2, fz);
+  box(sq, sh, 0.01, orange, -sw / 2, sy, fz); box(sq, sh, 0.01, orange, sw / 2, sy, fz);
+  // the arm from the post (its front face is 1.5 behind the ring's centre) to the back of the board
+  box(0.12, 0.12, 1.5 + bz - 0.03, grey, 0, 0.38, (bz - 0.03 - 1.5) / 2);
+  // the ring and its bracket to the board
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(R, 0.022, 8, 32), orange);
+  ring.rotation.x = Math.PI / 2; grp.add(ring);
+  box(0.16, 0.05, 0.16, orange, 0, -0.01, -(R + 0.08));
+  // the net: 12 strings from the ring down to a narrower bottom, crossing on the way, and two rows of knots
+  const pts: number[] = [], N = 12, depth = 0.45, r1 = R * 0.98, r2 = R * 0.62;
+  const at = (a: number, t: number) => { const r = r1 + (r2 - r1) * t; return [Math.cos(a) * r, -depth * t, Math.sin(a) * r]; };
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2, step = (Math.PI * 2) / N;
+    for (const [t0, t1, d0, d1] of [[0, 0.5, 0, 0.5], [0.5, 1, 0.5, 0], [0, 0.5, 0, -0.5], [0.5, 1, -0.5, 0]]) pts.push(...at(a + d0 * step, t0), ...at(a + d1 * step, t1));
+  }
+  for (const t of [0.5, 1]) for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, b = ((i + 1) / N) * Math.PI * 2; pts.push(...at(a + (t === 0.5 ? 0.5 : 0) * ((Math.PI * 2) / N), t), ...at(b + (t === 0.5 ? 0.5 : 0) * ((Math.PI * 2) / N), t)); }
+  const ng = new THREE.BufferGeometry(); ng.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  grp.add(new THREE.LineSegments(ng, new THREE.LineBasicMaterial({ color: 0xffffff })));
+  return grp;
 }

@@ -1,7 +1,8 @@
 // Drinking water: you and Baby Mo both get thirsty while working (digging,
 // building, swimming, running about), a little slower while resting. A water
-// bottle in the bag holds four sips; fill it at the sea, a river or the village
-// well, drink with "Use", or hold it and tap Baby Mo to give him a drink.
+// bottle in the bag holds four sips (its level shows in the hotbar); fill it at the sea, a river, a pond or
+// the village well with "Use" (it fills by itself as you swim, and in the rain), drink with "Use", or hold it
+// and tap Baby Mo to give him a drink.
 // Kept gentle: being thirsty only slows you a little, nothing is ever lost.
 import type { Game } from '../main';
 import { tr } from '../i18n';
@@ -35,6 +36,12 @@ export class Thirst {
   private moSaidT = 0;
   private meSaid = false;
   private dropT = 0;
+  private fillT = 0;
+  /** the bottle full again */
+  private fill(msg: string) {
+    const g = this.g; this.h.sips = SIPS; SFX.pour();
+    g.ui.toast(msg, 3000); g.ui.refreshHotbar(); g.saveSoon();
+  }
   constructor(private g: Game) { }
   get h(): Hydration {
     return (this.g.stats.hydr ??= newHydration());
@@ -50,6 +57,12 @@ export class Thirst {
       h.got = true; g.saveSoon();
     }
     if (!g.inv.count(I.BOTTLE) || g.paused || g.ui.isOpen() || g.prayingTogether) return; // no thirst before you have a bottle
+    // it fills by itself in the water (swimming, a boat) and out in the rain
+    if (h.sips < SIPS && (this.fillT -= dt) <= 0) {
+      this.fillT = 1;
+      const rain = g.sky.raining && g.sky.rainAmount > 0.6, swim = g.player.inWater;
+      if (swim || rain) this.fill(swim ? tr('💧 Botolmu terisi air! Bismillah', '💧 Your bottle filled up in the water! Bismillah') : tr('🌧️ Hujan mengisi botolmu sampai penuh! Alhamdulillah', '🌧️ The rain filled your bottle! Alhamdulillah'));
+    }
     h.me = drain(h.me, dt, busy);
     h.mo = drain(h.mo, dt, busy);
     if (h.me < LOW && !this.meSaid) { this.meSaid = true; g.ui.say(tr('Kamu kelihatan haus… 💧 Minum dulu dari botol air ya, supaya kuat lagi!', 'You look thirsty… 💧 Have a drink from your water bottle so you feel strong again!'), 'idea', 6000); }
@@ -65,13 +78,9 @@ export class Thirst {
   /** "Use" with the bottle: fill it by water, otherwise drink a sip */
   use(nearWater: boolean) {
     const g = this.g, h = this.h;
-    if (nearWater && h.sips < SIPS) {
-      h.sips = SIPS; SFX.pour();
-      g.ui.toast(tr('💧 Botol penuh lagi! Bismillah', '💧 Bottle filled! Bismillah'), 3000);
-      g.saveSoon(); return;
-    }
+    if (nearWater && h.sips < SIPS) { this.fill(tr('💧 Botol penuh lagi! Bismillah', '💧 Bottle filled! Bismillah')); return; }
     if (h.sips <= 0) { g.ui.toast(tr('🫙 Botolnya kosong. Isi di laut, sungai atau sumur desa ya!', '🫙 The bottle is empty. Fill it at the sea, a river or the village well!'), 4000); return; }
-    h.sips--; h.me = sip(h.me);
+    h.sips--; h.me = sip(h.me); g.ui.refreshHotbar();
     SFX.gulp(); g.anim.play('drink', 2.4);
     g.fx.sparkle(g.player.pos.x, g.player.pos.y + 1.5, g.player.pos.z, 8, 0x8fd3ec, 1.2);
     g.amal('bismillah');
@@ -83,7 +92,7 @@ export class Thirst {
   giveMo(): boolean {
     const g = this.g, h = this.h, mo = g.ents.mo;
     if (h.sips <= 0) { g.ui.say(tr('Botolnya kosong 😅 Isi dulu di air ya, nanti kita minum bareng!', 'The bottle is empty 😅 Fill it at the water, then we can drink together!'), 'ok', 4500); return true; }
-    h.sips--; h.mo = sip(h.mo);
+    h.sips--; h.mo = sip(h.mo); g.ui.refreshHotbar();
     mo.holdGlass(3); mo.anim?.play('drink', 3);
     SFX.gulp(); g.fx.hearts(mo.pos.x, mo.pos.y + 1.8, mo.pos.z, 3);
     g.amal('water');
@@ -93,5 +102,5 @@ export class Thirst {
   }
 
   /** a real glass of water during the water break fills everyone up */
-  refillAll() { const h = this.h; h.me = 100; h.mo = 100; h.sips = SIPS; this.meSaid = false; }
+  refillAll() { const h = this.h; h.me = 100; h.mo = 100; h.sips = SIPS; this.meSaid = false; this.g.ui.refreshHotbar(); }
 }

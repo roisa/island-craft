@@ -84,6 +84,10 @@ export function sentences(text: string, lang: string): string[] {
  * talk). The letters' names use the Arabic letter clips. [Indonesian, English]
  */
 export const VOICE_PIECES: [string, string][] = [
+  // Baby Mo's "next prayer in our world" line: the start, then the prayer with "at", then the time as two numbers
+  ['Sholat berikutnya di dunia kita', 'Next prayer in our world'],
+  ['Subuh, pukul', 'Fajr, at'], ['Dzuhur, pukul', 'Dhuhr, at'], ['Ashar, pukul', 'Asr, at'], ['Maghrib, pukul', 'Maghrib, at'], ['Isya, pukul', 'Isha, at'],
+  ['lewat', 'oh'],
   ['tambah', 'plus'], ['sama dengan', 'makes'], ['Huruf hari ini', 'Today’s letters'], ['putaran', 'laps'], ['koin', 'coins'], ['koin', 'coin'],
   ...Array.from({ length: 201 }, (_, n): [string, string] => [String(n), String(n)]),
 ];
