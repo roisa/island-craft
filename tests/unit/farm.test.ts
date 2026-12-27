@@ -39,7 +39,7 @@ describe('the farm', () => {
       expect(m.get(`${px},${py},${pz}`) ?? B.AIR, `pen seed ${seed}`).toBe(B.AIR);
       expect(m.get(`${sx},${sy},${sz}`) ?? B.AIR, `shed seed ${seed}`).toBe(B.AIR);
     }
-  });
+  }, 30000); // (it generates whole worlds: a few seconds, more on a busy machine)
   it('the feed is an item with a name, and feeding is one of today’s goals', () => {
     expect(ITEMS.get(I.FEED)!.name[1]).toBe('Animal Feed');
     const goal = GOALS.find(g => g.id === 'farm')!;
