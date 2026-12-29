@@ -1043,7 +1043,8 @@ async function run(name) {
       // the boat gift waits in line behind any pop-up still queued (a place just discovered nearby…): clear them until it shows
       await p.waitForFunction(() => !!document.querySelector('.veil.on #bgOk') || (__game.ui.modals.filter(m => !m.veil.querySelector('#bgOk')).forEach(m => m.close()), false), null, { timeout: 30000, polling: 200 });
       await g(() => document.querySelector('.veil.on #bgOk').click());
-      await p.waitForFunction(() => __game.fun.riding?.kind === 'boat', null, { timeout: 10000 });
+      // (a pop-up queued meanwhile, such as a place discovered by the shore, is cleared, as in the waits above)
+      await p.waitForFunction(() => __game.fun.riding?.kind === 'boat' || (__game.ui.closeAllModals(), false), null, { timeout: 15000, polling: 300 });
       const r = await g(() => ({ mo: !!__game.ents.mo.seat, gift: __game.stats.boatGift }));
       // a tap on the world (looking around) must not end the ride: only ✋ gets you off
       await g(() => { __game.input.tapAt = { x: 200, y: 200 }; });
