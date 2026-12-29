@@ -1,15 +1,22 @@
 kind	arabic	latin	key
-mo-id	Ini pakan ternak Hewan yang lapar ada tanda di atas kepalanya.		id|ini pakan ternak hewan yang lapar ada tanda di atas kepalanya
+mo-id	Ini pakan ternak!		id|ini pakan ternak
+mo-id	Hewan yang lapar ada tanda kecil di atas kepalanya.		id|hewan yang lapar ada tanda kecil di atas kepalanya
 mo-id	Pegang pakannya, lalu ketuk hewannya.		id|pegang pakannya, lalu ketuk hewannya
 mo-id	Baca bismillah ya!		id|baca bismillah ya
 mo-id	Rasulullah shallallahu ‘alaihi wasallam mengajarkan kita menyayangi hewan.		id|rasulullah ﷺ mengajarkan kita menyayangi hewan
-mo-en	Here’s some animal feed A hungry animal has over its head.		en|here's some animal feed a hungry animal has over its head
+mo-en	Here’s some animal feed!		en|here's some animal feed
+mo-en	A hungry animal has a little sign over its head.		en|a hungry animal has a little sign over its head
 mo-en	Hold the feed and tap the animal.		en|hold the feed and tap the animal
 mo-en	Say bismillah!		en|say bismillah
 mo-en	The Prophet, peace be upon him, taught us to be kind to animals.		en|the prophet ﷺ taught us to be kind to animals
-mo-id	Semua hewan masih kenyang Nanti mereka lapar lagi.		id|semua hewan masih kenyang nanti mereka lapar lagi
-mo-en	Everyone is still full They’ll be hungry again later.		en|everyone is still full they'll be hungry again later
+mo-id	Ada 1 hewan yang lapar.		id|ada 1 hewan yang lapar
 mo-id	Ayo beri makan!		id|ayo beri makan
+mo-en	One animal is hungry.		en|one animal is hungry
+mo-en	Let’s feed it!		en|let's feed it
+mo-id	Semua hewan masih kenyang!		id|semua hewan masih kenyang
+mo-id	Nanti mereka lapar lagi.		id|nanti mereka lapar lagi
+mo-en	Everyone is still full!		en|everyone is still full
+mo-en	They’ll be hungry again later.		en|they'll be hungry again later
 mo-en	Let’s feed them!		en|let's feed them
 mo-id	Ayam suka biji-bijian		id|ayam suka biji-bijian
 mo-en	Chickens love seeds and grain		en|chickens love seeds and grain
@@ -23,7 +30,9 @@ mo-id	Pegang pakan dulu, lalu ketuk dia.		id|pegang pakan dulu, lalu ketuk dia
 mo-en	Hold the feed first, then tap.		en|hold the feed first, then tap
 mo-id	Ambil pakan di gudang pakan dekat pintu pagar.		id|ambil pakan di gudang pakan dekat pintu pagar
 mo-en	Get some feed at the feed shed by the gate.		en|get some feed at the feed shed by the gate
+mo-id	Semua hewan sudah kenyang!		id|semua hewan sudah kenyang
 mo-id	Rasulullah shallallahu ‘alaihi wasallam bercerita ada orang yang diampuni Allah karena memberi minum seekor anjing yang kehausan.		id|rasulullah ﷺ bercerita: ada orang yang diampuni allah karena memberi minum seekor anjing yang kehausan
+mo-en	Every animal is full!		en|every animal is full
 mo-en	The Prophet, peace be upon him, told of a man Allah forgave for giving water to a thirsty dog.		en|the prophet ﷺ told of a man allah forgave for giving water to a thirsty dog
 mo-id	Yuk baca doa turun hujan		id|yuk baca doa turun hujan
 mo-en	Let’s say the du’a for rain		en|let's say the du'a for rain
@@ -46,6 +55,30 @@ mo-en	Take feed at the feed shed by the gate, then tap a hungry animal.		en|take
 mo-en	They give back eggs, milk or wool, and you get coins!		en|they give back eggs, milk or wool, and you get coins
 mo-en	Being kind to animals is a good deed.		en|being kind to animals is a good deed
 mo-en	Animal Feed!		en|animal feed
+mo-id	Ada 2 hewan yang lapar.		id|ada 2 hewan yang lapar
+mo-en	2 animals are hungry.		en|2 animals are hungry
+mo-id	Ada 3 hewan yang lapar.		id|ada 3 hewan yang lapar
+mo-en	3 animals are hungry.		en|3 animals are hungry
+mo-id	Ada 4 hewan yang lapar.		id|ada 4 hewan yang lapar
+mo-en	4 animals are hungry.		en|4 animals are hungry
+mo-id	Ada 5 hewan yang lapar.		id|ada 5 hewan yang lapar
+mo-en	5 animals are hungry.		en|5 animals are hungry
+mo-id	Ada 6 hewan yang lapar.		id|ada 6 hewan yang lapar
+mo-en	6 animals are hungry.		en|6 animals are hungry
+mo-id	Jago lapar!		id|jago lapar
+mo-en	Jago is hungry!		en|jago is hungry
+mo-id	Kuning lapar!		id|kuning lapar
+mo-en	Kuning is hungry!		en|kuning is hungry
+mo-id	Embul lapar!		id|embul lapar
+mo-en	Embul is hungry!		en|embul is hungry
+mo-id	Kapuk lapar!		id|kapuk lapar
+mo-en	Kapuk is hungry!		en|kapuk is hungry
+mo-id	Moli lapar!		id|moli lapar
+mo-en	Moli is hungry!		en|moli is hungry
+mo-id	Jenggot lapar!		id|jenggot lapar
+mo-en	Jenggot is hungry!		en|jenggot is hungry
+mo-id	Bonus 10 koin!		id|bonus 10 koin
+mo-en	A 10 coin bonus!		en|a 10 coin bonus
 mo-id	Sholat berikutnya di dunia kita		id|sholat berikutnya di dunia kita
 mo-en	Next prayer in our world		en|next prayer in our world
 mo-id	Subuh, pukul		id|subuh, pukul

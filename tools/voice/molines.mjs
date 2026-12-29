@@ -168,6 +168,24 @@ export function moLines(skip = () => false) {
   for (const m of ui.slice(ph, phEnd).matchAll(TPAIR)) for (const [a, b] of PN) add(m[1].replaceAll('${name}', a), m[2].replaceAll('${name}', b), G);
   for (const m of ui.matchAll(TPAIR)) if (m[1].includes('<b>${prayer}</b>')) for (const [a, b] of PN) add(m[1].replaceAll('${prayer}', a), m[2].replaceAll('${prayer}', b), G);
   for (const m of ui.matchAll(TPAIR)) if (m[1].includes('${lv}') && !/\$\{(?!lv\})/.test(m[1] + m[2])) for (let lv = 2; lv <= 30; lv++) add(m[1].replaceAll('${lv}', lv), m[2].replaceAll('${lv}', lv), G);
+  // the farm: what Baby Mo says there, written out for each of the six animals (their names are fixed), each count
+  // of hungry animals (1 to 6), and the coin amounts (constants)
+  {
+    const fm = SRC.get('src/game/farm.ts') || '';
+    const names = [...fm.matchAll(/kind: '\w+', name: '([^']+)'/g)].map(m => m[1]);
+    const num = k => +(fm.match(new RegExp('\\b' + k + ' = (\\d+)')) || [])[1];
+    const fill = (t, name, n) => t.replaceAll('${f.name}', name).replaceAll('${n}', n).replaceAll('${ALL_FED_COINS}', num('ALL_FED_COINS')).replaceAll('${FEED_COINS}', num('FEED_COINS'));
+    for (let at = fm.indexOf('g.ui.say('); at >= 0; at = fm.indexOf('g.ui.say(', at + 1)) {
+      const call = spanFrom(fm, at + 'g.ui.say('.length);
+      for (const m of call.matchAll(TPAIR)) {
+        const many = names.length && m[1].includes('${f.name}') ? names : [''];
+        for (const name of many) for (let n = m[1].includes('${n}') && call.includes('n === 1') ? 2 : 1; n <= (m[1].includes('${n}') ? 6 : 1); n++) { // (one hungry animal has its own line)
+          const a = fill(m[1], name, n), b = fill(m[2], name, n);
+          if (!/\$\{/.test(a + b)) add(a, b, G);
+        }
+      }
+    }
+  }
   // the big races, at their times ("The big race is at 4 in the afternoon!")
   const rt = fs.readFileSync('src/game/race.ts', 'utf8').match(/RACE_TIMES\s*=\s*\[([^\]]*)\]/);
   for (const h of (rt ? rt[1].split(',').map(Number) : [])) { const [a, b] = hourWords(h); add(`Balapan besar ${a}!`, `The big race is at ${b}!`, G, true); }

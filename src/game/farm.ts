@@ -63,9 +63,10 @@ export class Farm implements Activity {
     const first = !this.st.shown; this.st.shown = true;
     const n = FARM_ANIMALS.filter(f => this.hungry(f.id)).length;
     g.ui.say(first
-      ? tr('Ini pakan ternak 🌾 Hewan yang lapar ada tanda 🌾 di atas kepalanya. Pegang pakannya, lalu ketuk hewannya. Baca bismillah ya! Rasulullah ﷺ mengajarkan kita menyayangi hewan.', 'Here’s some animal feed 🌾 A hungry animal has 🌾 over its head. Hold the feed and tap the animal. Say bismillah! The Prophet ﷺ taught us to be kind to animals.')
+      ? tr('Ini pakan ternak! 🌾 Hewan yang lapar ada tanda 🌾 kecil di atas kepalanya. Pegang pakannya, lalu ketuk hewannya. Baca bismillah ya! Rasulullah ﷺ mengajarkan kita menyayangi hewan.', 'Here’s some animal feed! 🌾 A hungry animal has a little 🌾 sign over its head. Hold the feed and tap the animal. Say bismillah! The Prophet ﷺ taught us to be kind to animals.')
+      : n === 1 ? tr('Ada 1 hewan yang lapar. Ayo beri makan! 🌾', 'One animal is hungry. Let’s feed it! 🌾')
       : n ? tr(`Ada ${n} hewan yang lapar. Ayo beri makan! 🌾`, `${n} animals are hungry. Let’s feed them! 🌾`)
-        : tr('Semua hewan masih kenyang 😊 Nanti mereka lapar lagi.', 'Everyone is still full 😊 They’ll be hungry again later.'), 'idea', 7000, 2);
+        : tr('Semua hewan masih kenyang! 😊 Nanti mereka lapar lagi.', 'Everyone is still full! 😊 They’ll be hungry again later.'), 'idea', 7000, 2);
     g.saveSoon();
   }
   tap() { /* never on */ }
@@ -113,7 +114,7 @@ export class Farm implements Activity {
     if (FARM_ANIMALS.every(x => !this.hungry(x.id))) {
       g.addCoins(ALL_FED_COINS, from => g.ui.coinPop(ALL_FED_COINS, from));
       g.ents.mo.celebrate = 2; SFX.fanfare(); g.ui.confetti(40); g.kid.reward('give');
-      g.ui.say(tr(`Masya Allah! Semua hewan sudah kenyang 💚 Bonus ${ALL_FED_COINS} koin! Rasulullah ﷺ bercerita: ada orang yang diampuni Allah karena memberi minum seekor anjing yang kehausan.`, `Masha Allah! Every animal is full 💚 A ${ALL_FED_COINS} coin bonus! The Prophet ﷺ told of a man Allah forgave for giving water to a thirsty dog.`), 'alright', 8000, 2);
+      g.ui.say(tr(`Masya Allah! Semua hewan sudah kenyang! 💚 Bonus ${ALL_FED_COINS} koin! Rasulullah ﷺ bercerita: ada orang yang diampuni Allah karena memberi minum seekor anjing yang kehausan.`, `Masha Allah! Every animal is full! 💚 A ${ALL_FED_COINS} coin bonus! The Prophet ﷺ told of a man Allah forgave for giving water to a thirsty dog.`), 'alright', 8000, 2);
     }
     g.checkQuests(); g.saveSoon();
   }
