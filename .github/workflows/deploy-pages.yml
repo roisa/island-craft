@@ -44,6 +44,7 @@ jobs:
           cp -r appstore dist/appstore   # App Store kit: website only, not in the iOS app
           cp -r rekam dist/rekam         # voice recording page: website only, not in the iOS app
           cp -r landing dist/mocraft     # marketing page: website only, not in the iOS app
+          cp -r promo-kit dist/promo     # promo video kit for the team: website only (the videos load from the promo-assets branch)
           cd dist
           touch .nojekyll
           git init -q -b gh-pages
