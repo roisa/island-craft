@@ -5,6 +5,13 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Baby Mo voices the farm and the next-prayer time
+
+- The 93 lines that had no clip now have one (Google's Chirp3-HD Algenib, the voice of the Baby Mo app): every
+  farm line, with each animal's name and each count, and the pieces of the next-prayer line ("Dzuhur, pukul",
+  the hours, the minutes, "lewat"). Every line in the game now has a clip: tools/voice/missing.tsv is empty.
+- Tested: vitest (338), tsc; the clips checked for length and loudness; the CI smoke on all four profiles.
+
 ### The Farm: feed the animals, get eggs, milk, wool and coins
 
 - A new place not far from the village (🐓 The Farm / Peternakan): a fenced pen with two chickens, two sheep, a cow
