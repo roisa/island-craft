@@ -95,7 +95,8 @@ export function moLines(skip = () => false) {
     for (const m of code.matchAll(TPAIR)) add(m[1], m[2], G);
     if (depth <= 0) return;
     for (const m of code.matchAll(ARR)) add(m[1], m[2], G);
-    for (const m of code.matchAll(/\b([A-Za-z_]\w*)\b(\s*\()?/g)) {
+    // (an HTML attribute in a line's text, class="…", is not a variable to follow)
+    for (const m of code.replace(/\b[\w-]+="[^"]*"/g, ' ').matchAll(/\b([A-Za-z_]\w*)\b(\s*\()?/g)) {
       const [, name, call] = m;
       if (KW.has(name) || done.has(name)) continue;
       done.add(name);

@@ -869,7 +869,7 @@ export class Game {
     if (Math.random() < 0.15) this.fx.sparkle(f.x, f.y + 1.2, f.z, 1, 0x9a9a9a, 0.5);
   }
   /** the fun places you can go to straight away from the map (the ones that exist in this world) */
-  funPlaces() { return ['fish_pond', 'race_track', 'snow_track', 'desert_track', 'camp', 'tennis', 'orchard', 'archery', 'sports', 'horse_farm', 'ice_rink', 'stadium', 'sky_city', 'lagoon', 'dive_site'].map(id => this.gen.landmarks.find(l => l.id === id)).filter((l): l is NonNullable<typeof l> => !!l); }
+  funPlaces() { return ['fish_pond', 'race_track', 'snow_track', 'desert_track', 'camp', 'tennis', 'orchard', 'farm', 'archery', 'sports', 'horse_farm', 'ice_rink', 'stadium', 'sky_city', 'lagoon', 'dive_site'].map(id => this.gen.landmarks.find(l => l.id === id)).filter((l): l is NonNullable<typeof l> => !!l); }
   /** quick travel to a place's entry point, with Baby Mo */
   goPlace(id: string) {
     if (id === 'fish_pond') return this.goToPond();
@@ -1644,7 +1644,8 @@ export class Game {
     if (mining && entCloser && (ent instanceof Animal || ent instanceof Companion || ent instanceof Npc)) { inp.mineHeld = false; inp.pointerMine = false; this.useEntity(ent); }
     // use / place (button, right click, or a quick tap on the world)
     if (inp.takeUse()) {
-      if (this.inv.held()?.id === I.FISHING_ROD) this.fishAction();
+      if (this.inv.held()?.id === I.FIREWORK) this.eid.launch(); // (holding a firework: no need to aim)
+      else if (this.inv.held()?.id === I.FISHING_ROD) this.fishAction();
       else if (bugHit) this.attackBug(bugHit);
       else if (decoHit && !isDeco(this.inv.held()?.id ?? -1)) this.turnDeco(decoHit.d);
       else if (entCloser && ent) this.useEntity(ent);
@@ -1652,7 +1653,8 @@ export class Game {
     }
     if (inp.tapAt) {
       const T = aim(inp.tapAt.x, inp.tapAt.y); inp.tapAt = null;
-      if (this.inv.held()?.id === I.FISHING_ROD) this.fishAction();
+      if (this.inv.held()?.id === I.FIREWORK) this.eid.launch(); // (the sky too: that's where kids tap)
+      else if (this.inv.held()?.id === I.FISHING_ROD) this.fishAction();
       else if (T.bugHit) this.attackBug(T.bugHit);
       else if (T.decoHit && !isDeco(this.inv.held()?.id ?? -1)) this.turnDeco(T.decoHit.d);
       else if (T.entCloser && T.ent) this.useEntity(T.ent);
@@ -2650,7 +2652,7 @@ export class Game {
       SFX.fanfare(); this.ui.confetti(40);
       this.ents.mo.celebrate = 2;
       this.goodWord('prayed', true);
-      this.ui.say(tr('Taqabbalallahu minna wa minkum 🤲 Semoga Allah menerima sholat kita. Kamu dapat 100 koin! 🪙', 'Taqabbalallahu minna wa minkum 🤲 May Allah accept our prayer. You earned 100 coins! 🪙'), 'alright', 7000);
+      this.ui.say(tr('تَقَبَّلَ اللَّهُ مِنَّا وَمِنْكُمْ 🤲 Semoga Allah menerima sholat kita. Kamu dapat 100 koin! 🪙', 'تَقَبَّلَ اللَّهُ مِنَّا وَمِنْكُمْ 🤲 May Allah accept our prayer. You earned 100 coins! 🪙'), 'alright', 7000);
       this.checkQuests(); this.saveSoon();
     }
     if (ev) { ev.prayed = true; ev.untilMs = Date.now() + 40_000; }

@@ -861,6 +861,25 @@ async function run(name) {
       if (r.clear < 1 || !r.moSeat || !r.seen) throw new Error(JSON.stringify(r));
       return r;
     });
+    await step('fireworks: bought with a full hotbar they go straight into the hand, and a tap on the sky launches one', async () => {
+      const r = await g(async () => {
+        const G = __game, inv = G.inv; G.ui.closeAllModals();
+        const FW = 256; // (I.FIREWORK)
+        const saved = inv.slots.map(s => s && { ...s }), sel = inv.sel, pitch = G.player.pitch;
+        for (let k = 0; k < 9; k++) inv.slots[k] = { id: 1, n: 1 }; // (a full hotbar)
+        inv.add(FW, 3); G.eid.gotFireworks();
+        const inHand = inv.held()?.id === FW;
+        G.player.pitch = 1.4; // (looking up at the sky: nothing to aim at)
+        const before = inv.count(FW);
+        G.input.tapAt = { x: innerWidth / 2, y: 40 };
+        await new Promise(res => setTimeout(res, 400));
+        const after = inv.count(FW);
+        inv.slots.splice(0, inv.slots.length, ...saved); inv.sel = sel; G.player.pitch = pitch; G.ui.refreshHotbar();
+        return { inHand, before, after, n: G.stats.fireworks || 0 };
+      });
+      if (!r.inHand || r.after !== r.before - 1) throw new Error(JSON.stringify(r));
+      return r;
+    });
     await step('farm: take feed at the shed, feed a hungry animal (an egg, milk or wool and coins back), then it is full', async () => {
       await goTo('farm');
       await g(() => { const G = __game, L = G.gen.landmarks.find(l => l.id === 'farm'), s = L.at.shed; G.ui.closeAllModals(); G.player.pos.set(s[0] - 1.5, s[1] + 0.2, s[2]); G.player.vel.set(0, 0, 0); });

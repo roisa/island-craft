@@ -1004,6 +1004,7 @@ export class UI {
         const [id, n, price] = SHOP[+b.dataset.buy!];
         if (!g.spendCoins(price)) { SFX.error(); this.toast(tr('Koinnya belum cukup. Sholat berjamaah dan selesaikan misi untuk dapat koin!', 'Not enough coins yet. Pray together and finish quests to earn coins!')); return; }
         g.inv.add(id, n); this.pickup(id, n); SFX.pickup();
+        if (id === I.FIREWORK) g.eid.gotFireworks();
         g.stats.bought = (g.stats.bought || 0) + 1;
         g.checkQuests(); render();
         g.deeds.maybeExtraChange();
@@ -2004,7 +2005,7 @@ export class UI {
       el.parentNode!.insertBefore(stage, el); stage.appendChild(el);
     }
     // (a clock time or a town name is shown but not said: <span data-mute>; the device would read 18:05 as a number)
-    const plain = () => { const c = $('#dTxt', el).cloneNode(true) as HTMLElement; c.querySelectorAll('[data-mute]').forEach(x => x.remove()); return c.textContent || ''; };
+    const plain = () => { const c = $('#dTxt', el).cloneNode(true) as HTMLElement; c.querySelectorAll('[data-mute]').forEach(x => x.remove()); c.querySelectorAll('br').forEach(x => x.replaceWith('\n')); return c.textContent || ''; }; // (a line break keeps its sentences apart)
     $('#dSpeak', el).onclick = () => Speech.talk(plain(), getLang(), true, 1);
     const wrap = $('#dbtns', el);
     for (const b of btns) {

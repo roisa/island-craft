@@ -75,6 +75,12 @@ describe("Baby Mo's guidance on the recording page, played sentence by sentence"
   const vm = await import('vm');
   const win: any = {}; vm.runInNewContext(fs.readFileSync('rekam/rekam-data.js', 'utf8'), { window: win });
   const mo = (win.REKAM as any[]).filter(r => r.id.startsWith('mo-'));
+  it('a line break ends a sentence, and so does Arabic before its meaning (not ﷺ)', () => {
+    expect(sentences('We give zakat al-fitr to help others.<br><br>Visit the bazaar!', 'en')).toEqual(['We give zakat al-fitr to help others.', 'Visit the bazaar!']);
+    expect(sentences('Before Eid<br>visit the bazaar', 'en')).toEqual(['Before Eid', 'visit the bazaar']);
+    expect(sentences('تَقَبَّلَ اللَّهُ مِنَّا وَمِنْكُمْ 🤲 May Allah accept our prayer.', 'en')).toEqual(['تَقَبَّلَ اللَّهُ مِنَّا وَمِنْكُمْ', '🤲 May Allah accept our prayer.']);
+    expect(sentences('The Prophet ﷺ said giving water is the best charity.', 'en')).toEqual(['The Prophet ﷺ said giving water is the best charity.']);
+  });
   it('splits a line into its sentences (tags out, emoji-only bits dropped)', () => {
     expect(sentences('Kolam Pancing! 🎣 Ketuk ✋ untuk melempar, lalu tunggu.', 'id')).toEqual(['Kolam Pancing!', '🎣 Ketuk ✋ untuk melempar, lalu tunggu.']);
     expect(sentences('5 menit lagi tidur 😴 Ketuk <b>Tidur sekarang</b> ⭐', 'id')).toEqual(['5 menit lagi tidur 😴 Ketuk  Tidur sekarang  ⭐']);

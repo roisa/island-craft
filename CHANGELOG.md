@@ -5,6 +5,19 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Easier fireworks, the Farm on the map, the Eid greeting in Arabic
+
+- Fireworks: bought, swapped at the Eid bazaar or found in an envelope, they go straight into your hand (swapped in
+  from the bag when the hotbar is full), and Baby Mo says to tap anywhere. Holding one, any tap launches it: the sky,
+  Baby Mo or a chest, no need to aim at a block.
+- The Farm is in the map's "Fun places — go there" (quick travel to its gate), and the guide page has a Farm topic
+  and a Fireworks topic.
+- The Eid card's greeting is written in Arabic (تَقَبَّلَ اللَّهُ مِنَّا وَمِنْكُمْ) with its transliteration shown, and plays Baby Mo's
+  Arabic clip; the line after praying together too. A line break now ends a sentence, so a card's second paragraph
+  keeps its recorded clip (it was read by the device: "…help others.Visit the bazaar…" ran together).
+- Tested: vitest (339, new: sentences at a line break and after Arabic), tsc, the desktop smoke (new: fireworks with
+  a full hotbar, tapping the sky); the Eid card checked in a browser (the Arabic clip, then the recorded sentences).
+
 ### Baby Mo voices the farm and the next-prayer time
 
 - The 93 lines that had no clip now have one (Google's Chirp3-HD Algenib, the voice of the Baby Mo app): every

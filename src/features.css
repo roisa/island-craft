@@ -593,3 +593,8 @@ body:not(.racing) #raceSpeed { display: none; }
 #hotbar .slot.bottle { background-image: linear-gradient(to top, rgba(79, 179, 232, .45) calc(var(--fill, 1) * 100%), transparent 0); }
 #hotbar .slot.bottle b { color: #1d6fa5; }
 #hotbar .slot.bottle.empty b { color: #d97706; }
+
+/* Arabic inside a dialog's text (the Eid greeting): large, right to left, on its own line */
+.dialog .say .dlgAr { display: block; font-family: var(--ar, 'Amiri', serif); font-size: 1.55em; line-height: 1.7; font-weight: 700; text-align: right; }
+.dialog .say .dlgAr + br { display: none; }
+.dialog .say .dlgLat { font-style: italic; font-size: .85em; color: var(--green-d); }
