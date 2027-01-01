@@ -1510,8 +1510,11 @@ async function run(name) {
         // out of breath: you float up by yourself
         S.air = 0.05; P.pos.set(c[0], c[1] + 0.2, c[2]); P.vel.set(0, 0, 0); await calm(300);
         out.surfacing = P.surfacing || !P.headInWater; // (a slow run may already be back up: cameUp is what counts)
-        for (let i = 0; i < 60 && P.headInWater; i++) await calm(100);
-        out.cameUp = !P.headInWater; for (let i = 0; i < 40 && S.air <= 4; i++) await calm(100); out.refilled = S.air > 4;
+        // (watched all the time, not every 0.1 s: on a slow machine the head can be out for a moment only, between polls)
+        let up = !P.headInWater; const watch = setInterval(() => { if (!P.headInWater) up = true; }, 5);
+        for (let i = 0; i < 80 && !up; i++) await calm(100);
+        clearInterval(watch);
+        out.cameUp = up; for (let i = 0; i < 40 && S.air <= 4; i++) await calm(100); out.refilled = S.air > 4;
         // the shop: buttons with sums; buying the snorkel
         P.pos.set(...lg.at.shop); P.vel.set(0, 0, 0); for (let i = 0; i < 60 && !/Dive Shop|Toko Selam/.test(document.querySelector('#bPlay')?.textContent || ''); i++) await calm(100); // (a slow machine takes a while to settle you at the counter)
         out.button = /Dive Shop|Toko Selam/.test(document.querySelector('#bPlay')?.textContent || '');
