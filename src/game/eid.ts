@@ -173,8 +173,8 @@ export class Eid {
     g.kid.reward('quest');
     g.ui.dialog({
       face: '🌙', who: tr('Selamat Idul Fitri!', 'Eid Mubarak!'),
-      text: tr('<b>Taqabbalallahu minna wa minkum</b> — semoga Allah menerima amal kita semua. Di hari raya kita sholat Id bersama di pagi hari, saling <b>memaafkan</b> (“mohon maaf lahir dan batin”), berkunjung ke keluarga, dan berbagi makanan. Sebelum sholat Id, kita membayar <b>zakat fitrah</b> untuk membantu orang lain.<br><br>Ayo ke bazar: lewati gerbang di jalan selatan, lalu belok ke timur, dan beri salam pada semua tetangga! 🤝',
-        '<b>Taqabbalallahu minna wa minkum</b> — may Allah accept from us and from you. On Eid we pray the Eid prayer together in the morning, <b>forgive</b> each other, visit family and share food. Before the Eid prayer we give <b>zakat al-fitr</b> to help others.<br><br>Visit the bazaar: go through the gate on the south path, then turn east, and greet all your neighbours! 🤝'),
+      text: tr('<span class="dlgAr" lang="ar" dir="rtl">تَقَبَّلَ اللَّهُ مِنَّا وَمِنْكُمْ</span><br><span data-mute><span class="dlgLat">Taqabbalallāhu minnā wa minkum</span></span><br>Semoga Allah menerima amal kita semua. Di hari raya kita sholat Id bersama di pagi hari, saling <b>memaafkan</b> (“mohon maaf lahir dan batin”), berkunjung ke keluarga, dan berbagi makanan. Sebelum sholat Id, kita membayar <b>zakat fitrah</b> untuk membantu orang lain.<br><br>Ayo ke bazar: lewati gerbang di jalan selatan, lalu belok ke timur, dan beri salam pada semua tetangga! 🤝',
+        '<span class="dlgAr" lang="ar" dir="rtl">تَقَبَّلَ اللَّهُ مِنَّا وَمِنْكُمْ</span><br><span data-mute><span class="dlgLat">Taqabbalallāhu minnā wa minkum</span></span><br>May Allah accept from us and from you. On Eid we pray the Eid prayer together in the morning, <b>forgive</b> each other, visit family and share food. Before the Eid prayer we give <b>zakat al-fitr</b> to help others.<br><br>Visit the bazaar: go through the gate on the south path, then turn east, and greet all your neighbours! 🤝'),
       buttons: [
         { label: '📿 ' + tr('Takbir', 'Takbir'), cls: 'gold', fn: () => g.ui.duaCard(DUAS.takbir, tr('🌙 Takbir Hari Raya', '🌙 The Eid takbir')) },
         { label: tr('Alhamdulillah! 🎉', 'Alhamdulillah! 🎉') },
@@ -216,10 +216,10 @@ export class Eid {
       const a: [number, number][] = [[I.PEARL, 1]], b: [number, number][] = [[I.APPLE, 3]];
       g.ui.dialog({
         face: '🎆', who: t2(s.name),
-        text: tr('Kembang api warna-warni! Pegang, lalu ketuk 👆 Pakai untuk meluncurkannya ke langit. Mutiara ada di kerang di Taman Karang 🪸', 'Colourful fireworks! Hold one and tap 👆 Use to launch it into the sky. Pearls are inside clams at the Coral Reef 🪸'),
+        text: tr('Kembang api warna-warni! Langsung ada di tanganmu! Ketuk di mana saja untuk meluncurkannya ke langit! Mutiara ada di kerang di Taman Karang 🪸', 'Colourful fireworks! They go straight into your hand! Tap anywhere to send one up into the sky! Pearls are inside clams at the Coral Reef 🪸'),
         buttons: [
-          { label: label(a, '4 ' + t2(nameOf(I.FIREWORK))), cls: has(I.PEARL, 1) ? 'gold' : 'ghost', fn: swap(a, () => give(I.FIREWORK, 4)) },
-          { label: label(b, '2 ' + t2(nameOf(I.FIREWORK))), cls: has(I.APPLE, 3) ? 'gold' : 'ghost', fn: swap(b, () => give(I.FIREWORK, 2)) },
+          { label: label(a, '4 ' + t2(nameOf(I.FIREWORK))), cls: has(I.PEARL, 1) ? 'gold' : 'ghost', fn: swap(a, () => { give(I.FIREWORK, 4); this.gotFireworks(); }) },
+          { label: label(b, '2 ' + t2(nameOf(I.FIREWORK))), cls: has(I.APPLE, 3) ? 'gold' : 'ghost', fn: swap(b, () => { give(I.FIREWORK, 2); this.gotFireworks(); }) },
           { label: tr('Nanti saja', 'Maybe later') },
         ],
       });
@@ -264,10 +264,22 @@ export class Eid {
     const gifts: [number, number][][] = [[[I.GOLD_INGOT, 1], [I.NASTAR, 2]], [[I.PEARL, 1], [I.FIREWORK, 2]], [[B.GOLD_TILE, 4], [I.DATES, 3]], [[I.CRYSTAL, 1], [I.FIREWORK, 3]]];
     const pick = gifts[(g.stats.angpao = (g.stats.angpao || 0) + 1) % gifts.length];
     for (const [id, n] of pick) { g.inv.add(id, n); g.ui.pickup(id, n); }
+    if (pick.some(([id]) => id === I.FIREWORK)) setTimeout(() => this.gotFireworks(), 2500); // (after the thank-you)
     g.kid.reward('quest', 0.3);
     SFX.fanfare(); g.ui.confetti(50); haptic([15, 30, 15]);
     g.ui.say(tr('Alhamdulillah, terima kasih! Jangan lupa berbagi juga ya 💚', 'Alhamdulillah, thank you! Remember to share too 💚'), 'alright');
     g.saveSoon();
+  }
+
+  /** fireworks just arrived (the stall, an envelope, the shop): straight into your hand, ready to tap */
+  gotFireworks() {
+    const g = this.g;
+    if (!g.inv.hold(I.FIREWORK)) return;
+    g.ui.refreshHotbar();
+    const first = !g.stats.fireworkTip; g.stats.fireworkTip = true;
+    g.ui.say(first
+      ? tr('Kembang api sudah di tanganmu! 🎆 Ketuk di mana saja untuk meluncurkannya ke langit!', 'The fireworks are in your hand! 🎆 Tap anywhere to send one up into the sky!')
+      : tr('Ketuk di mana saja untuk meluncurkan kembang api! 🎆', 'Tap anywhere to launch a firework! 🎆'), 'idea', 6000, 2);
   }
 
   /** a firework from your hand: a sparkling trail up, then a burst */

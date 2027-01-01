@@ -43,7 +43,7 @@ export interface Stats {
   meteors?: number;
   /** Eid bazaar: the welcome card was shown, villagers greeted (id → game day), stalls visited, outfits bought */
   eidWelcome?: boolean; eidGreet?: Record<string, number>; eidStall?: Record<string, number>; eidShirts?: string[];
-  angpao?: number; fireworks?: number;
+  angpao?: number; fireworks?: number; fireworkTip?: boolean;
   /** river raft rides finished */
   raftRides?: number;
   /** lost animals brought home to the sanctuary (their kinds), and meals given there */

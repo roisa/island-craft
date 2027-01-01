@@ -75,7 +75,11 @@ export function mergeClips(game: Record<string, string>, app: Record<string, str
  * of its sentences has one (see audio.ts talk).
  */
 export function sentences(text: string, lang: string): string[] {
-  return String(text ?? '').replace(/<[^>]+>/g, ' ').split(/(?<=[.!?\u2026])\s+/).map(x => x.trim()).filter(x => normText(x, lang).length > 1);
+  // (a line break ends a sentence too, and so does Arabic followed by the meaning: "تَقَبَّلَ اللَّهُ مِنَّا وَمِنْكُمْ 🤲 May
+  // Allah accept…" is the Arabic clip, then the meaning in Baby Mo's voice; Arabic letters only, so ﷺ stays in its sentence)
+  return String(text ?? '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ' ')
+    .split(/(?<=[.!?\u2026])\s+|\s*\n\s*|(?<=[\u0621-\u064A\u0671-\u06D3][\u064B-\u065F\u0670\u06D6-\u06ED]*)\s+(?=(?:[^\p{L}\s]+\s+)*\p{Script=Latin})/u)
+    .map(x => x.trim()).filter(x => normText(x, lang).length > 1);
 }
 
 /**

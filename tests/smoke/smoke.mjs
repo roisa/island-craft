@@ -621,10 +621,15 @@ async function run(name) {
           res.item = R.item; res.btn = !document.querySelector('#raceItem').classList.contains('hidden');
           // a banana dropped right in front of a racer makes it spin
           R.item = 'banana'; R.useItem();
-          // (just ahead of that racer on its line, so it drives into it)
-          const other = R.karts[2], peel = R.peels[0], q0 = R.tk.pointAt(other.s + 1.5, other.lane); peel.x = R.cx + q0.x; peel.z = R.cz + q0.z; peel.mesh.position.set(peel.x, peel.mesh.position.y, peel.z);
-          for (let i = 0; i < 20 && !((other.spin ?? 0) > 0); i++) { if (G.ui.isOpen()) G.ui.closeAllModals(); await wait(100); } // (a card popping up would pause the race)
-          res.spun = (other.spin ?? 0) > 0;
+          // (right under that racer's wheels, so the next frame finds it: racers change lanes and overtake, so a peel
+          // further ahead could be missed, or hit by another racer first; whichever racer hits it is the one that spins)
+          const other = R.karts[2], peel = R.peels[0], spun = () => R.karts.slice(1).some(k => (k.spin ?? 0) > 0);
+          for (let i = 0; i < 30 && !spun(); i++) {
+            if (G.ui.isOpen()) G.ui.closeAllModals(); // (a card popping up would pause the race)
+            if (peel.mesh.visible) { peel.x = other.x; peel.z = other.z; peel.mesh.position.set(peel.x, peel.mesh.position.y, peel.z); }
+            await wait(100);
+          }
+          res.spun = spun();
           // the track's own hazard is under the wheels here
           const pt = R.tk.patches[0], q = R.tk.pointAt(pt.s + pt.len / 2, (pt.lane0 + pt.lane1) / 2);
           res.patch = !!R.tk.patchAt(R.tk.progressOf(q.x, q.z), R.tk.laneOf(q.x, q.z));
@@ -854,6 +859,25 @@ async function run(name) {
       const r = await g(() => { const H = __game.activities.find(a => a.id === 'horses'); const o = { clear: H.clear, knocked: H.knocked, moSeat: !!__game.ents.mo.seat }; H.quit(); return o; });
       r.seen = seen;
       if (r.clear < 1 || !r.moSeat || !r.seen) throw new Error(JSON.stringify(r));
+      return r;
+    });
+    await step('fireworks: bought with a full hotbar they go straight into the hand, and a tap on the sky launches one', async () => {
+      const r = await g(async () => {
+        const G = __game, inv = G.inv; G.ui.closeAllModals();
+        const FW = 256; // (I.FIREWORK)
+        const saved = inv.slots.map(s => s && { ...s }), sel = inv.sel, pitch = G.player.pitch;
+        for (let k = 0; k < 9; k++) inv.slots[k] = { id: 1, n: 1 }; // (a full hotbar)
+        inv.add(FW, 3); G.eid.gotFireworks();
+        const inHand = inv.held()?.id === FW;
+        G.player.pitch = 1.4; // (looking up at the sky: nothing to aim at)
+        const before = inv.count(FW);
+        G.input.tapAt = { x: innerWidth / 2, y: 40 };
+        await new Promise(res => setTimeout(res, 400));
+        const after = inv.count(FW);
+        inv.slots.splice(0, inv.slots.length, ...saved); inv.sel = sel; G.player.pitch = pitch; G.ui.refreshHotbar();
+        return { inHand, before, after, n: G.stats.fireworks || 0 };
+      });
+      if (!r.inHand || r.after !== r.before - 1) throw new Error(JSON.stringify(r));
       return r;
     });
     await step('farm: take feed at the shed, feed a hungry animal (an egg, milk or wool and coins back), then it is full', async () => {

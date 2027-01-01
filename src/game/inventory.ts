@@ -45,6 +45,14 @@ export class Inventory {
     s.n--; if (s.n <= 0) this.slots[this.sel] = null;
     this.onChange?.();
   }
+  /** hold `id`: its hotbar slot is chosen, or it is swapped in from the bag into the hand (a full hotbar); false: none */
+  hold(id: number): boolean {
+    const i = this.slots.findIndex((s, k) => k < 9 && s?.id === id);
+    if (i >= 0) { this.sel = i; this.onChange?.(); return true; }
+    const j = this.slots.findIndex(s => s?.id === id);
+    if (j < 0) return false;
+    this.swap(this.sel, j); return true;
+  }
   swap(a: number, b: number) {
     const t = this.slots[a]; this.slots[a] = this.slots[b]; this.slots[b] = t;
     // merge equal stacks
