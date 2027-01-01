@@ -108,6 +108,9 @@ function ballTexture() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
+/** keepy-uppy: a slow, floaty ball (gravity, the kick's speed) and the window for a good touch (height above the
+ * foot): about 0.4 s to tap, twice what it was */
+export const JUG_G = 9.8 * 0.36, JUG_KICK = 3.9, JUG_TOP = 1.35, JUG_LATE = -0.2;
 type Mode = 'school' | 'shoot' | 'keep' | 'shootout' | 'skills' | 'juggle';
 type Phase = 'idle' | 'aim' | 'power' | 'runup' | 'fly' | 'after' | 'moSetup' | 'moRun' | 'script' | 'juggle' | 'drop' | 'done';
 
@@ -133,7 +136,7 @@ export class Stadium implements Activity {
   private myDive: -1 | 0 | 1 = 0; private myDiveT = 0;              // you in goal
   private moShot = { x: 0, y: 0.3 }; private kickAnim = 0; private moKick = 0; private lean = 0;
   private script: { at: number; run: () => void }[] = []; private scriptT = 0; private waitTap = false;
-  private stepNo = 0; private juggleBall = { y: 0, v: 0 }; private ring = 0; private best = 0;
+  private stepNo = 0; private juggleBall = { y: 0, v: 0 }; private jugReady = false; private ring = 0; private best = 0;
   private camPos = new THREE.Vector3(); private camLook = new THREE.Vector3(); private camWant = { pos: new THREE.Vector3(), look: new THREE.Vector3() };
   private camSet = false;
   private moPos = new THREE.Vector3(); private moYaw = 0; private mePos = new THREE.Vector3(); private meYaw = 0; private meSpeed = 0;
@@ -429,20 +432,24 @@ export class Stadium implements Activity {
   private juggleStart() {
     const g = this.g, C = this.centre;
     this.clearCones();
-    this.phase = 'juggle'; this.juggles = 0; this.juggleBall = { y: 1.6, v: 0 }; this.ring = 0;
+    // (the ball waits on your foot until your first tap: it used to start falling while you were still reading)
+    this.phase = 'juggle'; this.juggles = 0; this.juggleBall = { y: 0.3, v: 0 }; this.jugReady = true; this.ring = 0;
     this.mePos.set(C.x, C.y, C.z + 3); this.meYaw = 0; this.mePoseKind = 'juggle';
     this.moPos.set(C.x - 2.6, C.y, C.z + 4.6); this.moYaw = faceDir(2.6, -1.6); this.moPoseKind = 'cheer';
     this.ball.visible = true;
     this.want('juggle');
-    g.ui.say(tr('Ketuk saat bola turun ke kakimu (saat lingkaran kuning mengecil)! Berapa yang bisa kamu hitung?', 'Tap when the ball comes down to your foot (when the yellow ring gets small)! How many can you count?'), 'idea', 6000);
+    g.ui.say(tr('Ketuk untuk menendang bola ke atas! Lalu ketuk lagi setiap kali bola turun ke kakimu (saat lingkaran kuning mengecil). Berapa yang bisa kamu hitung?', 'Tap to kick the ball up! Then tap again each time it comes down to your foot (when the yellow ring gets small). How many can you count?'), 'idea', 6000);
   }
   private juggleTap() {
     const g = this.g, h = this.juggleBall.y;
+    // the first tap kicks the ball up off your foot (it doesn't count yet)
+    if (this.jugReady) { this.jugReady = false; this.kickAnim = 0.35; this.juggleBall.v = JUG_KICK; SFX.pop(1); return; }
     if (this.juggleBall.v > 0) return; // still going up
-    if (h < 0.95 && h > 0.15) {
+    // (a wide window for small hands: from knee height down to just after it touches the grass)
+    if (h < JUG_TOP && h > JUG_LATE) {
       // a good touch: up it goes again (a little quicker each time)
       this.juggles++; this.kickAnim = 0.35;
-      this.juggleBall.v = 4.6 + Math.min(1.2, this.juggles * 0.05);
+      this.juggleBall.v = JUG_KICK + Math.min(0.5, this.juggles * 0.025); // (a little quicker each time, not much)
       SFX.pop(Math.min(8, this.juggles % 9)); g.fx.sparkle(this.ball.position.x, this.ball.position.y, this.ball.position.z, 5, 0xffd23f, 1);
       Speech.talk(numWord(this.juggles), getLang(), true, 1);
       g.ui.raceMath(`${this.juggles}${getLang() === 'id' ? ` · ${NUM_EN[this.juggles] ?? ''}` : ''}`);
@@ -565,14 +572,14 @@ export class Stadium implements Activity {
     // ---- your keepy-uppies
     if (this.phase === 'juggle') {
       const jb = this.juggleBall;
-      jb.v -= 9.8 * 0.55 * dt; jb.y += jb.v * dt;
+      if (!this.jugReady) { jb.v -= JUG_G * dt; jb.y += jb.v * dt; }
       const fwd = 0.45;
       this.ball.position.set(this.mePos.x, this.gy + 0.26 + Math.max(0, jb.y), this.mePos.z - fwd);
       this.ball.rotation.x += dt * 5;
       // the ring: shrinks as the ball comes down to the foot; tap when it's small
       this.aimRing.visible = jb.v < 0 && jb.y < 1.6;
       if (this.aimRing.visible) { const s = 0.6 + Math.max(0, jb.y) * 1.2; this.aimRing.scale.setScalar(s); this.aimRing.position.copy(this.ball.position); this.aimRing.lookAt(this.camPos); (this.aimRing.material as THREE.MeshBasicMaterial).color.set(jb.y < 0.95 ? 0x3ccf7e : 0xffd23f); }
-      if (jb.y <= 0) { this.aimRing.visible = false; this.phase = 'drop'; this.pt = 0; SFX.pop(1); this.loose = { v: new THREE.Vector3(0.8, 1.2, -1.2) }; g.ui.raceMath(tr(`Jatuh! ${this.juggles} kali`, `Dropped! ${this.juggles} touches`)); }
+      if (jb.y <= JUG_LATE) { this.aimRing.visible = false; this.phase = 'drop'; this.pt = 0; SFX.pop(1); this.loose = { v: new THREE.Vector3(0.8, 1.2, -1.2) }; g.ui.raceMath(tr(`Jatuh! ${this.juggles} kali`, `Dropped! ${this.juggles} touches`)); }
     }
     if (this.phase === 'drop' && this.pt > 1.4) this.juggleEnd();
     // ---- the net billows where the ball hit it, then wobbles back

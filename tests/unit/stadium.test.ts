@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { shotPlan, keeperSaves, youSave, shootoutWinner, FACTS, powerSweep } from '../../src/game/stadium';
+import { shotPlan, keeperSaves, youSave, shootoutWinner, FACTS, powerSweep, JUG_G, JUG_KICK, JUG_TOP, JUG_LATE } from '../../src/game/stadium';
 
 describe('a penalty', () => {
   it('in the green it goes where you aimed', () => {
@@ -49,4 +49,13 @@ describe('the shootout', () => {
 
 describe('football facts', () => {
   it('each fact is in both languages', () => { for (const [id, en] of FACTS) { expect(id.length).toBeGreaterThan(10); expect(en.length).toBeGreaterThan(10); } });
+});
+
+describe('keepy-uppy', () => {
+  it('gives small hands time: the ball is in the window for at least 0.4 s on each fall', () => {
+    const peak = JUG_KICK * JUG_KICK / (2 * JUG_G), fall = (h: number) => Math.sqrt(2 * (peak - h) / JUG_G);
+    expect(peak).toBeGreaterThan(JUG_TOP); // (it goes up above the window first)
+    expect(fall(JUG_LATE) - fall(JUG_TOP)).toBeGreaterThan(0.4);
+    expect(fall(JUG_TOP)).toBeGreaterThan(0.5); // (and there's a moment to get ready)
+  });
 });

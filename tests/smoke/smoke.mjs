@@ -823,13 +823,14 @@ async function run(name) {
         S.quit();
         // keepy-uppy: tap when the ball comes down to the foot
         S.start('juggle'); G.ui.closeAllModals();
+        out.waits = S.juggleBall.v === 0 && S.jugReady; S.tap(); // (the ball waits on the foot; the first tap kicks it up)
         for (let i = 0; i < 3; i++) { await until(() => S.juggleBall.v < 0 && S.juggleBall.y < 0.8 && S.juggleBall.y > 0.2, 6000); S.tap(); await wait(150); }
         out.juggles = S.juggles;
         S.quit(); G.ui.closeAllModals();
         out.after = { active: S.active, ball: S.ball.visible, mo: !!G.ents.mo.stand };
         return out;
       });
-      if (!r.kicked || !r.kept || r.saves !== 1 || !r.choices || !r.choicesGone || !r.school || r.juggles < 1 || r.after.active || r.after.ball || r.after.mo) throw new Error(JSON.stringify(r));
+      if (!r.kicked || !r.kept || r.saves !== 1 || !r.choices || !r.choicesGone || !r.school || r.juggles < 1 || !r.waits || r.after.active || r.after.ball || r.after.mo) throw new Error(JSON.stringify(r));
       await g(() => { const G = __game; G.ui.closeAllModals(); G.player.pos.set(0.5, 47, 3.5); });
       for (let i = 0; i < 60; i++) { const pend = await g(() => __game.world.update(__game.player.pos.x, __game.player.pos.z, 40)); if (pend === 0) break; await p.waitForTimeout(200); }
       return r;

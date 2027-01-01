@@ -127,6 +127,12 @@ export function moLines(skip = () => false) {
         if (m[1] === 'name') { if (!/(tutorials|moon)\.ts$|landmarks\.ts$/.test(f)) continue; add(m[2].replace(/[.!?…]*$/, '.'), m[3].replace(/[.!?…]*$/, '.'), G, true); }
         else add(m[2], m[3], G);
       }
+    // the Mini Stadium: the penalty school's steps and the skills show (step(n, title, say) / title(a, b, say): the
+    // title is only shown, the last pair is said) and the football facts between penalties
+    if (f.endsWith('game/stadium.ts')) {
+      for (const m of src.matchAll(/\b(?:step|title)\(/g)) { const ps = [...spanFrom(src, m.index + m[0].length).matchAll(ARR)]; const l = ps[ps.length - 1]; if (l) add(l[1], l[2], G); }
+      const a = src.indexOf('export const FACTS'); if (a >= 0) for (const m of spanFrom(src, src.indexOf('[', src.indexOf('=', a)) + 1, ']').matchAll(ARR)) add(m[1], m[2], G);
+    }
     // the bedtime stories: every page and its lesson
     if (f.endsWith('src/content.ts')) { const a = src.indexOf('export const STORIES'); for (const m of src.slice(a).matchAll(ARR)) add(m[1], m[2], 'Cerita · Stories'); }
     // the quests, as the quest card's 🔊 reads them: the title (a sentence of its own), then the description
@@ -154,6 +160,8 @@ export function moLines(skip = () => false) {
   const word = w => { if (!w) return; add(null, w.en, W, true); if (w.say) add(null, w.say, W, true); };
   for (const k of ['PRAISE', 'ANIMAL_WORDS', 'FRUIT_WORDS', 'COLOR_WORDS', 'NUMBER_WORDS', 'BODY_WORDS', 'WEATHER_WORDS', 'ACTION_WORDS', 'PHRASES', 'GREETS']) for (const w of Object.values(EN[k])) word(w);
   for (const r of EN.REPLIES) { word(r.me); word(r.back); }
+  // the sea creatures' English words (their word card, when you meet one): read from the source, sealife.ts needs a browser
+  { const sl = fs.readFileSync('src/game/sealife.ts', 'utf8'); for (const m of sl.matchAll(/word:\s*\{\s*en:\s*'([^']+)'(?:[^}]*?say:\s*'([^']+)')?/g)) word({ en: m[1], say: m[2] }); }
   for (const key of new Set(Object.values(EN.FRUIT_BLOCK))) if (EN.FRUIT_WORDS[key]) word(EN.treeWord(key));
   for (const id of Object.keys(EN.COUNTABLE)) for (let n = 2; n <= 10; n++) word(EN.countWord(n, +id));
   for (const id of [...Object.values(B), ...Object.values(I)].filter(v => typeof v === 'number')) {

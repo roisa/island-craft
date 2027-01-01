@@ -5,6 +5,16 @@ All notable changes to Baby Mo Island Craft. V2 work follows the plan in
 
 ## V2 — The Living Island (in progress)
 
+### Keepy-uppy a child can do, and the stadium in Baby Mo's voice
+
+- Keepy-uppy: the ball waits on your foot until your first tap (it used to start falling while you were still reading,
+  so it dropped at once: 0), it floats up more slowly, and the window to tap is about 0.5 s (it was 0.2 s), from knee
+  height down to just after it touches the grass.
+- The penalty school's steps, the skills show and the sea creatures' English words were read by the device: the line
+  list never had them (they go through helpers and a data list it didn't read). They're on the list now (52 lines).
+- Tested: vitest (340, new: the keepy-uppy window), tsc, the desktop smoke (keepy-uppy: the ball waits, 3 touches
+  count); a smoke run with the device-voice log found the sea creatures' words.
+
 ### Easier fireworks, the Farm on the map, the Eid greeting in Arabic
 
 - Fireworks: bought, swapped at the Eid bazaar or found in an envelope, they go straight into your hand (swapped in
